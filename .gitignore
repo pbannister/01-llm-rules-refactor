@@ -1,0 +1,18 @@
+bundles.out/
+logs/*
+tests.out/*
+!logs/.gitkeep
+!tests.out/.gitkeep
+
+# Only direct skill pins belong in Git.
+/skills.in/*
+!/skills.in/*.lock
+/skills.in/*/
+
+# Scratch trees a pipeline or test may create.
+.tmp-*
+_site/
+node_modules/
+__pycache__/
+*.py[cod]
+build/
