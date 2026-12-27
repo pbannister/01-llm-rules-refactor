@@ -64,6 +64,8 @@
 * [x] Capture worker process, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status` with fixture workers and real gates.
 * [x] Task 36: prepare reproducible local rules and tagged guidance candidates and proposed pins for review.
 * [x] Task 37: verify cold installation and subsequent reuse of the approved rules and guidance candidates in a disposable HOME (see `documents/03-candidate-verification.md`).
+* [x] Task 38: verify read-only Writer pass-2 access to the selected draft, handoff and receipt under both harnesses.
+* [ ] Verify the updated rules candidate with the approved guidance before case 07.
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
 * [x] Task 30: implement optional JSON gate diagnostics.
 * [x] Implement a shared workflow for interactive routing and direct headless execution.

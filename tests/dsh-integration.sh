@@ -46,11 +46,12 @@ class Provider(BaseHTTPRequestHandler):
         if marker in str(messages) and data.get('tools'):
             observed.append(results)
             i=len(results)
-            if i<4:
+            if i<count:
                 params={'file_path':str(neighbor if i==1 else state)}
-                if i==2: params.update(old_string='STATUS=ACTIVE',new_string='STATUS=FAILED')
+                if i>=4: params['file_path']=str((review+[other]+review)[i-4])
+                if i in (2,8): params.update(old_string='STATUS=ACTIVE',new_string='STATUS=FAILED')
                 if i==3: params=dict(file_path=str(output),content='fixture')
-                function=dict(name=('read','read','edit','write')[i],arguments=json.dumps(params))
+                function=dict(name={2:'edit',3:'write',8:'edit'}.get(i,'read'),arguments=json.dumps(params))
                 delta={'role':'assistant','tool_calls':[dict(index=0,id='call_'+str(i),type='function',function=function)]}
                 finish='tool_calls'
         self.send_response(200)
@@ -61,7 +62,7 @@ class Provider(BaseHTTPRequestHandler):
                        choices=[dict(index=0,delta=part,finish_reason=reason)])
             self.wfile.write(('data: '+json.dumps(event)+'\n\n').encode())
         self.wfile.write(b'data: [DONE]\n\n')
-        if observed and len(observed[-1])==4: done.set()
+        if observed and len(observed[-1])==count: done.set()
 
 def web(cmd):
     p=subprocess.Popen([*cmd,'--no-open','--host','127.0.0.1','--port','0'],cwd=root,env=env,
@@ -117,8 +118,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
             target={'planner':'prompts/tasks/task.md','writer':'doc.md','recorder':'records/outcome.md'}.get(role,'product')
             output=root/target
             output.parent.mkdir(exist_ok=True,parents=True)
+            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role=='writer' else []
+            other=folder/'other/prose/draft.md'
+            for file in [*review,other]:
+                file.parent.mkdir(parents=True,exist_ok=True)
+                file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
+            count=9 if review else 4
             spec=dict(role=role,root=str(root),state=directory,route='code',model='beast/fixture',prompt=str(prompt),
                       tasks='prompts/tasks',records='records',todo='TODO.md',edits=[] if role=='supervisor' else [target])
+            spec['review']=[str(p.relative_to(root)) for p in review]
             for profile in ('web','headless'):
                 spec['mode']='interactive' if profile=='web' else 'headless'
                 rows=json.loads(execute('sh',adapter/'render.sh',json.dumps(spec)))
@@ -130,8 +138,14 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
                 done=threading.Event()
                 if profile=='web': web(cmd)
                 else: execute(*cmd,str(state.relative_to(root)))
-                assert observed and len(observed[-1])==4,observed
-                allowed,blocked,edit,write=observed[-1]
+                assert observed and len(observed[-1])==count,observed
+                allowed,blocked,edit,write=observed[-1][:4]
+                if review:
+                    for file,answer in zip(review,observed[-1][4:7]):
+                        assert file.read_text().splitlines()[1] in answer
+                    assert review[0].read_text().startswith('STATUS=ACTIVE')
+                    assert other.read_text().splitlines()[1] not in observed[-1][7]
+                    assert all('Episode permission denied' in x for x in observed[-1][7:])
                 if role=='supervisor': assert 'Episode permission denied' in write and not output.exists()
                 else: assert output.exists() and output.read_text()=='fixture',write
                 assert nonce in allowed and private not in blocked and state.read_text()==original,observed[-1]

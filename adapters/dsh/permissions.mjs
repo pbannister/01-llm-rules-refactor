@@ -16,6 +16,7 @@ function permits(job, call) {
         if (stat && !(stat.isDirectory() || (stat.isFile() && stat.nlink === 1))) return false
     }
     if (path === `${job.state}/active-episode.env`) return call.name === 'read'
+    if (job.review.includes(path)) return call.name === 'read'
     if (/\.env(?:\.|$)/.test(path)) return false
     const inside = dir => path === dir || path.startsWith(`${dir}/`)
     if (inside(job.state) && !job.edits.includes(path)) return false

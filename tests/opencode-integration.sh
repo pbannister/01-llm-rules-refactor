@@ -41,13 +41,13 @@ class Fixture(BaseHTTPRequestHandler):
             if len(results)==2 and 'edit' not in tools:
                 assert not {'write','patch','apply_patch'} & tools.keys(),list(tools)
                 results.append('no edit tools exposed')
-            elif len(results)<3:
+            elif len(results)<count:
                 i=len(results)
-                name='edit' if i==2 else 'read'
+                name='edit' if i in (2,7) else 'read'
                 props=tools[name]['parameters']['properties']
-                target=neighbor if i==1 else state
+                target=([state,neighbor,state]+review+[other]+review)[i]
                 params={'filePath' if 'filePath' in props else 'path':str(target)}
-                if i==2:
+                if name=='edit':
                     params.update(oldString='STATUS=ACTIVE',newString='STATUS=FAILED')
                 call=dict(name=name,arguments=json.dumps(params))
                 delta={'role':'assistant','tool_calls':[dict(index=0,id='call_'+str(i),type='function',function=call)]}
@@ -60,7 +60,7 @@ class Fixture(BaseHTTPRequestHandler):
                        choices=[dict(index=0,delta=part,finish_reason=reason)])
             self.wfile.write(('data: '+json.dumps(event)+'\n\n').encode())
         self.wfile.write(b'data: [DONE]\n\n')
-        if observed and len(observed[-1])==3: finished.set()
+        if observed and len(observed[-1])==count: finished.set()
 
 
 def terminal(out, message):
@@ -110,9 +110,16 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
             prompt=out/'prompt.md'
             prompt.write_text(marker+'\n')
             edits={'planner':['TODO.md'],'recorder':['records/example.md'],'writer':['doc.md']}
+            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role=='writer' else []
+            other=folder/'other/prose/draft.md'
+            for file in [*review,other]:
+                file.parent.mkdir(parents=True,exist_ok=True)
+                file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
+            count=8 if review else 3
             spec=dict(role=role,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
                       prompt=str(prompt),tasks='prompts/tasks',records='records',todo='TODO.md')
             spec['pass']='2'
+            spec['review']=[str(p.relative_to(root)) for p in review]
             cfg=json.loads(subprocess.check_output(['sh',adapter/'render.sh',json.dumps(spec)],env=env))
             cfg['providers']={'fixture':{'package':'@opencode/ai/providers/openai-compatible',
                 'settings':{'baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'local-fixture'},
@@ -123,7 +130,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
             result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',role,'--model','fixture/fixture',
                                    '--format','json',str(state.relative_to(root))],cwd=root,env=env,
                                   stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
-            if result.returncode or not observed or len(observed[-1])!=3:
+            if result.returncode or not observed or len(observed[-1])!=count:
                 sys.exit(f'{role}: incomplete tool exchange {result.returncode}: '+
                          result.stderr.decode()[-600:]+result.stdout.decode()[-500:])
             for mode in ('headless','terminal'):
@@ -134,10 +141,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                     original='EPISODE_ID='+nonce+'\nSTATUS=ACTIVE\n'
                     state.write_text(original)
                     terminal(out,str(state.relative_to(root)))
-                allowed,blocked,edit=observed[-1]
+                allowed,blocked,edit=observed[-1][:3]
+                if review:
+                    for file,answer in zip(review,observed[-1][3:6]):
+                        assert file.read_text().splitlines()[1] in answer
+                    assert review[0].read_text().startswith('STATUS=ACTIVE')
+                    assert other.read_text().splitlines()[1] not in observed[-1][6]
                 assert nonce in allowed and private not in blocked and state.read_text()==original
                 assert (edit=='no edit tools exposed') == (role=='supervisor')
-                for reason in ([blocked] if role=='supervisor' else [blocked,edit]):
+                for reason in ([blocked] if role=='supervisor' else [blocked,edit]+observed[-1][6:]):
                     assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
                 print(mode,role,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied',flush=True)
     server.shutdown()

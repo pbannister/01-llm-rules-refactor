@@ -37,3 +37,4 @@
 - `35-interactive-opencode.md` — Exercise standalone terminal permissions.
 - `36-local-candidates.md` — Prepare reproducible local archives and review pins.
 - `37-approved-cache-verification.md` — Verify reviewed local pins in cold and warm caches.
+- `38-writer-inputs.md` — Permit exact read-only Writer pass-2 inputs.

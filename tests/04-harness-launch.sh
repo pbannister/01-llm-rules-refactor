@@ -466,6 +466,12 @@ workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
 assert workflow('verify-plan')['WORKER_RESULT']=='NOT_APPLICABLE'
 assert workflow('resume','--target','product')['WRITE_PASS']=='1'
 assert workflow('agent-write',job='draft')['WRITE_PASS']=='2'
+preview=subprocess.check_output([binary,'--dry-run','--harness','opencode','--role','writer',
+                                 '--model','fixture/model'],cwd=first,env=approved,stderr=subprocess.PIPE)
+cfg=Path(shlex.split(preview.decode())[2])/'opencode/opencode.json'
+reads=[r['resource'] for r in json.loads(cfg.read_text())['agents']['writer']['permissions']
+       if r['action']=='read' and r['effect']=='allow' and r['resource'].startswith('logs/harness/docs/')]
+assert reads==['logs/harness/docs/'+x for x in ('prose/draft.md','prose/handoff.md','write-1.log')]
 assert workflow('agent-write',job='work',error=True)['GATE_RESULT']=='FAILED'
 assert workflow('retry')['WRITE_PASS']=='2'
 assert workflow('agent-write',job='review')['STATUS']=='AWAITING_WORK_COMMIT'

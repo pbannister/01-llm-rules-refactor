@@ -257,6 +257,7 @@ def render(options,version):
     require(not prompt.returncode and prompt.stdout,'check composition, selected overlays and writing pass')
     state=config['STATE_DIR']
     edits=[]
+    review=[]
     if role=='planner':
         edits=[config['TODO_FILE']]+([episode['ACTIVE_TASK_FILE']] if 'ACTIVE_TASK_FILE' in episode else [])
     if role=='recorder' and 'ACTIVE_RECORD_FILE' in episode:
@@ -264,7 +265,9 @@ def render(options,version):
     if role=='writer' and 'TARGET_FILE' in episode:
         prose=state+'/'+episode['EPISODE_ID']+'/prose/'
         edits=[prose+'draft.md',prose+'handoff.md'] if writing=='1' else [episode['TARGET_FILE'],config['TODO_FILE']]
-    for path in [str(project),state,*edits,config['TASK_DIR'],config['RECORD_DIR'],config['TODO_FILE']]:
+        if writing=='2' and episode.get('WRITE_PASS')=='2' and episode['PHASE']=='write':
+            review=[prose+'draft.md',prose+'handoff.md',state+'/'+episode['EPISODE_ID']+'/write-1.log']
+    for path in [str(project),state,*edits,*review,config['TASK_DIR'],config['RECORD_DIR'],config['TODO_FILE']]:
         require(not re.search(r'[?*\[\]{}\\$]',path),'unsafe permission path')
     require(git('rev-parse','--show-toplevel')==os.fsencode(project)+b'\n' and
             not git('ls-files','--',state),'require an untracked worktree state directory')
@@ -286,6 +289,7 @@ def render(options,version):
                   tasks=config['TASK_DIR'],records=config['RECORD_DIR'],todo=config['TODO_FILE'])
         spec['pass']=writing
         spec['root']=str(project)
+        spec['review']=review
         p=subprocess.run(['sh',rules/adapter/'render.sh',json.dumps(spec)],capture_output=True,stdin=subprocess.DEVNULL)
         require(not p.returncode and p.stdout,'adapter rendering failed')
         message=options.get('--message','Follow the authorized '+role+' assignment in '+state+'/active-episode.env')

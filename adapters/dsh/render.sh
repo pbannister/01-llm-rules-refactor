@@ -20,7 +20,7 @@ if s['mode']=='interactive':
     persona=dict(id='preset-'+s['role'],name='@deepseek-ai/dsh-agent-preset',
                  config=dict(id=s['role'],plugins=[persona,dict(id='tool-fs',name='@deepseek-ai/dsh-tool-fs')]))
 patch.append(dict(insert=[persona]))
-policy={key:s[key] for key in ('root','state','edits','role','route','tasks','records','todo')}
+policy={key:s[key] for key in ('root','state','edits','review','role','route','tasks','records','todo')}
 plugin=Path(sys.argv[2]).resolve().with_name('permissions.mjs')
 patch.append(dict(insert=[dict(id='episode-permissions',name=str(plugin),config=policy)]))
 # JSON flow syntax is valid YAML and keeps the entire prompt a quoted scalar.

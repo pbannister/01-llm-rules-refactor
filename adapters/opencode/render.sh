@@ -15,6 +15,8 @@ rule('read','*.env','deny')
 rule('read','*.env.*','deny')
 rule('read',state+'/*','deny')
 rule('read',state+'/active-episode.env','allow')
+for path in s['review']:
+    rule('read',path,'allow')
 if role=='implementor':
     rule('edit','*','allow')
     for prefix in (s['tasks'],s['records']):
