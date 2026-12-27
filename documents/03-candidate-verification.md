@@ -71,3 +71,17 @@ manifest_sha256 = 2d5e39b668184aedd560775e2340ab9e6384294827d32d4f450059c892bea1
 The production resolver accepted the cold installations and the unchanged caches after reuse.
 The operator separately authorized one fresh OpenCode Writer review using the configured Writer model.
 Cache verification does not assign a behavioral score.
+
+## Phase 6 pilot candidate — verified 2026-12-27
+
+The operator approved rules from `2e3d4217952f7678d784fbbc27b8ac41c08731a5` for the isolated pilot with unchanged guidance `2026-12-23.3`.
+`sh tools/prepare-candidates.sh 2026-12-27.4 2026-12-23.3` produced the following rules pin:
+
+```text
+version = 2026-12-27.4
+sha256 = 58318f88ef9e883513a18f3526fe7740229ae6943fc8abe934545bac3d813148
+manifest_sha256 = 8b1954f6299b98c03e8a8a52245d81d904b02129b40e68cbebc54ad5d24dc755
+```
+
+`make test-live` verified cold installation and warm reuse of both archives in a disposable HOME.
+The [pilot record](../records/01-pilot-outcome.md) separates compatibility checks from live episode evidence.

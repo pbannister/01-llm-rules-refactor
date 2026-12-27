@@ -83,9 +83,10 @@
 ## Phase 6 — Single-Repository End-to-End Pilot
 
 * [ ] Compare both harnesses with the legacy workflow using the same tasks and the acceptance measures in Episode F; propose profile budgets from measured prompt sizes.
-* [ ] Inventory import-dependent checks, verify synthetic consumers and `00-project-skeleton` compatibility, and rehearse pin migration before the active consumer pilot.
+* [x] Inventory import-dependent checks, verify synthetic consumers and `00-project-skeleton` compatibility, and rehearse pin migration before the active consumer pilot.
 
-* [ ] Pilot the minimal `AGENTS.md` manifest and `bin/harness-launch.sh` in an isolated git worktree of one existing consumer repository.
+* [x] Pilot the minimal `AGENTS.md` manifest and installed launcher in an isolated `gnome-vcard-integration` worktree. See [preflight results](records/01-pilot-outcome.md).
+* [ ] Resolve missing native OpenCode Implementor and `dsh` headless model selections before live dispatch.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
 
 ## Phase 7 — Bundle Packaging and Fleet Migration
@@ -104,7 +105,7 @@
 
 ## Open Questions
 
-* [ ] Decide which consumer repository in `$HOME/work/` (for example `gnome-vcard-integration` or `00-project-skeleton`) should serve as the Phase 6 worktree pilot target.
+* [x] The operator selected `gnome-vcard-integration` for Phase 6 after the `00-project-skeleton` rehearsal.
 * [ ] Confirm default model identifiers for `recorder`, `planner`, `implementor`, and `writer` routes across OpenCode V2 and local `beast` / cloud `dsh` providers before Phase 5 freezes `profiles/*.yaml`.
 
 ## Recently Completed
