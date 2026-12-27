@@ -62,6 +62,7 @@
 * [x] Task 33: verify direct OpenCode headless reads of the exact episode file for all five roles under default and custom paths; deny state edits and protect neighboring `.env` files.
 
 * [x] Capture worker process, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status` with fixture workers and real gates.
+* [x] Task 36: prepare reproducible local rules and tagged guidance candidates and proposed pins for review.
 * [ ] Verify cold installation and subsequent reuse with authorized real rules and guidance pins before the pilot.
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
 * [x] Task 30: implement optional JSON gate diagnostics.

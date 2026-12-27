@@ -302,6 +302,20 @@ Unset the applicable override to use the cache or an import.
 Missing pins, absent cache entries and invalid installations fail without downloading, repairing or switching sources.
 Verification relies on a trusted project pin and verifier: the independent bootstrap must check the rules archive and installed files before executing any bundled helper, including this resolver.
 
+## Prepare local candidates for review
+
+Run `sh tools/prepare-candidates.sh 2026-12-27.1 2026-12-23.3` with the chosen rules and guidance versions.
+The tool uses the committed rules snapshot at `HEAD` and the named tag in `../00-guidance-writing/`.
+It builds each archive twice, compares every file with its source commit and checks the existing upstream guidance archive when present.
+The guidance packaging subprocess uses umask `0002` to reproduce the directory modes in the tagged project's local build.
+The parent staging directory remains private.
+
+Review `SOURCES`, both archive directories and the proposed `skills.in/*.lock` files under `bundles.out/candidates-2026-12-27.1-2026-12-23.3/`.
+The tool refuses to replace existing candidates.
+No pin is approved by generation, and `make clean` removes this local output.
+Preserve reviewed copies before cleanup.
+After explicit approval, use the candidate directory as `RELEASE_PROJECT` and its `rules/` and `guidance/` archives for [release verification](#verification-targets).
+
 ## Build a development rules bundle
 
 Choose an explicit, unprefixed `YYYY-MM-DD.N` version with a valid date and a positive counter without leading zeros.
