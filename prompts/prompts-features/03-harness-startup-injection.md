@@ -36,6 +36,8 @@ Harness Startup Injection pairs a minimal declarative `AGENTS.md` in each consum
 - `HARNESS-INJECT-R012` — In Phase 5 add optional `--json` to the phase verifier, preserving default text output and exit codes.
     Emit one JSON object on stdout with `phase`, `status` (`ok` or `fail`), stable `code`, `path` and `reason` fields; use `null` for inapplicable fields.
     Keep subprocess logs separate and test codes independently of message wording.
+    Use `ok` for success, `artifact` with a relative path for file checks and `usage`, `root`, `manifest`, `state`, `git`, `timeout`, `test`, `leak`, `guidance`, `WRITE_BASE` or `WORK_COMMIT` for the corresponding failure stage.
+    Use null for missing paths, unknown phases and the success reason.
 - `HARNESS-INJECT-R013` — Install a separately versioned bootstrap at `$HOME/.local/bin/harness-launch` from a reviewed release through an explicit user installation or upgrade.
     Before running any bundle code, the bootstrap must independently read the fixed rules pin, verify its bundle and files, and check its declared launcher protocol compatibility.
     Delegate to the verified `bin/harness-launch.sh` only on success; reject incompatible protocols with an upgrade diagnostic.

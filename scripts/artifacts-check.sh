@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: artifacts-check.sh plan|implement|write|record [--root DIR] [--pass 1|2]
+# Usage: artifacts-check.sh plan|implement|write|record [--root DIR] [--pass 1|2] [--json]
 # The caller approves project commands by setting ARTIFACTS_APPROVED_ROOT to
 # the physical project root. ARTIFACTS_TIMEOUT is 1..3600 seconds per command.
 # Pass 1 saves verification evidence in the episode log directory. Only the
@@ -10,13 +10,38 @@ export LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
 exec </dev/null
 umask 077
 DIRECTORY_SCRIPT=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
+json=0
+for arg do
+    shift
+    if [ "$arg" = --json ]; then json=$((json+1)); else set -- "$@" "$arg"; fi
+done
 phase=${1:-usage}
+if [ "$json" -gt 0 ]; then exec 3>&1; fi
+
+report() {
+    # Keep diagnostics visible from command substitutions such as resolve().
+    python3 -I -B -S -X utf8 - "$phase" "$@" >&3 <<'PY'
+import json, sys
+phase,status,code,path,reason=sys.argv[1:]
+print(json.dumps(dict(phase=phase if phase in ('plan','implement','write','record') else None,
+                      status=status,code=code,path=path or None,reason=reason or None)))
+PY
+}
 
 fail() {
-    printf 'FAIL: %s: %s: %s\n' "$phase" "$1" "$2" >&2
+    if [ "$json" -gt 0 ]; then
+        case "$1" in
+            usage|root|manifest|state|git|timeout|test|leak|guidance|WRITE_BASE|WORK_COMMIT)
+                report fail "$1" '' "$2" ;;
+            *) report fail artifact "$1" "$2" ;;
+        esac
+    else
+        printf 'FAIL: %s: %s: %s\n' "$phase" "$1" "$2" >&2
+    fi
     exit 1
 }
 
+[ "$json" -le 1 ] || fail usage 'duplicate --json'
 case "$phase" in plan|implement|write|record) shift ;; *) fail usage 'expected plan, implement, write or record' ;; esac
 root=
 pass=
@@ -234,7 +259,7 @@ run_check() {
     mkdir -p "$logdir" || fail "$logdir" 'cannot create log directory'
     logfile=$logdir/$phase-$label.log
     [ ! -L "$logfile" ] || fail "$logfile" 'symlink log'
-    timeout -k 2 "$limit" "$@" >"$logfile" 2>&1 || fail "$label" "exit status $?; see $logfile"
+    timeout -k 2 "$limit" "$@" >"$logfile" 2>&1 3>&- || fail "$label" "exit status $?; see $logfile"
     [ "$(git rev-parse --verify HEAD)" = "$head" ] || fail git 'HEAD changed during verification'
 }
 
@@ -408,4 +433,4 @@ case "$status" in
         pending=$(git status --porcelain --untracked-files=all) || fail git 'cannot check pending changes'
         [ "$head" != "$baseline" ] && [ -z "$pending" ] || fail state "$status: clean committed result required" ;;
 esac
-printf 'OK: %s\n' "$phase"
+if [ "$json" -gt 0 ]; then report ok ok '' ''; else printf 'OK: %s\n' "$phase"; fi

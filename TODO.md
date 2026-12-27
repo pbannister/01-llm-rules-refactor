@@ -62,7 +62,8 @@
 * [ ] Capture actual worker, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status`.
 * [ ] Verify cold installation and subsequent reuse with authorized real rules and guidance pins before the pilot.
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
-* [ ] Implement optional JSON gate diagnostics and a shared workflow for interactive routing and direct headless execution.
+* [x] Task 30: implement optional JSON gate diagnostics.
+* [ ] Implement a shared workflow for interactive routing and direct headless execution.
 * [ ] Implement `adapters/opencode/` and `adapters/dsh/` and extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
 * [ ] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
 * [ ] Add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.

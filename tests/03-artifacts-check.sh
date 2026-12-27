@@ -110,7 +110,7 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     20-supervisor-completion-and-acceptance \
     22-profile-resolution 23-named-bundle-verification 24-development-rules-bundle \
     25-atomic-bundle-installation 26-independent-bootstrap 27-launcher-compatibility \
-    28-episode-status 29-atomic-episode-state; do
+    28-episode-status 29-atomic-episode-state 30-gate-diagnostics; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"
@@ -140,6 +140,28 @@ for paused in FAILED BLOCKED CANCELLED AWAITING_BASELINE; do
 done
 set_state code plan "ACTIVE_TASK_FILE=$task"
 # Context can contain operation-shaped samples without granting file scope.
+json_check() {
+    code=$1
+    shift
+    rc=0
+    gate "$@" --json >"$DIRECTORY_SCRATCH/result.json" || rc=$?
+    python3 -I -B - "$DIRECTORY_SCRATCH/result.json" "$rc" "$code" "$1" <<'PY'
+import json,sys
+file,rc,code,phase=sys.argv[1:]
+with open(file) as f:
+    obj=json.load(f)
+assert sorted(obj)==['code','path','phase','reason','status']
+assert obj['code']==code and obj['phase']==phase,obj
+assert (rc,obj['status'])==(('0','ok') if code=='ok' else ('1','fail'))
+assert bool(obj['reason'])==(code!='ok') and bool(obj['path'])==(code=='artifact')
+PY
+}
+json_check ok plan
+json_check usage plan --json
+json_check usage plan --pass 1
+set_state code plan 'ACTIVE_TASK_FILE=prompts/tasks/a"b.md'
+json_check artifact plan
+set_state code plan "ACTIVE_TASK_FILE=$task"
 printf '%s\n' REVISION=1 WORKER_RESULT=PENDING GATE_RESULT=PENDING TEST_RESULT=NOT_APPLICABLE >>"$state"
 accept plan
 set_state code plan "ACTIVE_TASK_FILE=$task" REVISION=1 WORKER_RESULT=PENDING GATE_RESULT=PASSED TEST_RESULT=NOT_APPLICABLE
@@ -354,9 +376,11 @@ printf 'exit 7\n' >scripts/leak-gate.sh
 commit_all leak
 set_state code implement "ACTIVE_TASK_FILE=$task" "BASE_COMMIT=$(git rev-parse HEAD)"
 reject 'exit status 7' implement
+json_check leak implement
 ARTIFACTS_APPROVED_ROOT= reject 'approval required' implement
 rm scripts/leak-gate.sh
 policy '"make test"' 'exit 1'
+json_check test implement
 reject 'exit status' implement
 policy '"make test"' 'sleep 8'
 ARTIFACTS_TIMEOUT=1 reject 'exit status 124' implement

@@ -95,6 +95,13 @@ The check leaves the project and cache unchanged and grants no dispatch or episo
 Episode changes, `--dry-run` and harness execution remain unavailable.
 See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
 
+### Read phase gate diagnostics
+
+Use `sh scripts/artifacts-check.sh plan --root "$consumer" --json` for a single JSON object on stdout.
+Check the exit status (0 for success, 1 for rejection) and use `code` for automation, `path` and `reason` for context.
+The default text form and project command approval requirements are unchanged.
+Subprocess output stays in the episode logs.
+
 ### Inspect a saved episode
 
 Use the installed bootstrap with a pinned rules release that supports `status`.
