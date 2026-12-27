@@ -4,6 +4,7 @@ set -eu
 exec python3 -I -B -S -X utf8 - "$0" "$@" <<'PY'
 from pathlib import Path
 import re
+import json, os, shlex, shutil, stat, tempfile
 import runpy
 import subprocess
 import sys
@@ -29,16 +30,28 @@ def arguments(args):
     usage = 'usage: harness-launch (status | check --route ROUTE --role ROLE) [--project DIR]'
     command = None
     options = {}
+    overlays = []
     it = iter(args)
     for flag in it:
-        if flag in ('check', 'status') and not command:
+        if flag in ('check', 'status','--dry-run') and not command:
             command = flag
             continue
-        require(flag in ('--project', '--route', '--role') and flag not in options, usage)
+        require(flag in ('--project','--route','--role','--harness','--mode','--model','--pass',
+                         '--capability','--flavor','--release-kind','--message') and flag not in options, usage)
         value = next(it, None)
         require(value and not value.startswith('-'), usage)
-        options[flag] = value
-    require(command and '--project' in options and len(options) == (1 if command == 'status' else 3), usage)
+        if flag in ('--capability','--flavor','--release-kind'):
+            overlays.extend((flag,value))
+        else:
+            options[flag] = value
+    require(command and '--project' in options, usage)
+    if command=='--dry-run':
+        require(options.get('--harness') in ('opencode','dsh') and '--role' in options
+                and options.get('--mode','headless') in ('headless','interactive'), usage)
+        options['overlays']=overlays
+    else:
+        required={'--project'} if command=='status' else {'--project','--route','--role'}
+        require(not overlays and set(options)==required, usage)
     require(str(Path.cwd()) == options['--project'], 'project must match the physical working directory')
     return command, options
 
@@ -200,6 +213,92 @@ def status():
     return output + [f'NEXT_ACTION={action}']
 
 
+def records(script,*prefix):
+    raw=helper(script,'check manifest or episode state',prefix=prefix)
+    return dict(line.split('=',1) for line in raw.decode().rstrip('\n').split('\n'))
+
+
+def git(*args):
+    p=subprocess.run(['git','--no-optional-locks','--literal-pathspecs',*args],cwd=project,
+                     capture_output=True,stdin=subprocess.DEVNULL)
+    require(not p.returncode,'check worktree and ignored state directory')
+    return p.stdout
+
+
+def render(options,version):
+    harness=options['--harness']
+    role=options['--role']
+    mode=options.get('--mode','headless')
+    adapter='adapters/'+harness+'/'
+    require_files([adapter+'render.sh',adapter+'launch.sh','scripts/episode-read.sh'])
+    config=records('manifest-parse.sh')
+    episode=records('episode-read.sh','status')
+    route=options.get('--route',episode.get('RECORD_TYPE') if episode.get('RECORD_TYPE') in ('incident','handoff')
+                      else episode.get('EPISODE_TYPE'))
+    require(route,'specify --route or select an active episode')
+    result=dict(x.split('=',1) for x in check(route,role,version))
+    model=options.get('--model',os.environ.get('HARNESS_'+result['MODEL_TIER'].upper()+'_MODEL',''))
+    require(re.fullmatch(r'[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.:/-]+',model),'provide an approved provider/model')
+    writing=options.get('--pass',episode.get('WRITE_PASS') if role=='writer' else None)
+    compose=['sh',rules/'scripts/rules-compose.sh','--root',project,'--route',route,'--role',role,*options['overlays']]
+    if writing:
+        compose.extend(['--pass',writing])
+    prompt=subprocess.run(compose,capture_output=True,stdin=subprocess.DEVNULL)
+    require(not prompt.returncode and prompt.stdout,'check composition, selected overlays and writing pass')
+    state=config['STATE_DIR']
+    edits=[]
+    if role=='planner':
+        edits=[config['TODO_FILE']]+([episode['ACTIVE_TASK_FILE']] if 'ACTIVE_TASK_FILE' in episode else [])
+    if role=='recorder' and 'ACTIVE_RECORD_FILE' in episode:
+        edits=[episode['ACTIVE_RECORD_FILE']]
+    if role=='writer' and 'TARGET_FILE' in episode:
+        prose=state+'/'+episode['EPISODE_ID']+'/prose/'
+        edits=[prose+'draft.md',prose+'handoff.md'] if writing=='1' else [episode['TARGET_FILE'],config['TODO_FILE']]
+    for path in [str(project),state,*edits,config['TASK_DIR'],config['RECORD_DIR'],config['TODO_FILE']]:
+        require(not re.search(r'[?*\[\]{}\\$]',path),'unsafe permission path')
+    require(git('rev-parse','--show-toplevel')==os.fsencode(project)+b'\n' and
+            not git('ls-files','--',state),'require an untracked worktree state directory')
+    directory=project/state
+    require(subprocess.run(['git','check-ignore','-q','--',state+'/render-test/prompt.md'],cwd=project,
+                           capture_output=True).returncode==0,'ignore the state directory before rendering')
+    path=project
+    for part in Path(state).parts:
+        path/=part
+        path.mkdir(mode=0o700,exist_ok=True)
+        info=path.lstat()
+        require(stat.S_ISDIR(info.st_mode) and info.st_uid==os.geteuid() and not info.st_mode & 0o022,
+                'unsafe render directory')
+    out=Path(tempfile.mkdtemp(prefix='render-',dir=directory))
+    try:
+        file=out/'prompt.md'
+        file.write_bytes(prompt.stdout)
+        spec=dict(prompt=str(file),role=role,route=route,state=state,edits=edits,mode=mode,model=model,
+                  tasks=config['TASK_DIR'],records=config['RECORD_DIR'],todo=config['TODO_FILE'])
+        spec['pass']=writing
+        p=subprocess.run(['sh',rules/adapter/'render.sh',json.dumps(spec)],capture_output=True,stdin=subprocess.DEVNULL)
+        require(not p.returncode and p.stdout,'adapter rendering failed')
+        message=options.get('--message','Follow the authorized '+role+' assignment in '+state+'/active-episode.env')
+        cmd=['sh',str(rules/adapter/'launch.sh')]
+        if harness=='opencode':
+            cfg=out/'opencode/opencode.json'
+            cfg.parent.mkdir(mode=0o700)
+            cmd.append(str(out))
+            cmd+=['run','--agent',role,'--model',model,message] if mode=='headless' else ['--prompt',message]
+        else:
+            cfg=out/'role.patch.yml'
+            cmd+=['--profile','web' if mode=='interactive' else 'headless','--patch',str(cfg)]
+            if mode=='headless':
+                cmd.append(message)
+        cfg.write_bytes(p.stdout)
+        for item in (file,cfg):
+            require(subprocess.run(['git','check-ignore','-q','--',item],cwd=project,capture_output=True).returncode==0,
+                    'rendered files must be ignored')
+        return cmd,prompt.stderr
+    except BaseException:
+        shutil.rmtree(out)
+        raise
+
+
 def launch(command, options):
     selected, version = resolve('rules')
     require(selected == rules, 'executing launcher differs from pinned rules installation')
@@ -207,11 +306,18 @@ def launch(command, options):
     config = project/'AGENTS.md'
     require(config.is_file() and not config.is_symlink(), 'check consumer AGENTS.md')
     original = config.read_bytes()
-    output = status() if command == 'status' else check(options['--route'], options['--role'], version)
+    if command=='--dry-run':
+        os.umask(0o077)
+        cmd,counts=render(options,version)
+        output=[shlex.join(cmd)]
+    else:
+        output = status() if command == 'status' else check(options['--route'], options['--role'], version)
     require(Path.cwd() == project and not config.is_symlink() and config.read_bytes() == original,
             'project selection changed; retry check')
     for bundle, raw in pins.items():
         require(read_pin(bundle)[1] == raw, f'{bundle} pin changed; retry check')
+    if command=='--dry-run':
+        sys.stderr.buffer.write(counts)
     print('\n'.join(output))
 
 

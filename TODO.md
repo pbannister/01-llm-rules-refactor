@@ -64,8 +64,9 @@
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
 * [x] Task 30: implement optional JSON gate diagnostics.
 * [ ] Implement a shared workflow for interactive routing and direct headless execution.
-* [ ] Implement `adapters/opencode/` and `adapters/dsh/` and extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
-* [ ] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
+* [x] Task 31: render dry runs and thin adapter commands for OpenCode and dsh.
+* [ ] Extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
+* [x] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
 * [ ] Add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.
 
 ## Phase 6 — Single-Repository End-to-End Pilot

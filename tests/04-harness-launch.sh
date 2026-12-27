@@ -5,6 +5,7 @@ setup_scratch_dir
 python3 -I -B - "$PROJECT_ROOT" "$DIRECTORY_SCRATCH" <<'PY'
 from pathlib import Path
 import os, shutil, subprocess, sys
+os.umask(0o077)
 
 project, scratch = map(Path, sys.argv[1:])
 sys.path.insert(0, str(project/'tests/lib'))
@@ -310,6 +311,69 @@ for work,output in reports.items():
 (first/state.relative_to(consumer)).unlink()
 assert check(['status','--project',first],cwd=second) == none
 assert check(query,cwd=second) == reports[second]
+
+import json,shlex,fnmatch
+(first/'skills.in/guidance.lock').write_bytes(approved)
+(first/'.gitignore').write_text('logs/\ncustom state/\n')
+args=['--dry-run','--harness','opencode','--role','supervisor','--route','code','--model','fixture/model']
+run([binary,*args],'ignore the state',cwd=second)
+def git_status():
+    return subprocess.check_output(['git','status','--porcelain'],cwd=first,env=env)
+before=git_status()
+for harness in ('opencode','dsh'):
+    for mode in ('headless','interactive'):
+        for role in tiers:
+            route='documentation' if role=='writer' else 'code'
+            flags=['--role',role,'--route',route]+(['--pass','2'] if role=='writer' else [])
+            model='fixture/model' if harness=='opencode' else 'beast/fixture'
+            cmd=[binary,'--dry-run','--harness',harness,'--mode',mode,'--model',model,*flags]
+            p=subprocess.run(cmd,cwd=first,env=env,capture_output=True,timeout=15)
+            assert not p.returncode and p.stderr.endswith(b'\tTOTAL\n'),p
+            actual=shlex.split(p.stdout.decode())
+            assert actual[:2]==['sh',str(rules/'adapters'/harness/'launch.sh')]
+            expected=subprocess.run([rules/'scripts/rules-compose.sh','--root',first,*flags],
+                                     cwd=first,env=env,capture_output=True,timeout=12,check=True)
+            assert p.stderr==expected.stderr
+            if harness=='opencode':
+                folder=Path(actual[2])
+                obj=json.loads((folder/'opencode/opencode.json').read_text())
+                assert list(obj['agents'])==[role] and obj['default_agent']==role
+                agent=obj['agents'][role]
+                assert agent['system']=='{file:'+str(folder/'prompt.md')+'}'
+                def effect(tool,path):
+                    return [r['effect'] for r in agent['permissions'] if r['action'] in ('*',tool)
+                            and fnmatch.fnmatchcase(path,r['resource'])][-1]
+                assert effect('read','logs/harness/active-episode.env')=='allow'
+                assert effect('edit','logs/harness/active-episode.env')=='deny'
+                assert effect('read','logs/harness/private.env')=='deny'
+                assert effect('shell','git push')=='deny'
+                assert ('run' in actual)==(mode=='headless')
+            else:
+                assert actual[2:5]==['--profile','web' if mode=='interactive' else 'headless','--patch']
+                patch=Path(actual[5])
+                folder=patch.parent
+                rows=json.loads(patch.read_text())
+                assert rows[0]['config']=={'provider':'beast','model':'fixture'}
+                assert rows[1]['config']['maxBytes']==0
+                assert rows[2]['config']['providers']['beast']=={
+                    'compat':{'supportsDeveloperRole':False,'maxTokensField':'max_tokens'},
+                    'modelOverrides':{'fixture':{'reasoningEfforts':False}}}
+                persona=rows[3]['insert'][0]
+                if mode=='interactive':
+                    assert persona['id']=='preset-'+role
+                    persona=persona['config']['plugins'][0]
+                assert persona['config']['complete'] and persona['config']['prefix'].encode()==expected.stdout
+            assert (folder/'prompt.md').read_bytes()==expected.stdout
+            assert folder.stat().st_mode & 0o777 == 0o700
+assert git_status()==before and not (first/state.relative_to(consumer)).exists()
+(first/'AGENTS.md').write_text('---\nschema: 1\nprofile: code-standard\noverrides:\n  state_dir: custom state\n---\n')
+p=subprocess.run([binary,*args],cwd=first,env=env,capture_output=True,timeout=15,check=True)
+folder=Path(shlex.split(p.stdout.decode())[2])
+assert folder.parent==first/'custom state'
+assert 'custom state/active-episode.env' in (folder/'opencode/opencode.json').read_text()
+(first/'AGENTS.md').write_text((first/'AGENTS.md').read_text().replace('custom state','custom*'))
+run([binary,*args],'manifest',cwd=first)
+print('20 role and mode renders verified')
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"

@@ -230,7 +230,8 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
     Verify actual worker and gate capture, commit prerequisites and archival separately before enabling operational state changes.
 - After production resolution verifies real rules and guidance pins, obtain separate live authorization for Writer case 07 and submit the evidence for human review.
 - Use `prompts/prompts-tasks/30-gate-diagnostics.md` for optional JSON gate results before integrating launcher execution.
-- Implement operational transitions, adapter rendering and launch, and integration tests.
+- Use `prompts/prompts-tasks/31-adapter-rendering.md` for both thin adapters and offline dry runs.
+- Implement operational transitions, launch and integration tests.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
 

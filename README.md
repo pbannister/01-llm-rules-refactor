@@ -92,8 +92,28 @@ On success, read the LF-terminated `KEY=value` lines as data.
 `RULES_VERSION` and, when required, `GUIDANCE_VERSION` identify the verified releases.
 On failure the command exits nonzero, writes a diagnostic to stderr and leaves stdout empty.
 The check leaves the project and cache unchanged and grants no dispatch or episode authorization.
-Episode changes, `--dry-run` and harness execution remain unavailable.
+Operational episode changes and harness execution remain unavailable.
 See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
+
+### Preview a harness invocation
+
+Select a reviewed provider/model with `--model` or the matching `HARNESS_FAST_MODEL`, `HARNESS_REASONING_MODEL` or `HARNESS_PROSE_MODEL` environment variable.
+Use an ignored, untracked state directory in a Git worktree.
+
+```sh
+harness-launch --dry-run --harness opencode --role planner --route code --model "$model"
+harness-launch --dry-run --harness dsh --mode interactive --role writer --route documentation --pass 2 --model "$model"
+```
+
+The default mode is `headless`.
+The saved episode can supply the route and writing pass.
+Repeat `--capability` or `--flavor` to select declared overlays explicitly and supply `--release-kind` for publishing.
+The launcher writes a private prompt and configuration below the selected state directory, prints a shell-quoted command on stdout and reports component byte counts on stderr.
+Treat the output as a preview; invoking an adapter directly skips the lifecycle checks.
+Keep the render directory private and remove it after inspection.
+The OpenCode command selects an isolated configuration home and standalone server; configure credentials separately.
+For dsh select the rendered role preset before the first web turn and retain the approved provider catalog and context limits in the user settings.
+See the [adapter evidence matrix](prompts/prompts-features/03-harness-startup-injection.md#adapter-evidence).
 
 ### Read phase gate diagnostics
 

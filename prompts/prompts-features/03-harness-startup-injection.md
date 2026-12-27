@@ -143,7 +143,27 @@ Emit only LF-terminated `KEY=value` lines in order: `SCHEMA`, `LAUNCHER_PROTOCOL
 Use a bundle-relative role path and unprefixed versions from verified `VERSION` files.
 Fail nonzero with empty stdout and a stage-specific stderr diagnostic excluding home paths, prompt text, raw consumer values and pin contents.
 The check never installs, composes, runs tests, changes episodes or authorizes dispatch.
-Reserve episode mutation, `--dry-run`, adapter rendering and execution for later launcher increments.
+Keep compatibility checks independent of rendering and execution.
+
+### Adapter evidence
+
+`--dry-run` accepts one harness, role and approved model selection, using the same eligibility and bundle checks as `check`.
+Resolve a missing route from the selected worktree's episode and a missing model from its role tier environment variable.
+Pass explicit overlay choices and the writing pass to the shared composer.
+Use fresh private directories below ignored state, reject unsafe permission paths and keep role configurations separate.
+The renderer receives the resolved job as literal JSON and emits configuration; the launch script consumes literal command arguments.
+
+| Layer | OpenCode V2 | DeepSeek Harness |
+|---|---|---|
+| Offline composition | Exact selected prompt via `{file:...}` | Exact persona prefix, `complete: true`, no runtime context or ambient instruction budget |
+| Adapter configuration | Primary agent, ordered read/edit/shell rules, exact state read exception, denied neighboring environment files | Cordis flow YAML, default provider/model, one selected web preset or headless persona |
+| Local model | Operator-selected provider/model | Preserve catalog capacities, set `beast` developer-role compatibility false and `max_tokens`, disable model reasoning efforts |
+| Session request | Standalone invocation with fresh configuration home | Headless profile or web preset selection before turn one |
+| Evidence | Fixture permission ordering and rendered prompt checked; actual reads, edits and session isolation require live tests | Source schema and fixture shape checked; native tool restrictions, settings precedence and session isolation require live tests |
+
+The tests compare rendered files with the direct composer and check selected role, mode and state path.
+Configuration inspection cannot establish native enforcement or replace post-execution scope gates.
+Do not treat a web server exit as proof that a particular worker completed.
 
 ### Read-only episode status
 

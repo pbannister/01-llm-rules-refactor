@@ -1,3 +1,7 @@
+adapters/dsh/launch.sh
+adapters/dsh/render.sh
+adapters/opencode/launch.sh
+adapters/opencode/render.sh
 bin/harness-launch.sh
 profiles/code-standard.yaml
 profiles/docs-only.yaml
