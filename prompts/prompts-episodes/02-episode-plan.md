@@ -243,6 +243,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - Use `prompts/prompts-tasks/41-native-model-pin.md` for the approved native model resolution pin before case 07.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
+- Use `prompts/prompts-tasks/42-semantic-chain-agent-identifiers.md` for the pre-pilot migration to `agent-project-rules-<role>` identifiers.
 
 ## EPISODE-FILES
 

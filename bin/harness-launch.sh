@@ -247,11 +247,12 @@ def render(options,version):
                       else episode.get('EPISODE_TYPE'))
     require(route,'specify --route or select an active episode')
     result=dict(x.split('=',1) for x in check(route,role,version))
+    agent_id='agent-project-rules-'+role
     resolver='scripts/model_resolve.py'
     require_files([resolver])
     try:
         model=runpy.run_path(str(rules/resolver))['resolve_model'](
-            harness,role,mode,result['MODEL_TIER'],options.get('--model'))
+            harness,agent_id,mode,result['MODEL_TIER'],options.get('--model'))
     except ValueError as error:
         raise Failure(str(error)) from None
     writing=options.get('--pass',episode.get('WRITE_PASS') if role=='writer' else None)
@@ -290,7 +291,7 @@ def render(options,version):
     try:
         file=out/'prompt.md'
         file.write_bytes(prompt.stdout)
-        spec=dict(prompt=str(file),role=role,route=route,state=state,edits=edits,mode=mode,model=model,
+        spec=dict(prompt=str(file),role=role,agent_id=agent_id,route=route,state=state,edits=edits,mode=mode,model=model,
                   tasks=config['TASK_DIR'],records=config['RECORD_DIR'],todo=config['TODO_FILE'])
         spec['pass']=writing
         spec['root']=str(project)
@@ -303,7 +304,7 @@ def render(options,version):
             cfg=out/'opencode/opencode.json'
             cfg.parent.mkdir(mode=0o700)
             cmd.append(str(out))
-            cmd+=['run','--agent',role,'--model',model,message] if mode=='headless' else ['--prompt',message]
+            cmd+=['run','--agent',agent_id,'--model',model,message] if mode=='headless' else ['--prompt',message]
         else:
             cfg=out/'role.patch.yml'
             message+=' Use absolute file paths under '+str(project)+'.'

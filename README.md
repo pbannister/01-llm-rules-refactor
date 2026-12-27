@@ -117,6 +117,19 @@ The check leaves the project and cache unchanged and grants no dispatch or episo
 Use the separately authorized workflow below for episode changes and harness execution.
 See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
 
+### Harness agent identifiers
+
+Use the short role with `harness-launch --role` and in profiles.
+OpenCode agents and `dsh` web presets use the full identifier:
+
+| Role | Harness identifier |
+|---|---|
+| `supervisor` | `agent-project-rules-supervisor` |
+| `planner` | `agent-project-rules-planner` |
+| `implementor` | `agent-project-rules-implementor` |
+| `writer` | `agent-project-rules-writer` |
+| `recorder` | `agent-project-rules-recorder` |
+
 ### Select a model
 
 For previews and worker launches the first applicable preference wins:
@@ -128,20 +141,29 @@ For previews and worker launches the first applicable preference wins:
 If no preference exists, the launcher stops before rendering.
 An invalid preference stops resolution so a configuration error cannot silently select another model.
 
-For OpenCode, merge this example into `~/.config/opencode/opencode.jsonc` to select a model only for Writer sessions:
+To migrate an OpenCode preference, copy the `model` value from the old framework entry to the full identifier in `~/.config/opencode/opencode.jsonc`.
+Keep unrelated agents and entries used by older pinned launchers intact.
+For example, the previous Writer preference was:
+
+```jsonc
+{ "agents": { "writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" } } }
+```
+
+Merge this entry for the updated launcher:
 
 ```jsonc
 {
     "$schema": "https://opencode.ai/config.json",
     "agents": {
-        "writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
+        "agent-project-rules-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
     }
 }
 ```
 
 The launcher also reads `opencode.json` and honors an absolute `XDG_CONFIG_HOME`.
 Use a single consistent value across the two files.
-Only the selected `agents.<role>.model` is copied into the private launch configuration.
+Only the selected `agents.<harness-id>.model` is copied into the private launch configuration.
+The updated launcher ignores bare agent names, even when the full identifier is missing.
 Project settings, the top-level default model, Markdown agents and provider credentials are outside this lookup.
 
 For `dsh`, put a complete `agent-default-model` row in `~/.dsh/profiles/headless/cordis.patch.yml` or `~/.dsh/profiles/web/cordis.patch.yml`:
@@ -170,6 +192,7 @@ harness-launch --dry-run --harness opencode --role planner --route code --model 
 harness-launch --dry-run --harness dsh --mode interactive --role writer --route documentation --pass 2 --model "$model"
 ```
 
+For the first preview, confirm that the command contains `--agent agent-project-rules-writer` and `--model` with the intended value before dispatch.
 The default mode is `headless`.
 The saved episode can supply the route and writing pass.
 Repeat `--capability` or `--flavor` to select declared overlays explicitly and supply `--release-kind` for publishing.

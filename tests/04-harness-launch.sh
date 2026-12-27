@@ -322,6 +322,14 @@ def git_status():
 before=git_status()
 # Resolve preferences before assigning the private runtime configuration home.
 alias='openrouter/~deepseek/deepseek-flash-latest'
+agent_ids={
+    'supervisor':'agent-project-rules-supervisor',
+    'planner':'agent-project-rules-planner',
+    'implementor':'agent-project-rules-implementor',
+    'writer':'agent-project-rules-writer',
+    'recorder':'agent-project-rules-recorder',
+}
+assert set(agent_ids)==set(tiers)
 writer=['--role','writer','--route','documentation','--pass','2']
 def preference(harness, expected, extra=(), mode='headless', flags=writer, **settings):
     cmd=[binary,'--dry-run','--harness',harness,'--mode',mode,*flags,*extra]
@@ -330,10 +338,16 @@ def preference(harness, expected, extra=(), mode='headless', flags=writer, **set
     argv=shlex.split(proc.stdout.decode())
     if harness=='opencode':
         data=json.loads((Path(argv[2])/'opencode/opencode.json').read_text())
-        role=flags[1]
-        assert data['model']==data['agents'][role]['model']==expected
-        assert list(data['agents'])==[role] and data['agents'][role]['permissions'][0]['effect']=='deny'
-        if mode=='headless': assert argv[argv.index('--model')+1]==expected
+        agent_id=agent_ids[flags[1]]
+        assert list(data['agents'])==[agent_id] and data['default_agent']==agent_id
+        agent=data['agents'][agent_id]
+        assert data['model']==agent['model']==expected
+        assert agent['permissions'][0]['effect']=='deny'
+        assert not any(rule['action']=='*' and rule['effect']=='allow' for rule in agent['permissions'])
+        assert agent['system']=='{file:'+str(Path(argv[2])/'prompt.md')+'}'
+        if mode=='headless':
+            assert argv[argv.index('--model')+1]==expected
+            assert argv[argv.index('--agent')+1]==agent_id
     else:
         data=json.loads(Path(argv[5]).read_text())
         provider,model=expected.split('/',1)
@@ -345,8 +359,13 @@ oc=home/'.config/opencode/opencode.jsonc'
 oc.parent.mkdir(parents=True)
 query_model=[binary,'--dry-run','--harness','opencode',*writer]
 run(query_model,'HARNESS_PROSE_MODEL',cwd=first)
+oc.write_text('{"agents":{"writer":{"model":"other/bare","system":"PRIVATE_NATIVE",'
+              '"permissions":[{"action":"*","effect":"allow"}]}}}')
+run(query_model,'agents.agent-project-rules-writer.model',cwd=first)
+preference('opencode','tier/prose',HARNESS_PROSE_MODEL='tier/prose')
 oc.write_text('''{ // literal aliases and comments
-    "agents": {"writer": {"model": "'''+alias+'''", "system":"PRIVATE_NATIVE https://example.org/*,}*/",
+    "agents": {"writer": {"model":"other/bare","system":"PRIVATE_NATIVE"},
+        "agent-project-rules-writer": {"model": "'''+alias+'''", "system":"PRIVATE_NATIVE https://example.org/*,}*/",
         "permissions":[{"action":"*","effect":"allow"}],}, /* ignored */
         "planner": {"model": "other/planner"},},
     "providers": {"PRIVATE_NATIVE": {}},
@@ -355,16 +374,16 @@ for mode in ('interactive','headless'):
     preference('opencode',alias,mode=mode,HARNESS_PROSE_MODEL='ignored/tier')
 preference('opencode','tier/fast',flags=args[3:7],HARNESS_FAST_MODEL='tier/fast')
 preference('opencode','override/model',extra=['--model','override/model'])
-oc.with_suffix('.json').write_text('{"agents":{"writer":{"model":"PRIVATE/conflict"}}}')
+oc.with_suffix('.json').write_text('{"agents":{"agent-project-rules-writer":{"model":"PRIVATE/conflict"}}}')
 run(query_model,'OpenCode',cwd=first)
 oc.with_suffix('.json').unlink()
 xdg=home/'custom config'
 (xdg/'opencode').mkdir(parents=True)
-(xdg/'opencode/opencode.json').write_text('{"agents":{"writer":{"model":"xdg/selected"}}}')
+(xdg/'opencode/opencode.json').write_text('{"agents":{"agent-project-rules-writer":{"model":"xdg/selected"}}}')
 preference('opencode','xdg/selected',XDG_CONFIG_HOME=str(xdg))
-for invalid in ('{"PRIVATE":', '{"agents":{"writer":{"model":null}}}',
-                '{"agents":{"writer":{"model":"PRIVATE/x","model":"PRIVATE/y"}}}',
-                '{"agents":{"writer":{"model":"{env:PRIVATE}"}}}'):
+for invalid in ('{"PRIVATE":', '{"agents":{"agent-project-rules-writer":{"model":null}}}',
+                '{"agents":{"agent-project-rules-writer":{"model":"PRIVATE/x","model":"PRIVATE/y"}}}',
+                '{"agents":{"agent-project-rules-writer":{"model":"{env:PRIVATE}"}}}'):
     oc.write_text(invalid)
     run(query_model,'OpenCode',cwd=first,HARNESS_PROSE_MODEL='ignored/fallback')
 preference('opencode',alias,extra=['--model',alias])
@@ -392,6 +411,7 @@ print('native model preferences, override precedence and isolation verified')
 for harness in ('opencode','dsh'):
     for mode in ('headless','interactive'):
         for role in tiers:
+            agent_id=agent_ids[role]
             route='documentation' if role=='writer' else 'code'
             flags=['--role',role,'--route',route]+(['--pass','2'] if role=='writer' else [])
             model='fixture/model' if harness=='opencode' else 'beast/fixture'
@@ -406,8 +426,9 @@ for harness in ('opencode','dsh'):
             if harness=='opencode':
                 folder=Path(actual[2])
                 obj=json.loads((folder/'opencode/opencode.json').read_text())
-                assert list(obj['agents'])==[role] and obj['default_agent']==role
-                agent=obj['agents'][role]
+                assert list(obj['agents'])==[agent_id] and obj['default_agent']==agent_id
+                if mode=='headless': assert actual[actual.index('--agent')+1]==agent_id
+                agent=obj['agents'][agent_id]
                 assert agent['system']=='{file:'+str(folder/'prompt.md')+'}'
                 def effect(tool,path):
                     return [r['effect'] for r in agent['permissions'] if r['action'] in ('*',tool)
@@ -428,9 +449,11 @@ for harness in ('opencode','dsh'):
                     'compat':{'supportsDeveloperRole':False,'maxTokensField':'max_tokens'},
                     'reasoning':'off'}
                 persona=rows[3]['insert'][0]
+                assert rows[4]['insert'][0]['config']['role']==role
                 if mode=='interactive':
-                    assert persona['id']=='preset-'+role
+                    assert persona['id']=='preset-'+agent_id and persona['config']['id']==agent_id
                     persona=persona['config']['plugins'][0]
+                assert persona['id']=='persona'
                 assert persona['config']['complete'] and persona['config']['prefix'].encode()==expected.stdout
             assert (folder/'prompt.md').read_bytes()==expected.stdout
             assert folder.stat().st_mode & 0o777 == 0o700
@@ -482,6 +505,7 @@ case "$JOB" in
     fail) exit 17 ;;
     work) printf 'updated\\n' >product ;;
     review)
+        [ "$3" = --agent ] && [ "$4" = agent-project-rules-writer ] || exit 19
         [ "$5" = --model ] && [ "$6" = 'openrouter/~deepseek/deepseek-flash-latest' ] || exit 18
         printf 'reviewed\\n' >product ;;
     draft)
@@ -537,12 +561,12 @@ episode_id='docs'
 workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
 assert workflow('verify-plan')['WORKER_RESULT']=='NOT_APPLICABLE'
 assert workflow('resume','--target','product')['WRITE_PASS']=='1'
-oc.write_text(json.dumps({'agents':{'writer':{'model':alias}}}))
+oc.write_text(json.dumps({'agents':{agent_ids['writer']:{'model':alias}}}))
 assert workflow('agent-write',job='draft')['WRITE_PASS']=='2'
 preview=subprocess.check_output([binary,'--dry-run','--harness','opencode','--role','writer',
                                  '--model','fixture/model'],cwd=first,env=approved,stderr=subprocess.PIPE)
 cfg=Path(shlex.split(preview.decode())[2])/'opencode/opencode.json'
-reads=[r['resource'] for r in json.loads(cfg.read_text())['agents']['writer']['permissions']
+reads=[r['resource'] for r in json.loads(cfg.read_text())['agents'][agent_ids['writer']]['permissions']
        if r['action']=='read' and r['effect']=='allow' and r['resource'].startswith('logs/harness/docs/')]
 assert reads==['logs/harness/docs/'+x for x in ('prose/draft.md','prose/handoff.md','write-1.log')]
 assert workflow('agent-write',job='work',error=True)['GATE_RESULT']=='FAILED'

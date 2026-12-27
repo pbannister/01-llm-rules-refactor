@@ -4,6 +4,7 @@ exec python3 -I -B -S -X utf8 - "$1" <<'PY'
 import json,sys
 s=json.loads(sys.argv[1])
 role=s['role']
+agent_id=s['agent_id']
 state=s['state']
 rules=[]
 def rule(action,resource,effect):
@@ -34,5 +35,5 @@ if role=='implementor' and s['route']=='mixed':
     rule('edit',s['todo'],'deny')
 agent=dict(mode='primary',description='Verified '+role,model=s['model'],
            system='{file:'+s['prompt']+'}',permissions=rules)
-print(json.dumps(dict(default_agent=role,model=s['model'],agents={role:agent}),indent=2))
+print(json.dumps(dict(default_agent=agent_id,model=s['model'],agents={agent_id:agent}),indent=2))
 PY

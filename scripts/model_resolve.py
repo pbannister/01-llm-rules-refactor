@@ -42,7 +42,7 @@ def json_config(text, comments=False):
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid)
 
 
-def opencode_model(role):
+def opencode_model(agent_id):
     base = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'opencode'
     selected = None
     for suffix in ('json', 'jsonc'):
@@ -50,7 +50,7 @@ def opencode_model(role):
         if text is None:
             continue
         config = json_config(text, comments=True)
-        agent = config.get('agents', {}).get(role, {})
+        agent = config.get('agents', {}).get(agent_id, {})
         if not isinstance(agent, dict):
             raise ValueError
         if 'model' in agent:
@@ -120,13 +120,13 @@ def dsh_model(mode):
     return selected
 
 
-def resolve_model(harness, role, mode, tier, explicit=None):
+def resolve_model(harness, agent_id, mode, tier, explicit=None):
     model = explicit
     source = '--model'
     if model is None:
-        source = 'OpenCode agents.'+role+'.model' if harness == 'opencode' else 'dsh agent-default-model'
+        source = 'OpenCode agents.'+agent_id+'.model' if harness == 'opencode' else 'dsh agent-default-model'
         try:
-            model = opencode_model(role) if harness == 'opencode' else dsh_model(mode)
+            model = opencode_model(agent_id) if harness == 'opencode' else dsh_model(mode)
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError):
             raise ValueError('check '+source+' configuration or supply --model provider/model') from None
     if model is None:

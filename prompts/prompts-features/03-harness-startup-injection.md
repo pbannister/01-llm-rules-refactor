@@ -16,7 +16,7 @@ Harness Startup Injection pairs a minimal declarative `AGENTS.md` in each consum
     Fail before launch on missing or invalid required dependencies.
     Use the same verification for the final writing gate and test missing and changed cache entries without populating consumer import directories.
 - `HARNESS-INJECT-R004` — `scripts/rules-compose.sh` must deterministically concatenate `prompts/prompts-common/00-rules-kernel.md`, the single selected `prompts/prompts-roles/<NN>-rules-<role>.md` module, role-applicable `prompts/prompts-capabilities/` and `prompts/prompts-flavors/` overlays, and optional project-local `prompts/10-project.md` and `prompts/20-deviations.md` into one self-contained prompt file.
-- `HARNESS-INJECT-R005` — `bin/harness-launch.sh` and `adapters/opencode/` must render OpenCode V2 agent configurations with `{file:...}` system prompt substitution and role-scoped file/shell permissions, supporting interactive session launch and headless `opencode run --agent <role>` execution gated by `scripts/artifacts-check.sh`.
+- `HARNESS-INJECT-R005` — `bin/harness-launch.sh` and `adapters/opencode/` must render OpenCode V2 agent configurations with `{file:...}` system prompt substitution and role-scoped file/shell permissions, supporting interactive session launch and headless `opencode run --agent agent-project-rules-<role>` execution gated by `scripts/artifacts-check.sh`.
     Give the Supervisor and each worker that requires direct episode-state access read permission for the exact validated `<state_dir>/active-episode.env` path without an interactive prompt, preserving existing restrictions on other `.env` files.
     Reject paths that would broaden the permission through wildcard matching and keep state writes exclusive to the launcher.
     Test actual file reads for each such role, including the Implementor and Recorder, in headless sessions with default and custom paths, a denied state edit and a neighboring protected `.env` file.
@@ -153,9 +153,15 @@ Use `scripts/model_resolve.py` after eligibility checks for both previews and op
 Prefer explicit `--model`, then native user configuration, then `HARNESS_<TIER>_MODEL` for the resolved role tier.
 Keep `check` and `status` independent of model preferences.
 Read only literal user preferences without executing a harness, expanding templates or importing native prompt, credential or permission settings into the rendered role.
-For OpenCode, read `agents.<role>.model` from global `opencode.json` and `opencode.jsonc` before switching to the private configuration home.
+Derive `agent-project-rules-<role>` once from the validated logical role for both previews and operational launches.
+Keep logical roles in profiles, prompt selection, permissions, episode state and `--role` arguments.
+Use the full harness ID for the sole OpenCode `agents` key, `default_agent` and headless `--agent`.
+Read `agents.<harness-id>.model` from global `opencode.json` and `opencode.jsonc` before switching to the private configuration home.
+Ignore bare agent IDs even when the full ID is absent.
 Reject conflicting selections across these files.
-For `dsh`, read complete top-level `agent-default-model` provider and model pairs from the headless or web profile patch, followed by the home patch.
+For `dsh`, use the full harness ID for the web preset and `preset-<harness-id>` for its Cordis row.
+Keep the headless persona independent of web preset selection.
+Read complete top-level `agent-default-model` provider and model pairs from the headless or web profile patch, followed by the home patch.
 Support literal JSON arrays and simple block YAML rows with two-space indentation.
 Accept a leading `~` in the model portion of a provider/model ID and preserve nested model paths.
 Fail before rendering on missing or invalid selections and omit configuration contents from errors.

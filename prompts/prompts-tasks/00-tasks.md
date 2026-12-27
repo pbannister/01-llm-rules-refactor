@@ -41,3 +41,4 @@
 - `39-revised-cache-verification.md` — Verify the revised rules pin with unchanged guidance.
 - `40-native-model-resolution.md` — Resolve explicit, native and tier model preferences.
 - `41-native-model-pin.md` — Verify the approved native model resolution candidate.
+- `42-semantic-chain-agent-identifiers.md` — Use `agent-project-rules-<role>` for OpenCode agents and `dsh` web presets.

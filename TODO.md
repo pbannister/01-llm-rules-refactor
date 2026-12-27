@@ -78,6 +78,8 @@
 
 * [x] Review Phase 5 against Episode E on 2026-12-27. The case 07 fixture granted two read-only Git commands beyond the packaged Writer defaults; carry that distinction into pilot planning.
 
+* [x] Task 42: use `agent-project-rules-<role>` for OpenCode agents and `dsh` web presets. All 40 native permission checks passed.
+
 ## Phase 6 — Single-Repository End-to-End Pilot
 
 * [ ] Compare both harnesses with the legacy workflow using the same tasks and the acceptance measures in Episode F; propose profile budgets from measured prompt sizes.

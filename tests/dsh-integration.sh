@@ -82,7 +82,7 @@ def web(cmd):
             with client.open(req,timeout=8) as response: result=json.load(response)['result']
             assert result['ok'],result
             return result.get('value')
-        sid=rpc('session/create',cwd=str(root),agentPreset=role)['sessionId']
+        sid=rpc('session/create',cwd=str(root),agentPreset=spec['agent_id'])['sessionId']
         rpc('session/selectModel',sessionId=sid,provider='beast',model='fixture')
         rpc('session/prompt',sessionId=sid,requestId=secrets.token_hex(12),mode='queue',
             content=[dict(type='text',text=str(state.relative_to(root)))])
@@ -124,7 +124,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
             count=9 if review else 4
-            spec=dict(role=role,root=str(root),state=directory,route='code',model='beast/fixture',prompt=str(prompt),
+            spec=dict(role=role,agent_id='agent-project-rules-'+role,root=str(root),state=directory,
+                      route='code',model='beast/fixture',prompt=str(prompt),
                       tasks='prompts/tasks',records='records',todo='TODO.md',edits=[] if role=='supervisor' else [target])
             spec['review']=[str(p.relative_to(root)) for p in review]
             for profile in ('web','headless'):

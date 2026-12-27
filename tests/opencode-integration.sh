@@ -116,18 +116,23 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
             count=8 if review else 3
-            spec=dict(role=role,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
+            agent_id='agent-project-rules-'+role
+            spec=dict(role=role,agent_id=agent_id,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
                       prompt=str(prompt),tasks='prompts/tasks',records='records',todo='TODO.md')
             spec['pass']='2'
             spec['review']=[str(p.relative_to(root)) for p in review]
             cfg=json.loads(subprocess.check_output(['sh',adapter/'render.sh',json.dumps(spec)],env=env))
+            assert list(cfg['agents'])==[agent_id] and cfg['default_agent']==agent_id
+            # A separate agent with the short name must not affect framework tool access.
+            cfg['agents'][role]=dict(mode='primary',system='Unrelated agent',
+                                     permissions=[dict(action='*',resource='*',effect='deny')])
             cfg['providers']={'fixture':{'package':'@opencode/ai/providers/openai-compatible',
                 'settings':{'baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'local-fixture'},
                 'models':{'fixture':{'modelID':'fixture'}}}}
             (out/'opencode/opencode.json').write_text(json.dumps(cfg))
             observed=[]
             finished=threading.Event()
-            result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',role,'--model','fixture/fixture',
+            result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',agent_id,'--model','fixture/fixture',
                                    '--format','json',str(state.relative_to(root))],cwd=root,env=env,
                                   stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
             if result.returncode or not observed or len(observed[-1])!=count:
@@ -151,7 +156,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                 assert (edit=='no edit tools exposed') == (role=='supervisor')
                 for reason in ([blocked] if role=='supervisor' else [blocked,edit]+observed[-1][6:]):
                     assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
-                print(mode,role,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied',flush=True)
+                print(mode,agent_id,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied',flush=True)
     server.shutdown()
 PY
 cleanup_scratch_dir
