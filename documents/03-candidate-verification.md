@@ -36,3 +36,22 @@ The cache paths, file inventories, inode numbers, change times and modification 
 The portable suite passed all 12 tests without skips.
 OpenCode V2.6.7 and `dsh` 0.4.0-rc.1 passed 40 file permission cases using scripted loopback responses across five roles, two state directories and two modes each.
 These checks do not score Writer case 07 or establish human acceptance of model output.
+
+## Revised rules candidate — verified 2026-12-27
+
+The operator approved rules `2026-12-27.2` from `1eb4747bb33f35154870210dbd08755aae6d903f` with the same guidance pin for isolated cold and warm verification.
+Use `bundles.out/candidates-2026-12-27.2-2026-12-23.3/` for this pair.
+
+```text
+version = 2026-12-27.2
+sha256 = 6cd4706f8463721a4b40e926d9c80bd01649b0a43f953218712cf1b3b958dcdf
+manifest_sha256 = 597ffd15def009a1cf5fdcc5fdcf42a210921f9a186e9f0ba399dfc5ac2701c2
+```
+
+The previous rules candidate blocked the Writer's access to the draft, handoff and receipt in pass 2.
+Only the launcher, both renderers and the Cordis permission policy changed in the 37-file payload.
+Guidance remained byte-identical.
+Both native suites passed with the three exact reads enabled, a denied draft edit and a denied read from a different episode.
+All 12 portable suites passed.
+`make test-live` verified the revised pair after cold installation and unchanged warm reuse in a disposable HOME.
+The operator deferred the live Writer evaluation, so case 07 remains unrun and unscored.
