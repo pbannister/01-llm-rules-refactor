@@ -57,7 +57,8 @@
 * [x] Ratify and execute `prompts/prompts-tasks/28-episode-status.md`: report saved episode state and advisory next actions through the verified launcher without modifying state.
 * [x] Ratify and execute `prompts/prompts-tasks/29-atomic-episode-state.md`: implement the internal state writer, revision checks, legal transitions and persisted current-attempt evidence.
 * [x] Task 32: integrate launcher-owned transitions with real baseline, scope, ancestry, manual commit and retry checks and terminal archival.
-* [ ] Verify native `dsh` role permissions and interactive enforcement under both harnesses.
+* [x] Task 34: verify native `dsh` role permissions in headless and web sessions.
+* [ ] Verify interactive OpenCode enforcement.
 * [x] Task 33: verify direct OpenCode headless reads of the exact episode file for all five roles under default and custom paths; deny state edits and protect neighboring `.env` files.
 
 * [x] Capture worker process, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status` with fixture workers and real gates.

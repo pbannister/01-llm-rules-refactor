@@ -239,6 +239,8 @@ def render(options,version):
     mode=options.get('--mode','headless')
     adapter='adapters/'+harness+'/'
     require_files([adapter+'render.sh',adapter+'launch.sh','scripts/episode-read.sh'])
+    if harness=='dsh':
+        require_files([adapter+'permissions.mjs'])
     config=records('manifest-parse.sh')
     episode=records('episode-read.sh','status')
     route=options.get('--route',episode.get('RECORD_TYPE') if episode.get('RECORD_TYPE') in ('incident','handoff')
@@ -283,6 +285,7 @@ def render(options,version):
         spec=dict(prompt=str(file),role=role,route=route,state=state,edits=edits,mode=mode,model=model,
                   tasks=config['TASK_DIR'],records=config['RECORD_DIR'],todo=config['TODO_FILE'])
         spec['pass']=writing
+        spec['root']=str(project)
         p=subprocess.run(['sh',rules/adapter/'render.sh',json.dumps(spec)],capture_output=True,stdin=subprocess.DEVNULL)
         require(not p.returncode and p.stdout,'adapter rendering failed')
         message=options.get('--message','Follow the authorized '+role+' assignment in '+state+'/active-episode.env')
@@ -294,6 +297,7 @@ def render(options,version):
             cmd+=['run','--agent',role,'--model',model,message] if mode=='headless' else ['--prompt',message]
         else:
             cfg=out/'role.patch.yml'
+            message+=' Use absolute file paths under '+str(project)+'.'
             cmd+=['--profile','web' if mode=='interactive' else 'headless','--patch',str(cfg)]
             if mode=='headless':
                 cmd.append(message)

@@ -357,7 +357,7 @@ for harness in ('opencode','dsh'):
                 assert rows[1]['config']['maxBytes']==0
                 assert rows[2]['config']['providers']['beast']=={
                     'compat':{'supportsDeveloperRole':False,'maxTokensField':'max_tokens'},
-                    'modelOverrides':{'fixture':{'reasoningEfforts':False}}}
+                    'reasoning':'off'}
                 persona=rows[3]['insert'][0]
                 if mode=='interactive':
                     assert persona['id']=='preset-'+role

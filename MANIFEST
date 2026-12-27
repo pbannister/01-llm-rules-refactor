@@ -1,4 +1,5 @@
 adapters/dsh/launch.sh
+adapters/dsh/permissions.mjs
 adapters/dsh/render.sh
 adapters/opencode/launch.sh
 adapters/opencode/render.sh

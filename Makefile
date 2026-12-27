@@ -6,6 +6,7 @@ test: test-portable
 
 test-integration:
 	@sh tests/opencode-integration.sh
+	@sh tests/dsh-integration.sh
 
 test-live:
 	@sh tests/release-live.sh

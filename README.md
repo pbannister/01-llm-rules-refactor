@@ -35,8 +35,8 @@ Directories added as Phases 1 through 5 land (declared in `prompts/10-project.md
 ## Verification targets
 
 - `make test` runs the portable offline suites, including packaged launcher tests with fixture workers.
-- `make test-integration` requires OpenCode V2 on `PATH` and permission to bind a loopback port.
-    It runs standalone headless sessions against scripted responses in a disposable Git worktree and HOME.
+- `make test-integration` requires OpenCode V2 and `dsh` on `PATH` and permission to bind loopback ports.
+    It runs headless and `dsh` web sessions against scripted responses in disposable Git worktrees and HOME directories.
     It exercises the actual file tools without using operator credentials or a paid model.
 - `make test-live` checks two operator-supplied release archives against approved `skills.in/rules.lock` and `skills.in/guidance.lock` files in `RELEASE_PROJECT`.
     It verifies cold installs and unchanged warm caches in a temporary HOME.
@@ -134,6 +134,9 @@ Treat the output as a preview; invoking an adapter directly skips the lifecycle 
 Keep the render directory private and remove it after inspection.
 The OpenCode command selects an isolated configuration home and standalone server; configure credentials separately.
 For dsh select the rendered role preset before the first web turn and retain the approved provider catalog and context limits in the user settings.
+Use the selected project as the workspace and absolute project file paths in `dsh`.
+The Cordis policy permits only `read`, `edit` and `write` for authorized paths.
+Run project commands through the launcher gates.
 See the [adapter evidence matrix](prompts/prompts-features/03-harness-startup-injection.md#adapter-evidence).
 
 ### Read phase gate diagnostics
