@@ -247,7 +247,18 @@ for flag,verification,action in [('ACTIVE','PENDING','CHECK_CURRENT_PHASE'),
     output = (header+f'VERIFICATION={verification}\nTEST_POLICY=DISABLED\nNEXT_ACTION={action}\n').encode()
     assert check(query) == check(['--project',consumer,'status'],cwd=scratch) == output
 
-for invalid in ('',header,header+base+'\nSTATUS=ACTIVE\n',header+base+'\nPRIVATE=bad\n',
+for flag,worker,gate,test,action in [('ACTIVE','PENDING','PENDING','PENDING','CHECK_CURRENT_PHASE'),
+                                    ('FAILED','FAILED','PENDING','PENDING','REVIEW_FAILURE'),
+                                    ('FAILED','PASSED','FAILED','FAILED','REVIEW_FAILURE'),
+                                    ('VERIFIED','PASSED','PASSED','PASSED','CHECK_WORK_COMMIT'),
+                                    ('VERIFIED','PASSED','PASSED','DISABLED','CHECK_WORK_COMMIT')]:
+    header = f'EPISODE_ID=custom\nEPISODE_TYPE=code\nPHASE=implement\nSTATUS={flag}\n{task}\n'
+    results = f'REVISION=9\nWORKER_RESULT={worker}\nGATE_RESULT={gate}\nTEST_RESULT={test}\n'
+    custom.write_text(header+base+'\n'+results)
+    assert check(query) == (header+f'VERIFICATION={gate}\nTEST_POLICY=DISABLED\n'+results+f'NEXT_ACTION={action}\n').encode()
+for op in ('start','retry','cancel','gate','advance'):
+    check([op],'usage')
+for invalid in ('',header,header+base+'\nREVISION=1\n',header+base+'\nSTATUS=ACTIVE\n',header+base+'\nPRIVATE=bad\n',
                 header.replace('implement','other')+base+'\n',
                 header.replace('implement','write').replace('code','documentation')+base+
                 '\nWRITE_BASE=1234567\nTARGET_FILE=a.md\nWRITE_PASS=01\n'):

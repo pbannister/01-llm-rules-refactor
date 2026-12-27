@@ -110,7 +110,7 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     20-supervisor-completion-and-acceptance \
     22-profile-resolution 23-named-bundle-verification 24-development-rules-bundle \
     25-atomic-bundle-installation 26-independent-bootstrap 27-launcher-compatibility \
-    28-episode-status; do
+    28-episode-status 29-atomic-episode-state; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"
@@ -140,6 +140,11 @@ for paused in FAILED BLOCKED CANCELLED AWAITING_BASELINE; do
 done
 set_state code plan "ACTIVE_TASK_FILE=$task"
 # Context can contain operation-shaped samples without granting file scope.
+printf '%s\n' REVISION=1 WORKER_RESULT=PENDING GATE_RESULT=PENDING TEST_RESULT=NOT_APPLICABLE >>"$state"
+accept plan
+set_state code plan "ACTIVE_TASK_FILE=$task" REVISION=1 WORKER_RESULT=PENDING GATE_RESULT=PASSED TEST_RESULT=NOT_APPLICABLE
+reject 'inconsistent evidence' plan
+set_state code plan "ACTIVE_TASK_FILE=$task"
 {
     sed '/^## TASK-FILES/,$d' "$task"
     printf '%s\n' '## TASK-CONTEXT' '<constraint>' 'Keep the filename.' '</constraint>' \

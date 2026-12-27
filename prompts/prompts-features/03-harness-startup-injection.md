@@ -165,7 +165,7 @@ For populated state emit LF-terminated literal `KEY=value` records, split at the
 1. `EPISODE_ID`, `EPISODE_TYPE` (saved route), `PHASE`, then `WRITE_PASS` only for writing.
 2. `STATUS`, then `ACTIVE_TASK_FILE` where applicable, omitting it for standalone incident and handoff records.
 3. `RECORD_TYPE` and `ACTIVE_RECORD_FILE` only for recording.
-4. `VERIFICATION`, `TEST_POLICY` and `NEXT_ACTION`.
+4. `VERIFICATION`, `TEST_POLICY`, the optional evidence group below and `NEXT_ACTION`.
 
 The reader appends a derived `TEST_POLICY` from the current manifest to populated status results only.
 The launcher reports `DISABLED` for implementation with `test_cmd: false`, `ENABLED` for other implementation settings and `NOT_APPLICABLE` in other phases.
@@ -186,7 +186,10 @@ Never persist the derived field or interpret policy as historical test evidence.
 `PASSED` reflects the saved phase's position in the transition contract.
 It establishes neither current artifact validity nor human acceptance.
 The saved `FAILED` value covers both worker and gate failures.
-Precise historical worker, gate and individual test results require persisted evidence from a future transition implementation.
+For files carrying [current-attempt evidence](02-phase-artifact-gates.md#internal-atomic-episode-updates), replace the table's inferred verification with the saved `GATE_RESULT` and report `REVISION`, `WORKER_RESULT`, `GATE_RESULT`, `TEST_RESULT` in that order after `TEST_POLICY`.
+For example a failed worker leaves the gate pending; a failed gate can follow successful project tests.
+Legacy reports keep their original fields and inferred verification.
+Only trusted orchestration may supply observed results to the internal writer; actual worker execution, gate capture and commit verification require separate integration.
 The recommended action grants no permission to retry, commit or change phases.
 
 ### Installed bundle verification

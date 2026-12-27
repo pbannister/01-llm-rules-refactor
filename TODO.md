@@ -55,13 +55,14 @@
 * [x] Ratify and execute `prompts/prompts-tasks/26-independent-bootstrap.md`: install the independently versioned bootstrap in isolated fixtures and test verified protocol-1 delegation.
 * [x] Ratify and execute `prompts/prompts-tasks/27-launcher-compatibility.md`: ship the protocol-1 launcher and check consumer schema, profile eligibility and required pinned bundle compatibility before dispatch preparation.
 * [x] Ratify and execute `prompts/prompts-tasks/28-episode-status.md`: report saved episode state and advisory next actions through the verified launcher without modifying state.
-* [ ] Implement launcher-owned transitions and test interrupted episodes, isolated worktrees, manual commits, and actual role permissions under both harnesses.
+* [x] Ratify and execute `prompts/prompts-tasks/29-atomic-episode-state.md`: implement the internal state writer, revision checks, legal transitions and persisted current-attempt evidence.
+* [ ] Integrate launcher-owned transitions with real baseline, scope, ancestry, manual commit and retry checks, terminal archival and actual role permissions under both harnesses.
 * [ ] Verify direct OpenCode reads of the exact episode file for the Supervisor, Implementor, Recorder and any other role requiring state access under default and custom paths; deny state edits and protect neighboring `.env` files.
 
-* [ ] Persist worker, gate and test outcomes during transitions and distinguish historical passed, failed, disabled and pending checks in `harness-launch status`.
+* [ ] Capture actual worker, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status`.
 * [ ] Verify cold installation and subsequent reuse with authorized real rules and guidance pins before the pilot.
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
-* [ ] Implement `scripts/episode-state.sh`, optional JSON gate diagnostics, and a shared workflow for interactive routing and direct headless execution.
+* [ ] Implement optional JSON gate diagnostics and a shared workflow for interactive routing and direct headless execution.
 * [ ] Implement `adapters/opencode/` and `adapters/dsh/` and extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
 * [ ] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
 * [ ] Add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.

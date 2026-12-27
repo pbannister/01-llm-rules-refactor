@@ -28,3 +28,4 @@
 - `26-independent-bootstrap.md` — Install a separately versioned bootstrap and verify the pinned rules and launcher protocol before delegation.
 - `27-launcher-compatibility.md` — Check profile eligibility and pinned bundle compatibility through the verified production launcher.
 - `28-episode-status.md` — Report saved episode state, verification evidence and advisory next actions without changing the worktree.
+- `29-atomic-episode-state.md` — Publish validated episode transitions and current-attempt verification evidence atomically.

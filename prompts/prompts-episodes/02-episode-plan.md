@@ -226,7 +226,8 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - Use `prompts/prompts-tasks/27-launcher-compatibility.md` for the production launcher, protocol declaration and read-only compatibility checks through the bootstrap.
     Keep episode status reporting, transitions, rendering and dispatch separate from the explicit route and role check.
 - Use `prompts/prompts-tasks/28-episode-status.md` for read-only reporting from the existing episode state and isolated worktree checks.
-    Add historical worker, gate and test evidence with the later transition implementation.
+- Use `prompts/prompts-tasks/29-atomic-episode-state.md` for internal atomic transitions, current-attempt evidence and read-only reporting with legacy compatibility.
+    Verify actual worker and gate capture, commit prerequisites and archival separately before enabling operational state changes.
 - After production resolution verifies real rules and guidance pins, obtain separate live authorization for Writer case 07 and submit the evidence for human review.
 - Implement state transitions, optional structured diagnostics, adapter rendering and launch, and integration tests.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
@@ -242,7 +243,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - `MANIFEST`, `README.md`, `prompts/prompts-features/03-harness-startup-injection.md` and `scripts/rules-compose.sh` — existing
 - `tests/03-artifacts-check.sh` and `tests/05-rules-compose.sh` — existing
 - `scripts/bundle-resolve.sh`, `tests/lib/bundle_fixture.py` and `tests/07-named-bundle-verification.sh` — new
-- `scripts/episode-state.sh` — new
+- `scripts/episode-state.sh` and `tests/11-episode-state.sh` — new
 - `scripts/artifacts-check.sh` — existing
 - `tools/rules-bundle.sh` and `tests/08-development-rules-bundle.sh` — new
 - `tools/harness-bootstrap.py`, `tools/bootstrap-install.sh` and `tests/10-independent-bootstrap.sh` — new

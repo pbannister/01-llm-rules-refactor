@@ -308,6 +308,30 @@ for pass in 1 2; do
     write_state documentation write ACTIVE "$task" "$base" WRITE_BASE=1234567 "WRITE_PASS=$pass" "$target"
     accept_state write --pass "$pass"
 done
+printf '%s\n' REVISION=1 WORKER_RESULT=PENDING GATE_RESULT=PENDING TEST_RESULT=NOT_APPLICABLE >>"$state"
+accept_state write
+candidate=$root/logs/harness/.episode-fixture
+cp "$state" "$candidate"
+chmod 600 "$candidate"
+[ "$(inspect)" = "$(inspect --candidate .episode-fixture)" ]
+reject_reader 'invalid candidate' inspect --candidate .episode-../bad
+reject_reader 'invalid candidate' inspect --candidate active-episode.env
+chmod 644 "$candidate"
+reject_reader 'unsafe' inspect --candidate .episode-fixture
+rm "$candidate"
+ln -s active-episode.env "$candidate"
+reject_reader 'unsafe' inspect --candidate .episode-fixture
+for revision in 0 01 -1 1.0; do
+    sed "s/REVISION=1/REVISION=$revision/" "$state" >"$root/bad"
+    mv "$root/bad" "$state"
+    reject_reader 'invalid revision' inspect
+    sed 's/^REVISION=.*/REVISION=1/' "$state" >"$root/fixed"
+    mv "$root/fixed" "$state"
+done
+printf 'REVISION=2\n' >>"$state"
+reject_reader 'duplicate key' inspect
+write_state documentation plan ACTIVE "$task" REVISION=1
+reject_reader 'missing WORKER_RESULT' inspect
 [ ! -e "$root/executed" ] || fail_test "$TEST_NAME" 'executed consumer command'
 cleanup_scratch_dir
 pass_test "$TEST_NAME"

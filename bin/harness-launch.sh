@@ -170,6 +170,10 @@ def status():
         keys.extend(['RECORD_TYPE','ACTIVE_RECORD_FILE'])
     internal = {'BASE_COMMIT','WRITE_BASE','TARGET_FILE','WORK_COMMIT','RECORD_BASE',
                 'EVIDENCE_COMMIT','TEST_POLICY'}
+    evidence = ('REVISION','WORKER_RESULT','GATE_RESULT','TEST_RESULT')
+    if fields.keys() & set(evidence):
+        require(all(k in fields for k in evidence) and re.fullmatch('[1-9][0-9]*',fields['REVISION']), error)
+        internal.update(evidence)
     require(set(keys) <= fields.keys() <= set(keys) | internal, error)
     output = [f'{key}={fields[key]}' for key in keys]
 
@@ -190,7 +194,10 @@ def status():
     require(saved in actions, error)
     verification, action = actions[saved]
     policy = fields['TEST_POLICY'] if phase == 'implement' else 'NOT_APPLICABLE'
-    return output + [f'VERIFICATION={verification}', f'TEST_POLICY={policy}', f'NEXT_ACTION={action}']
+    output.extend([f"VERIFICATION={fields.get('GATE_RESULT',verification)}", f'TEST_POLICY={policy}'])
+    if 'REVISION' in fields:
+        output.extend(f'{k}={fields[k]}' for k in evidence)
+    return output + [f'NEXT_ACTION={action}']
 
 
 def launch(command, options):

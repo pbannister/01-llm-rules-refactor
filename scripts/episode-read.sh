@@ -20,11 +20,19 @@ DIRECTORY_SCRIPT=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
 phase=${1:-}
 case "$phase" in plan|implement|write|record|status) shift ;; *) fail 'expected plan, implement, write or record' ;; esac
 root=
+candidate=
 pass=
 while [ "$#" -gt 0 ]; do
     [ "$#" -ge 2 ] && [ -n "$2" ] || fail 'missing option value'
     case "$1" in
         --root) [ -z "$root" ] || fail 'duplicate --root'; root=$2 ;;
+        --candidate)
+            [ "$phase" = status ] && [ -z "$candidate" ] || fail 'unexpected candidate'
+            case "$2" in
+                *[!a-zA-Z0-9_.-]*) fail 'invalid candidate' ;;
+                .episode-?*) candidate=$2 ;;
+                *) fail 'invalid candidate' ;;
+            esac ;;
         --pass)
             [ "$phase" = write ] && [ -z "$pass" ] || fail 'unexpected --pass'
             case "$2" in 1|2) pass=$2 ;; *) fail 'expected --pass 1 or 2' ;; esac
@@ -49,10 +57,10 @@ for field in $config; do
         TEST_CMD=*) policy=ENABLED ;;
     esac
 done
-file=./$state/active-episode.env
+file=./$state/${candidate:-active-episode.env}
 if [ "$phase" = status ]; then
     # Shell existence tests conflate inaccessible paths and absent entries.
-    present=$(python3 -I -B -S -X utf8 - "$file" <<'PY'
+    present=$(python3 -I -B -S -X utf8 - "$file" "$candidate" <<'PY'
 from pathlib import Path
 import os, stat, sys
 
@@ -63,6 +71,8 @@ try:
         if not stat.S_ISDIR(path.lstat().st_mode) or not os.access(path, os.X_OK | os.R_OK):
             raise PermissionError
     info = Path(sys.argv[1]).lstat()
+    if sys.argv[2] and (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600):
+        raise PermissionError
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_size:
         raise PermissionError
 except FileNotFoundError:
@@ -74,6 +84,7 @@ else:
 PY
     ) || fail 'unsafe or inaccessible episode state'
     if [ "$present" = no ]; then
+        [ -z "$candidate" ] || fail 'missing candidate'
         printf 'STATUS=NONE\n'
         exit 0
     fi
@@ -164,6 +175,25 @@ output=$(awk -v phase="$phase" -v pass="${pass:-2}" -v profile="$profile" \
             if ((route == "documentation") != same_id(val["WRITE_BASE"], val["BASE_COMMIT"]))
                 reject("inconsistent WRITE_BASE")
             check_path("TARGET_FILE", "")
+        }
+        if ("REVISION" in val || "WORKER_RESULT" in val || "GATE_RESULT" in val || "TEST_RESULT" in val) {
+            require("REVISION WORKER_RESULT GATE_RESULT TEST_RESULT")
+            if (val["REVISION"] !~ /^[1-9][0-9]*$/) reject("invalid revision")
+            w = val["WORKER_RESULT"]; g = val["GATE_RESULT"]; t = val["TEST_RESULT"]
+            ready = w == "PASSED" || (phase == "plan" && w == "NOT_APPLICABLE")
+            pending = g == "PENDING" && (ready || w == "PENDING")
+            failure = (w == "FAILED" && g == "PENDING") || (ready && g == "FAILED")
+            success = ready && g == "PASSED"
+            if (phase != "implement") valid = t == "NOT_APPLICABLE"
+            else if (g == "PENDING") valid = t == "PENDING"
+            else if (g == "PASSED") valid = t ~ /^(PASSED|DISABLED)$/
+            else valid = t ~ /^(PENDING|FAILED|PASSED|DISABLED)$/
+            if (!valid) reject("invalid test evidence")
+            if (status == "CANCELLED") valid = pending || failure || success
+            else if (status == "FAILED") valid = failure
+            else if (status ~ /^(ACTIVE|BLOCKED)$/) valid = pending
+            else valid = success
+            if (!valid) reject("inconsistent evidence")
         }
         for (key in val) {
             if (!allowed[key]) reject("unknown or unexpected key: " key)

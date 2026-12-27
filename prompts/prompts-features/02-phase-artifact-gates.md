@@ -103,6 +103,55 @@ Retry explicitly after checking the saved phase, baseline, artifacts and worktre
 Explicit cancellation sets terminal `CANCELLED` and preserves existing work.
 Never advance on failure, discard work to establish a baseline, or reuse an episode's stale artifacts.
 
+### Internal atomic episode updates
+
+Use `scripts/episode-state.sh OP --root DIR --id ID --revision N` only from trusted orchestration.
+Updates also require `--phase PHASE` and exactly for writing `--pass 1|2` matching the saved attempt.
+Each option occurs once, with a literal value, in any order after OP.
+The writer consumes trusted results; it cannot authenticate the caller or prove gate execution, worktree cleanliness, Git ancestry or human authorization.
+Operational callers must establish these prerequisites independently before invoking it.
+
+| OP | Additional inputs and legal source |
+|---|---|
+| `start` | Absent state, revision 0, `--route TYPE` and `--task PATH` for plan, or `--kind incident\|handoff --record PATH --baseline ID` with optional incident `--evidence ID` |
+| `worker` | Active, pending worker, `--result PASSED\|FAILED` or `NOT_APPLICABLE` for an existing plan |
+| `gate` | Active after successful or inapplicable worker, `--result PASSED\|FAILED` and for implementation `--test RESULT` |
+| `block` | Active, preserve evidence |
+| `pause` | Verified plan, implementation, final writing or record, enter corresponding manual pause |
+| `advance` | Verified plan or baseline pause with `--baseline ID`; verified first writing pass without a commit; work or record pause with `--commit ID` distinct from the applicable baseline |
+| `retry` | Blocked or failed with `--revalidated yes`, reset the same attempt's stage results |
+| `cancel` | Any nonterminal state, preserve evidence and work |
+
+For `advance`, supply `--target PATH` when entering writing pass 1 and `--record PATH` when entering outcome recording.
+Follow the route table above and discard obsolete phase keys.
+Reject all other operations and arguments, skipped phases, stale revisions, mismatched identity and updates to terminal files.
+An occupied terminal file requires separate authorized archival before another start.
+
+Save `REVISION`, `WORKER_RESULT`, `GATE_RESULT` and `TEST_RESULT` as one optional group for the current attempt only.
+Revision is positive canonical decimal, starting at 1 and increasing once per publication.
+Legacy files without the group remain readable; revision 0 permits an explicit retry after revalidation or a confirmed advance into a fresh phase, where earlier evidence need not be invented.
+Reject other legacy updates.
+Reset worker and gate to pending on a new phase, pass or retry, and tests to pending for implementation or not applicable elsewhere.
+
+| Status | Worker | Gate | Implementation test |
+|---|---|---|---|
+| ACTIVE, BLOCKED | PENDING or PASSED | PENDING | PENDING |
+| FAILED before gate | FAILED | PENDING | PENDING |
+| FAILED at gate | PASSED | FAILED | PENDING if unreached, FAILED, PASSED or DISABLED |
+| VERIFIED, manual pauses, COMPLETE | PASSED | PASSED | PASSED or DISABLED |
+| CANCELLED | Preserve any coherent row above | Preserve | Preserve |
+
+Only a plan may substitute `NOT_APPLICABLE` for a passed worker.
+Outside implementation the test must be `NOT_APPLICABLE`.
+The gate is always applicable in these phases.
+Persist observed results independently of subsequent manifest changes.
+
+Lock the configured owner-controlled directory across validation and same-directory atomic replacement.
+Validate the private `.episode-` candidate through `episode-read.sh status --candidate NAME --root DIR` before publication.
+Recheck configuration and prior state, discard only the writer's own unpublished candidate on handled failure and ignore abandoned candidates.
+Readers observe complete files on filesystems supporting atomic rename and cooperating advisory directory locks; power-loss durability is outside this guarantee.
+Return `EPISODE_ID`, `REVISION`, `PHASE`, `STATUS` as ordered LF records on success or nonzero with empty stdout on rejection.
+
 ## Record headings
 
 Require these level-two headings in order, following the upstream record templates:

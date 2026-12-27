@@ -123,7 +123,7 @@ NEXT_ACTION=CHECK_WORK_COMMIT
 `VERIFICATION` describes the saved phase; the command does not rerun gates or inspect commits.
 `TEST_POLICY` describes the current implementation test setting and cannot tell you which tests previously ran.
 `NEXT_ACTION` is advisory and never authorizes a transition or commit.
-For `STATUS=FAILED`, `VERIFICATION=FAILED_OR_WORKER_ERROR` means the state cannot distinguish a worker failure from a gate failure.
+For legacy `STATUS=FAILED`, `VERIFICATION=FAILED_OR_WORKER_ERROR` means the state cannot distinguish a worker failure from a gate failure.
 Inspect the original diagnostics before retrying.
 
 Valid reports exit zero, including saved failures and cancellations.
@@ -137,6 +137,23 @@ NEXT_ACTION=NONE
 Unsafe or malformed state fails with empty stdout and a diagnostic on stderr.
 Split each output line at the first `=` and treat the value as literal data.
 See the [episode status contract](prompts/prompts-features/03-harness-startup-injection.md#read-only-episode-status) for all actions and report fields.
+
+### Episode revisions and evidence
+
+New state can carry `REVISION`, `WORKER_RESULT`, `GATE_RESULT` and `TEST_RESULT` together between `TEST_POLICY` and `NEXT_ACTION` in the report.
+For these files `VERIFICATION` shows the saved gate result.
+A failed worker can leave verification pending, and a failed gate can follow a passed or disabled test.
+The saved test result can differ from the current policy.
+Older files remain readable without added results.
+
+The internal launcher helper `scripts/episode-state.sh` validates each transition and publishes the entire attempt atomically.
+Each update requires the expected episode, revision, phase and applicable writing pass.
+After interruption or a revision conflict, inspect `harness-launch status` again before deciding how to proceed.
+Do not promote an abandoned staging file or delete terminal state to restart work.
+Manual baseline, work and record pauses retain the previous evidence; a new phase, writing pass or retry starts fresh results.
+The [transition contract](prompts/prompts-features/02-phase-artifact-gates.md#internal-atomic-episode-updates) describes the allowed routes.
+The helper trusts internal inputs and cannot establish actual execution or Git prerequisites on its own.
+Public lifecycle commands remain unavailable pending that integration.
 
 ### Install a pinned local archive
 
