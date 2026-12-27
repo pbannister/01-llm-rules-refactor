@@ -1,0 +1,38 @@
+# Phase 5 local candidate verification
+
+On 2026-12-27 the operator approved these exact pins for cold installation and warm reuse in a disposable HOME.
+The approval excludes model execution, publication and installation in the operator's HOME.
+The build directory is `bundles.out/candidates-2026-12-27.1-2026-12-23.3/`.
+The following values preserve the review evidence if that ignored directory is cleaned.
+
+## Rules
+
+`rules/project-rules-v2026-12-27.1.tar.gz` contains 37 payload files from `ee80c7a823d2e98ad9648f66585477f23840af48`.
+
+```text
+version = 2026-12-27.1
+sha256 = b124b8781c73e04cca9adad309eeaaad3fd74a0d554af4fd8e23a2b2b48c43a3
+manifest_sha256 = 651e4493a5c18f8f4e2cd124583c2683d3a921f2534533d402b8ab3ffc4b052b
+```
+
+## Guidance
+
+`guidance/guidance-writing-v2026-12-23.3.tar.gz` contains 10 payload files from `00-guidance-writing` tag `v2026-12-23.3` at `67c721e669e8886903aa9ad29d342beb84adc1d9`.
+
+```text
+version = 2026-12-23.3
+sha256 = dab43a090fb2cafe796b2aed19c601e3e99ac06b179cf06d8cd10e607f813eaa
+manifest_sha256 = d4ac33173281c6e25dbcb74a6b30f8d0699408a67b1009eb935a4515678f1694
+```
+
+## Results — verified 2026-12-27
+
+Both archives reproduced byte-for-byte across two builds and matched their committed inventories and payloads.
+The guidance archive also matched the existing upstream build after reproducing its directory modes.
+
+`make -j2 test-all` passed with the candidate directory as `RELEASE_PROJECT` and approval scoped to that invocation.
+The production resolver verified both cold installs and both warm installs.
+The cache paths, file inventories, inode numbers, change times and modification times remained identical across reuse.
+The portable suite passed all 12 tests without skips.
+OpenCode V2.6.7 and `dsh` 0.4.0-rc.1 passed 40 file permission cases using scripted loopback responses across five roles, two state directories and two modes each.
+These checks do not score Writer case 07 or establish human acceptance of model output.

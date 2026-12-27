@@ -111,7 +111,8 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     22-profile-resolution 23-named-bundle-verification 24-development-rules-bundle \
     25-atomic-bundle-installation 26-independent-bootstrap 27-launcher-compatibility \
     28-episode-status 29-atomic-episode-state 30-gate-diagnostics 31-adapter-rendering \
-    32-launcher-workflow 33-harness-verification 34-native-dsh 35-interactive-opencode 36-local-candidates; do
+    32-launcher-workflow 33-harness-verification 34-native-dsh 35-interactive-opencode 36-local-candidates \
+    37-approved-cache-verification; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"
