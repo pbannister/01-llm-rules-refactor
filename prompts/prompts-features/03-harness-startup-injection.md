@@ -211,8 +211,23 @@ The saved `FAILED` value covers both worker and gate failures.
 For files carrying [current-attempt evidence](02-phase-artifact-gates.md#internal-atomic-episode-updates), replace the table's inferred verification with the saved `GATE_RESULT` and report `REVISION`, `WORKER_RESULT`, `GATE_RESULT`, `TEST_RESULT` in that order after `TEST_POLICY`.
 For example a failed worker leaves the gate pending; a failed gate can follow successful project tests.
 Legacy reports keep their original fields and inferred verification.
-Only trusted orchestration may supply observed results to the internal writer; actual worker execution, gate capture and commit verification require separate integration.
+Only trusted orchestration may supply observed results to the internal writer.
 The recommended action grants no permission to retry, commit or change phases.
+
+### Authorized launcher workflow
+
+Require `ARTIFACTS_APPROVED_ROOT` equal to the physical project root before operational requests, plus matching `HARNESS_APPROVED_ROOT` for harness invocation.
+Use separate explicit approvals for each project and trusted settings, binaries and workers.
+Never derive approvals from consumer files.
+Serialize requests on the worktree directory and validate the episode ID and revision before execution and publication.
+Run the selected eligible role with fresh render output only in the matching active phase and recheck its gate immediately after successful process exit.
+Treat worker results as process outcomes; they cannot establish session isolation, human acceptance or actual model participation on their own.
+For interactive web mode the operator must select the matching preset and supervise the session through exit.
+The same phase gate remains mandatory for interactive and headless workers.
+Keep the Supervisor read-only and require explicit operator requests for transitions.
+Recheck a clean committed plan before establishing the baseline and revalidate work and record commits under their paused gates before advancement.
+Reject stale baselines, unclean retries and mismatched scope without resetting the worktree.
+Archive terminal state explicitly and preserve all saved evidence.
 
 ### Installed bundle verification
 

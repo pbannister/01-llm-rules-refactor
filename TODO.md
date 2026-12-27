@@ -56,16 +56,17 @@
 * [x] Ratify and execute `prompts/prompts-tasks/27-launcher-compatibility.md`: ship the protocol-1 launcher and check consumer schema, profile eligibility and required pinned bundle compatibility before dispatch preparation.
 * [x] Ratify and execute `prompts/prompts-tasks/28-episode-status.md`: report saved episode state and advisory next actions through the verified launcher without modifying state.
 * [x] Ratify and execute `prompts/prompts-tasks/29-atomic-episode-state.md`: implement the internal state writer, revision checks, legal transitions and persisted current-attempt evidence.
-* [ ] Integrate launcher-owned transitions with real baseline, scope, ancestry, manual commit and retry checks, terminal archival and actual role permissions under both harnesses.
+* [x] Task 32: integrate launcher-owned transitions with real baseline, scope, ancestry, manual commit and retry checks and terminal archival.
+* [ ] Verify actual role permissions under both harnesses.
 * [ ] Verify direct OpenCode reads of the exact episode file for the Supervisor, Implementor, Recorder and any other role requiring state access under default and custom paths; deny state edits and protect neighboring `.env` files.
 
-* [ ] Capture actual worker, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status`.
+* [x] Capture worker process, gate and test outcomes during launcher execution and verify their attribution in `harness-launch status` with fixture workers and real gates.
 * [ ] Verify cold installation and subsequent reuse with authorized real rules and guidance pins before the pilot.
 * [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
 * [x] Task 30: implement optional JSON gate diagnostics.
-* [ ] Implement a shared workflow for interactive routing and direct headless execution.
+* [x] Implement a shared workflow for interactive routing and direct headless execution.
 * [x] Task 31: render dry runs and thin adapter commands for OpenCode and dsh.
-* [ ] Extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
+* [x] Extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
 * [x] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
 * [ ] Add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.
 

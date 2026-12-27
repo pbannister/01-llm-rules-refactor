@@ -116,6 +116,8 @@ Operational callers must establish these prerequisites independently before invo
 | `start` | Absent state, revision 0, `--route TYPE` and `--task PATH` for plan, or `--kind incident\|handoff --record PATH --baseline ID` with optional incident `--evidence ID` |
 | `worker` | Active, pending worker, `--result PASSED\|FAILED` or `NOT_APPLICABLE` for an existing plan |
 | `gate` | Active after successful or inapplicable worker, `--result PASSED\|FAILED` and for implementation `--test RESULT` |
+| `finish` | Publish the pending worker and gate together using `--worker PASSED\|NOT_APPLICABLE` and the gate arguments after actual verification |
+| `archive` | Move a matched terminal file to `closed-ID.env` in the same directory, refusing replacement and ID reuse |
 | `block` | Active, preserve evidence |
 | `pause` | Verified plan, implementation, final writing or record, enter corresponding manual pause |
 | `advance` | Verified plan or baseline pause with `--baseline ID`; verified first writing pass without a commit; work or record pause with `--commit ID` distinct from the applicable baseline |
@@ -126,6 +128,9 @@ For `advance`, supply `--target PATH` when entering writing pass 1 and `--record
 Follow the route table above and discard obsolete phase keys.
 Reject all other operations and arguments, skipped phases, stale revisions, mismatched identity and updates to terminal files.
 An occupied terminal file requires separate authorized archival before another start.
+Verification precedes `finish` so that publication cannot invalidate first-pass draft freshness.
+The launcher's `--json --with-test-result` gate invocation includes `test_result` and permits a paused plan to be rechecked against the committed files.
+Keep the default gate interface unchanged.
 
 Save `REVISION`, `WORKER_RESULT`, `GATE_RESULT` and `TEST_RESULT` as one optional group for the current attempt only.
 Revision is positive canonical decimal, starting at 1 and increasing once per publication.

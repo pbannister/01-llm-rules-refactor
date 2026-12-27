@@ -3,6 +3,7 @@
 # start --route TYPE (--task PATH | --kind KIND --record PATH --baseline ID [--evidence ID])
 # worker --result RESULT | gate --result RESULT [--test RESULT] | block | pause | cancel
 # advance [--baseline ID | --commit ID] [--target PATH | --record PATH] | retry --revalidated yes
+# finish --worker PASSED|NOT_APPLICABLE --result PASSED|FAILED [--test RESULT] | archive
 set -eu
 exec python3 -I -B -S -X utf8 - "$0" "$@" <<'PY'
 import fcntl, os, re, signal, stat, subprocess, sys, tempfile
@@ -110,7 +111,10 @@ def transition(s):
             s['WORKER_RESULT']=result
             if result=='FAILED':
                 s['STATUS']='FAILED'
-        elif op=='gate':
+        elif op in ('gate','finish'):
+            if op=='finish':
+                require(s['WORKER_RESULT']=='PENDING')
+                s['WORKER_RESULT']=take('worker')
             require(s['WORKER_RESULT'] in ('PASSED','NOT_APPLICABLE'))
             result=take('result')
             require(result in ('PASSED','FAILED'))
@@ -156,6 +160,19 @@ def publish(directory, config):
     before=current(file)
     s={} if before is None else helper('episode-read.sh','status')
     s.pop('TEST_POLICY',None)
+    require(re.fullmatch('[A-Za-z0-9_-]+',identity),'invalid identity')
+    archive=directory/('closed-'+identity+'.env')
+    if op=='archive':
+        require(s and s['EPISODE_ID']==identity and s.get('REVISION')==revision and
+                s['STATUS'] in ('CANCELLED','COMPLETE') and s['PHASE']==take('phase'))
+        if s['PHASE']=='write':
+            require(take('pass')==s['WRITE_PASS'])
+        require(not args and current(archive) is None and configuration()==config and current(file)==before)
+        file.rename(archive)
+        print('ARCHIVED='+identity)
+        return
+    if op=='start':
+        require(current(archive) is None and not os.path.lexists(directory/identity),'episode ID already used')
     transition(s)
     require(not args,'unexpected option')
     s['REVISION']=str(int(revision)+1)

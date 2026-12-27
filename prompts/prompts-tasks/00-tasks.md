@@ -31,3 +31,4 @@
 - `29-atomic-episode-state.md` — Publish validated episode transitions and current-attempt verification evidence atomically.
 - `30-gate-diagnostics.md` — Return structured gate results while preserving text output.
 - `31-adapter-rendering.md` — Render verified role prompts and harness configuration for dry runs.
+- `32-launcher-workflow.md` — Coordinate role execution, gates and manual commit revalidation.

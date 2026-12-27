@@ -92,7 +92,7 @@ On success, read the LF-terminated `KEY=value` lines as data.
 `RULES_VERSION` and, when required, `GUIDANCE_VERSION` identify the verified releases.
 On failure the command exits nonzero, writes a diagnostic to stderr and leaves stdout empty.
 The check leaves the project and cache unchanged and grants no dispatch or episode authorization.
-Operational episode changes and harness execution remain unavailable.
+Use the separately authorized workflow below for episode changes and harness execution.
 See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
 
 ### Preview a harness invocation
@@ -180,7 +180,33 @@ Do not promote an abandoned staging file or delete terminal state to restart wor
 Manual baseline, work and record pauses retain the previous evidence; a new phase, writing pass or retry starts fresh results.
 The [transition contract](prompts/prompts-features/02-phase-artifact-gates.md#internal-atomic-episode-updates) describes the allowed routes.
 The helper trusts internal inputs and cannot establish actual execution or Git prerequisites on its own.
-Public lifecycle commands remain unavailable pending that integration.
+
+### Operate an episode
+
+Use an isolated Git worktree with ignored state, reviewed project commands and an approved provider model.
+Set `ARTIFACTS_APPROVED_ROOT` to that physical worktree path only after approving its tests and gates.
+Launching a worker additionally requires `HARNESS_APPROVED_ROOT` set to the same path after approval of the harness and model costs.
+Scope these environment variables to the authorized invocation.
+Inspect status after each action and use the current revision for the next request.
+
+```sh
+harness-launch begin --id example --route code --task prompts/tasks/01-example.md
+harness-launch verify-plan --id example --revision 1
+harness-launch resume --id example --revision 3
+harness-launch agent-implement --id example --revision 4 --harness opencode --model "$model"
+```
+
+Use `agent-plan` instead of `verify-plan` for Planner work, `agent-write` for each writing pass and `agent-record` for the record.
+Select `--harness opencode` or `--harness dsh` and supply a model or tier mapping as for dry runs.
+Use `interactive` with the matching `--role` for supervised execution or omit the role for a read-only Supervisor session.
+The launcher runs the phase gate after successful worker exit and pauses for authorized commits, except between writing passes.
+After committing, use `resume --id ID --revision N` with `--target PATH` when entering writing or `--record PATH` when entering outcome recording.
+Start standalone recording with `begin --id ID --route code --kind incident --record PATH` or `--kind handoff`.
+Use `retry`, `cancel` and `archive` with the same identity and revision syntax.
+Retry requires a clean worktree; preserve and inspect failed work before retrying.
+Archive moves terminal state to `closed-ID.env` and prevents ID reuse.
+No launcher command automatically commits or discards changes.
+Fixture processes exercise the workflow; native enforcement and provider behavior still require authorized live validation.
 
 ### Install a pinned local archive
 

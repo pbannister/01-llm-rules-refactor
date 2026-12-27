@@ -231,7 +231,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - After production resolution verifies real rules and guidance pins, obtain separate live authorization for Writer case 07 and submit the evidence for human review.
 - Use `prompts/prompts-tasks/30-gate-diagnostics.md` for optional JSON gate results before integrating launcher execution.
 - Use `prompts/prompts-tasks/31-adapter-rendering.md` for both thin adapters and offline dry runs.
-- Implement operational transitions, launch and integration tests.
+- Use `prompts/prompts-tasks/32-launcher-workflow.md` for actual launcher orchestration, manual commit verification and synthetic harness integration tests.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
 

@@ -11,20 +11,29 @@ exec </dev/null
 umask 077
 DIRECTORY_SCRIPT=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
 json=0
+include_test=0
+test_result=NOT_APPLICABLE
 for arg do
     shift
-    if [ "$arg" = --json ]; then json=$((json+1)); else set -- "$@" "$arg"; fi
+    case "$arg" in
+        --json) json=$((json+1)) ;;
+        --with-test-result) include_test=$((include_test+1)) ;;
+        *) set -- "$@" "$arg" ;;
+    esac
 done
 phase=${1:-usage}
+if [ "$phase" = implement ]; then test_result=PENDING; fi
 if [ "$json" -gt 0 ]; then exec 3>&1; fi
 
 report() {
     # Keep diagnostics visible from command substitutions such as resolve().
-    python3 -I -B -S -X utf8 - "$phase" "$@" >&3 <<'PY'
+    python3 -I -B -S -X utf8 - "$phase" "$include_test" "$test_result" "$@" >&3 <<'PY'
 import json, sys
-phase,status,code,path,reason=sys.argv[1:]
-print(json.dumps(dict(phase=phase if phase in ('plan','implement','write','record') else None,
-                      status=status,code=code,path=path or None,reason=reason or None)))
+phase,evidence,test,status,code,path,reason=sys.argv[1:]
+data=dict(phase=phase if phase in ('plan','implement','write','record') else None,
+          status=status,code=code,path=path or None,reason=reason or None)
+if evidence=='1': data['test_result']=test
+print(json.dumps(data))
 PY
 }
 
@@ -42,6 +51,7 @@ fail() {
 }
 
 [ "$json" -le 1 ] || fail usage 'duplicate --json'
+[ "$include_test" -le "$json" ] || fail usage 'expected --json with --with-test-result'
 case "$phase" in plan|implement|write|record) shift ;; *) fail usage 'expected plan, implement, write or record' ;; esac
 root=
 pass=
@@ -90,6 +100,7 @@ for field in $config $episode; do
 done
 case "$status" in
     ACTIVE|VERIFIED|AWAITING_WORK_COMMIT|AWAITING_RECORD_COMMIT) ;;
+    AWAITING_BASELINE) [ "$include_test" = 1 ] || fail state "episode is $status" ;;
     *) fail state "episode is $status" ;;
 esac
 logdir=./$state/$id
@@ -259,13 +270,16 @@ run_check() {
     mkdir -p "$logdir" || fail "$logdir" 'cannot create log directory'
     logfile=$logdir/$phase-$label.log
     [ ! -L "$logfile" ] || fail "$logfile" 'symlink log'
+    if [ "$label" = test ]; then test_result=FAILED; fi
     timeout -k 2 "$limit" "$@" >"$logfile" 2>&1 3>&- || fail "$label" "exit status $?; see $logfile"
+    if [ "$label" = test ]; then test_result=PASSED; fi
     [ "$(git rev-parse --verify HEAD)" = "$head" ] || fail git 'HEAD changed during verification'
 }
 
 verify_commands() {
     if [ "$phase" = implement ]; then
         if [ "$test_cmd" = false ]; then
+            test_result=DISABLED
             echo 'test_cmd: disabled' >&2
         else
             run_check test make "${test_cmd#make }"

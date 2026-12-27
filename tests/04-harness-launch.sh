@@ -374,6 +374,104 @@ assert 'custom state/active-episode.env' in (folder/'opencode/opencode.json').re
 (first/'AGENTS.md').write_text((first/'AGENTS.md').read_text().replace('custom state','custom*'))
 run([binary,*args],'manifest',cwd=first)
 print('20 role and mode renders verified')
+
+# The fixture harnesses are local executables; the launcher, Git and phase gates are real.
+fixture('code-standard')
+shutil.copy(config,first)
+taskfile=first/'prompts/tasks/01-demo.md'
+taskfile.parent.mkdir(parents=True)
+taskfile.write_text('''# Task: Demo
+## TASK-DESCRIPTION
+- Modify: `product`
+- Modify: `TODO.md`
+## TASK-OUTPUT
+Report results.
+## TASK-FILES
+| Operation | Path |
+|---|---|
+| modify | `product` |
+| modify | `TODO.md` |
+## TASK-VERIFY
+- Run: `make test`
+- Expected: exit 0.
+OUTPUT: Report results.
+''')
+(first/'TODO.md').write_text('* [ ] `prompts/tasks/01-demo.md`\n')
+(first/'product').write_text('baseline\n')
+(first/'Makefile').write_text('test:\n\t@test "$$FAIL_TEST" != yes\n')
+def commit(label):
+    git('-C',first,'add','-A')
+    git('-C',first,'commit','-qm',label)
+commit('baseline')
+fake=scratch/'fixture executables'
+fake.mkdir()
+for tool in ('opencode','dsh'):
+    exe=fake/tool
+    exe.write_text('''#!/bin/sh
+set -eu
+case "$JOB" in
+    fail) exit 17 ;;
+    work) printf 'updated\\n' >product ;;
+    review) printf 'reviewed\\n' >product ;;
+    draft)
+        mkdir -p logs/harness/docs/prose
+        printf 'draft\\n' >logs/harness/docs/prose/draft.md
+        printf 'handoff\\n' >logs/harness/docs/prose/handoff.md ;;
+    record)
+        mkdir -p records
+        printf '%s\\n' '## Outcome' 'Changed product.' '## Decisions' 'Kept scope.' '## Verification' \\
+            'Test passed, verified 2026-12-26.' '## Commits' "- $(git rev-parse HEAD) work" >records/r.md ;;
+esac
+''')
+    exe.chmod(0o700)
+approved={**env,'PATH':str(fake)+':'+os.defpath,'ARTIFACTS_APPROVED_ROOT':str(first),
+          'HARNESS_APPROVED_ROOT':str(first),'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
+active=first/'logs/harness/active-episode.env'
+episode_id='flow'
+def workflow(op,*extra,job='noop',error=False,**settings):
+    args=[binary,op,'--id',episode_id,*extra]
+    if op!='begin':
+        rev=dict(l.split('=',1) for l in active.read_text().splitlines())['REVISION']
+        args+=['--revision',rev]
+    if op.startswith('agent-') or op=='interactive':
+        args+=['--harness','dsh' if op=='agent-record' else 'opencode','--model','fixture/model']
+    p=subprocess.run(args,cwd=first,env={**approved,'JOB':job,**settings},stdin=subprocess.DEVNULL,
+                     capture_output=True,timeout=20)
+    assert bool(p.returncode)==error and b'Traceback' not in p.stderr,p
+    return dict(x.split('=',1) for x in active.read_text().splitlines()) if active.exists() else {}
+start=['begin','--route','code','--task','prompts/tasks/01-demo.md']
+assert workflow(*start)['REVISION']=='1'
+workflow('agent-implement',error=True)
+workflow('agent-plan',error=True,HARNESS_APPROVED_ROOT='')
+assert workflow('interactive')['REVISION']=='1'
+assert workflow('agent-plan')['STATUS']=='AWAITING_BASELINE'
+assert workflow('resume')['PHASE']=='implement'
+assert workflow('agent-implement',job='fail',error=True)['WORKER_RESULT']=='FAILED'
+workflow('retry')
+failed=workflow('agent-implement',error=True,FAIL_TEST='yes')
+assert failed['GATE_RESULT']==failed['TEST_RESULT']=='FAILED'
+workflow('retry')
+worked=workflow('interactive','--role','implementor',job='work')
+assert worked['STATUS']=='AWAITING_WORK_COMMIT' and worked['TEST_RESULT']=='PASSED'
+workflow('resume','--record','records/r.md',error=True)
+commit('work')
+assert workflow('resume','--record','records/r.md')['PHASE']=='record'
+assert workflow('agent-record',job='record')['STATUS']=='AWAITING_RECORD_COMMIT'
+commit('record')
+assert workflow('resume')['STATUS']=='COMPLETE'
+assert not workflow('archive') and active.with_name('closed-flow.env').is_file()
+workflow(*start,error=True)
+episode_id='docs'
+workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
+assert workflow('verify-plan')['WORKER_RESULT']=='NOT_APPLICABLE'
+assert workflow('resume','--target','product')['WRITE_PASS']=='1'
+assert workflow('agent-write',job='draft')['WRITE_PASS']=='2'
+assert workflow('agent-write',job='work',error=True)['GATE_RESULT']=='FAILED'
+assert workflow('retry')['WRITE_PASS']=='2'
+assert workflow('agent-write',job='review')['STATUS']=='AWAITING_WORK_COMMIT'
+assert workflow('cancel')['STATUS']=='CANCELLED'
+assert not workflow('archive')
+print('verified worker failures, gate failures, retries, manual work and record commits and archival')
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"

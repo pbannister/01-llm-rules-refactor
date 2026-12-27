@@ -1,7 +1,7 @@
 #!/bin/sh
 # Protocol 1. The independent bootstrap verifies this installation before entry.
 set -eu
-exec python3 -I -B -S -X utf8 - "$0" "$@" <<'PY'
+exec python3 -I -B -S -X utf8 - "$0" "$@" 4<&0 <<'PY'
 from pathlib import Path
 import re
 import json, os, shlex, shutil, stat, tempfile
@@ -12,6 +12,9 @@ import sys
 PROTOCOL = 'scripts/launcher-protocol.txt'
 INVENTORY = 'scripts/guidance-inventory.txt'
 VERIFIER = 'scripts/bundle_verify.py'
+WORKFLOW = 'scripts/episode_workflow.py'
+OPERATIONS = ('begin','verify-plan','resume','retry','cancel','archive','agent-plan',
+              'agent-implement','agent-write','agent-record','interactive')
 REQUIRED = ('bin/harness-launch.sh', PROTOCOL, INVENTORY, VERIFIER,
             'prompts/prompts-common/00-rules-kernel.md', 'scripts/manifest-parse.sh',
             'scripts/profile-resolve.sh', 'scripts/bundle-resolve.sh', 'scripts/rules-compose.sh')
@@ -33,11 +36,12 @@ def arguments(args):
     overlays = []
     it = iter(args)
     for flag in it:
-        if flag in ('check', 'status','--dry-run') and not command:
+        if flag in ('check', 'status','--dry-run',*OPERATIONS) and not command:
             command = flag
             continue
         require(flag in ('--project','--route','--role','--harness','--mode','--model','--pass',
-                         '--capability','--flavor','--release-kind','--message') and flag not in options, usage)
+                         '--capability','--flavor','--release-kind','--message','--id','--revision',
+                         '--task','--record','--target','--kind','--evidence') and flag not in options, usage)
         value = next(it, None)
         require(value and not value.startswith('-'), usage)
         if flag in ('--capability','--flavor','--release-kind'):
@@ -45,7 +49,11 @@ def arguments(args):
         else:
             options[flag] = value
     require(command and '--project' in options, usage)
-    if command=='--dry-run':
+    if command in OPERATIONS:
+        require('--id' in options and (command=='begin' or '--revision' in options),usage)
+        options['overlays']=overlays
+    elif command=='--dry-run':
+        require(set(options)<= {'--role','--project','--route','--harness','--mode','--model','--pass','--message'},usage)
         require(options.get('--harness') in ('opencode','dsh') and '--role' in options
                 and options.get('--mode','headless') in ('headless','interactive'), usage)
         options['overlays']=overlays
@@ -306,16 +314,24 @@ def launch(command, options):
     config = project/'AGENTS.md'
     require(config.is_file() and not config.is_symlink(), 'check consumer AGENTS.md')
     original = config.read_bytes()
+    def stable():
+        require(Path.cwd()==project and not config.is_symlink() and config.read_bytes()==original,
+                'project selection changed; retry check')
+        for bundle, raw in pins.items():
+            require(read_pin(bundle)[1]==raw,f'{bundle} pin changed; retry check')
+    if command in OPERATIONS:
+        require_files([WORKFLOW,'scripts/episode-state.sh','scripts/episode-read.sh','scripts/artifacts-check.sh'])
+        os.umask(0o077)
+        runpy.run_path(str(rules/WORKFLOW))['run'](command,options,project,rules,records,git,require,
+            lambda opts:render(opts,version),stable)
+        return
     if command=='--dry-run':
         os.umask(0o077)
         cmd,counts=render(options,version)
         output=[shlex.join(cmd)]
     else:
         output = status() if command == 'status' else check(options['--route'], options['--role'], version)
-    require(Path.cwd() == project and not config.is_symlink() and config.read_bytes() == original,
-            'project selection changed; retry check')
-    for bundle, raw in pins.items():
-        require(read_pin(bundle)[1] == raw, f'{bundle} pin changed; retry check')
+    stable()
     if command=='--dry-run':
         sys.stderr.buffer.write(counts)
     print('\n'.join(output))
