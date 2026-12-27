@@ -32,6 +32,27 @@ Directories added as Phases 1 through 5 land (declared in `prompts/10-project.md
 - `bin/` — `harness-launch.sh` startup injector.
 - `tools/` and `tests/` — repository test runner, bundle tooling, and portable test suite.
 
+## Verification targets
+
+- `make test` runs the portable offline suites, including packaged launcher tests with fixture workers.
+- `make test-integration` requires OpenCode V2 on `PATH` and permission to bind a loopback port.
+    It runs standalone headless sessions against scripted responses in a disposable Git worktree and HOME.
+    It exercises the actual file tools without using operator credentials or a paid model.
+- `make test-live` checks two operator-supplied release archives against approved `skills.in/rules.lock` and `skills.in/guidance.lock` files in `RELEASE_PROJECT`.
+    It verifies cold installs and unchanged warm caches in a temporary HOME.
+    It does not invoke a model.
+- `make test-all` runs the portable and integration checks followed by the same opt-in release check.
+    Missing approval or release inputs cause failure.
+
+After reviewing both pins and archives, scope approval to one command:
+
+```sh
+APPROVE_RELEASE_TEST=yes RELEASE_PROJECT="$consumer" \
+  RULES_ARCHIVE="$rules_archive" GUIDANCE_ARCHIVE="$guidance_archive" make test-live
+```
+
+Writer case 07 needs separate authorization and human scoring after real release verification.
+
 ## Named skill bundles
 
 Consumer projects pin each required bundle in `skills.in/<name>.lock`.

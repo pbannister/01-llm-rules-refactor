@@ -232,6 +232,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - Use `prompts/prompts-tasks/30-gate-diagnostics.md` for optional JSON gate results before integrating launcher execution.
 - Use `prompts/prompts-tasks/31-adapter-rendering.md` for both thin adapters and offline dry runs.
 - Use `prompts/prompts-tasks/32-launcher-workflow.md` for actual launcher orchestration, manual commit verification and synthetic harness integration tests.
+- Use `prompts/prompts-tasks/33-harness-verification.md` for local OpenCode tool permission checks and opt-in cold and warm release tests.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
 

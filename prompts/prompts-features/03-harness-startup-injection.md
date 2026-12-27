@@ -159,7 +159,13 @@ The renderer receives the resolved job as literal JSON and emits configuration; 
 | Adapter configuration | Primary agent, ordered read/edit/shell rules, exact state read exception, denied neighboring environment files | Cordis flow YAML, default provider/model, one selected web preset or headless persona |
 | Local model | Operator-selected provider/model | Preserve catalog capacities, set `beast` developer-role compatibility false and `max_tokens`, disable model reasoning efforts |
 | Session request | Standalone invocation with fresh configuration home | Headless profile or web preset selection before turn one |
-| Evidence | Fixture permission ordering and rendered prompt checked; actual reads, edits and session isolation require live tests | Source schema and fixture shape checked; native tool restrictions, settings precedence and session isolation require live tests |
+| Evidence | V2.6.7 standalone headless file tools checked with a loopback provider under default and custom paths | Source schema and fixture shape checked; native tool restrictions, settings precedence and session isolation require live tests |
+
+`make test-integration` supplies just the episode path as the user message and checks a fresh random identifier in the tool result.
+All five roles read `active-episode.env` and received a denial for the neighboring `private.env` under both `logs/harness` and `custom state`.
+The four workers received edit denials and the Supervisor had no edit tools available.
+These results cover the tested headless file operations.
+Interactive behavior, broader session isolation and model behavior remain separate checks.
 
 The tests compare rendered files with the direct composer and check selected role, mode and state path.
 Configuration inspection cannot establish native enforcement or replace post-execution scope gates.

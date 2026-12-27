@@ -1,0 +1,107 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/lib/test_helpers.sh"
+setup_scratch_dir
+trap cleanup_scratch_dir EXIT
+python3 -I -B - "$PROJECT_ROOT" "$DIRECTORY_SCRATCH" <<'PY'
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import json,os,secrets,shutil,subprocess,sys,threading
+
+project,scratch=map(Path,sys.argv[1:])
+adapter=project/'adapters/opencode'
+exe=shutil.which('opencode')
+if not exe:
+    sys.exit('OpenCode V2 is required for test-integration')
+os.umask(0o077)
+root=scratch/'consumer'
+root.mkdir()
+home=scratch/'home'
+home.mkdir()
+env=dict(PATH=str(Path(exe).parent)+':'+os.defpath,HOME=str(home),TMPDIR=str(scratch),
+         LC_ALL='C.UTF-8',GIT_CONFIG_NOSYSTEM='1',OPENCODE_DISABLE_AUTOUPDATE='1',
+         HTTP_PROXY='http://127.0.0.1:1',HTTPS_PROXY='http://127.0.0.1:1',NO_PROXY='127.0.0.1')
+subprocess.run(['git','init','-q','--template='],cwd=root,env=env,check=True)
+print(subprocess.check_output([exe,'--version'],cwd=root,env=env,text=True).strip())
+
+
+class Fixture(BaseHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+    def do_POST(self):
+        body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        messages=body['messages']
+        tools={t['function']['name']:t['function'] for t in body.get('tools',[])}
+        delta={'role':'assistant','content':'Done'}
+        finish='stop'
+        if tools and any(marker in str(m) for m in messages):
+            results=[str(m['content']) for m in messages if m['role']=='tool']
+            observed.append(results)
+            if len(results)==2 and 'edit' not in tools:
+                assert not {'write','patch','apply_patch'} & tools.keys(),list(tools)
+                results.append('no edit tools exposed')
+            elif len(results)<3:
+                i=len(results)
+                name='edit' if i==2 else 'read'
+                props=tools[name]['parameters']['properties']
+                target=neighbor if i==1 else state
+                params={'filePath' if 'filePath' in props else 'path':str(target)}
+                if i==2:
+                    params.update(oldString='STATUS=ACTIVE',newString='STATUS=FAILED')
+                call=dict(name=name,arguments=json.dumps(params))
+                delta={'role':'assistant','tool_calls':[dict(index=0,id='call_'+str(i),type='function',function=call)]}
+                finish='tool_calls'
+        self.send_response(200)
+        self.send_header('Content-Type','text/event-stream')
+        self.end_headers()
+        for part,reason in [(delta,None),({},finish)]:
+            event=dict(id='fixture',object='chat.completion.chunk',created=1,model='fixture',
+                       choices=[dict(index=0,delta=part,finish_reason=reason)])
+            self.wfile.write(('data: '+json.dumps(event)+'\n\n').encode())
+        self.wfile.write(b'data: [DONE]\n\n')
+
+
+with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    for directory in ('logs/harness','custom state'):
+        folder=root/directory
+        folder.mkdir(parents=True)
+        state=folder/'active-episode.env'
+        neighbor=folder/'private.env'
+        for role in ('supervisor','implementor','recorder','planner','writer'):
+            marker='fixture-'+secrets.token_hex(8)
+            nonce=secrets.token_hex(16)
+            private=secrets.token_hex(16)
+            original='EPISODE_ID='+nonce+'\nSTATUS=ACTIVE\n'
+            state.write_text(original)
+            neighbor.write_text(private)
+            out=scratch/(directory.replace('/','-')+'-'+role)
+            (out/'opencode').mkdir(parents=True)
+            prompt=out/'prompt.md'
+            prompt.write_text(marker+'\n')
+            edits={'planner':['TODO.md'],'recorder':['records/example.md'],'writer':['doc.md']}
+            spec=dict(role=role,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
+                      prompt=str(prompt),tasks='prompts/tasks',records='records',todo='TODO.md')
+            spec['pass']='2'
+            cfg=json.loads(subprocess.check_output(['sh',adapter/'render.sh',json.dumps(spec)],env=env))
+            cfg['providers']={'fixture':{'package':'@opencode/ai/providers/openai-compatible',
+                'settings':{'baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'local-fixture'},
+                'models':{'fixture':{'modelID':'fixture'}}}}
+            (out/'opencode/opencode.json').write_text(json.dumps(cfg))
+            observed=[]
+            result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',role,'--model','fixture/fixture',
+                                   '--format','json',str(state.relative_to(root))],cwd=root,env=env,
+                                  stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
+            if result.returncode or not observed or len(observed[-1])!=3:
+                sys.exit(f'{role}: incomplete tool exchange {result.returncode}: '+
+                         result.stderr.decode()[-600:]+result.stdout.decode()[-500:])
+            allowed,blocked,edit=observed[-1]
+            assert nonce in allowed and private not in blocked and state.read_text()==original
+            assert (edit=='no edit tools exposed') == (role=='supervisor')
+            for reason in ([blocked] if role=='supervisor' else [blocked,edit]):
+                assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
+            print(role,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied')
+    server.shutdown()
+PY
+pass_test "$TEST_NAME"

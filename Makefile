@@ -1,8 +1,17 @@
-.PHONY: all test test-portable check bundle clean
+.PHONY: all test test-portable test-integration test-live test-all check bundle clean
 
 all: test
 
 test: test-portable
+
+test-integration:
+	@sh tests/opencode-integration.sh
+
+test-live:
+	@sh tests/release-live.sh
+
+test-all: test-portable test-integration
+	@$(MAKE) --no-print-directory test-live
 
 test-portable:
 	@set -eu; \
