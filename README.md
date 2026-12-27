@@ -36,7 +36,8 @@ Directories added as Phases 1 through 5 land (declared in `prompts/10-project.md
 
 - `make test` runs the portable offline suites, including packaged launcher tests with fixture workers.
 - `make test-integration` requires OpenCode V2 and `dsh` on `PATH` and permission to bind loopback ports.
-    It runs headless and `dsh` web sessions against scripted responses in disposable Git worktrees and HOME directories.
+    It runs headless, OpenCode terminal and `dsh` web sessions against scripted responses in disposable Git worktrees and HOME directories.
+    The terminal test requires a POSIX pseudo-terminal and runs unattended.
     It exercises the actual file tools without using operator credentials or a paid model.
 - `make test-live` checks two operator-supplied release archives against approved `skills.in/rules.lock` and `skills.in/guidance.lock` files in `RELEASE_PROJECT`.
     It verifies cold installs and unchanged warm caches in a temporary HOME.

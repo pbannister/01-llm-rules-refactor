@@ -34,3 +34,4 @@
 - `32-launcher-workflow.md` — Coordinate role execution, gates and manual commit revalidation.
 - `33-harness-verification.md` — Separate portable, native integration and opt-in release tests.
 - `34-native-dsh.md` — Verify installed Cordis profiles and native tool permissions.
+- `35-interactive-opencode.md` — Exercise standalone terminal permissions.

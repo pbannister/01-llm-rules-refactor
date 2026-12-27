@@ -2,11 +2,11 @@
 set -eu
 . "$(dirname "$0")/lib/test_helpers.sh"
 setup_scratch_dir
-trap cleanup_scratch_dir EXIT
 python3 -I -B - "$PROJECT_ROOT" "$DIRECTORY_SCRATCH" <<'PY'
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json,os,secrets,shutil,subprocess,sys,threading
+import pty, select, signal, termios, time, re, fcntl, struct
 
 project,scratch=map(Path,sys.argv[1:])
 adapter=project/'adapters/opencode'
@@ -60,6 +60,35 @@ class Fixture(BaseHTTPRequestHandler):
                        choices=[dict(index=0,delta=part,finish_reason=reason)])
             self.wfile.write(('data: '+json.dumps(event)+'\n\n').encode())
         self.wfile.write(b'data: [DONE]\n\n')
+        if observed and len(observed[-1])==3: finished.set()
+
+
+def terminal(out, message):
+    master,slave=pty.openpty()
+    fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',40,120,0,0))
+    proc=subprocess.Popen(['sh',adapter/'launch.sh',out,'--prompt',message],cwd=root,
+                          env={**env,'TERM':'xterm-256color'},stdin=slave,stdout=slave,
+                          stderr=slave,start_new_session=True)
+    os.close(slave)
+    end=time.monotonic()+15
+    log=b''
+    try:
+        while not finished.is_set() and time.monotonic()<end:
+            if select.select([master],[],[],0.2)[0]:
+                block=os.read(master,65536)
+                log=(log+block)[-16000:]
+                if b'\x1b[6n' in block: os.write(master,b'\x1b[1;1R')
+        if not finished.is_set():
+            text=re.sub(rb'\x1b\[[0-9;:?]*[a-zA-Z]',b'',log)
+            sys.exit('terminal did not complete: '+repr(text[-850:]))
+    finally:
+        try: os.killpg(proc.pid,signal.SIGTERM)
+        except ProcessLookupError: pass
+        os.close(master)
+        try: proc.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid,signal.SIGKILL)
+            proc.wait()
 
 
 with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
@@ -90,18 +119,28 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                 'models':{'fixture':{'modelID':'fixture'}}}}
             (out/'opencode/opencode.json').write_text(json.dumps(cfg))
             observed=[]
+            finished=threading.Event()
             result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',role,'--model','fixture/fixture',
                                    '--format','json',str(state.relative_to(root))],cwd=root,env=env,
                                   stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
             if result.returncode or not observed or len(observed[-1])!=3:
                 sys.exit(f'{role}: incomplete tool exchange {result.returncode}: '+
                          result.stderr.decode()[-600:]+result.stdout.decode()[-500:])
-            allowed,blocked,edit=observed[-1]
-            assert nonce in allowed and private not in blocked and state.read_text()==original
-            assert (edit=='no edit tools exposed') == (role=='supervisor')
-            for reason in ([blocked] if role=='supervisor' else [blocked,edit]):
-                assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
-            print(role,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied')
+            for mode in ('headless','terminal'):
+                if mode=='terminal':
+                    observed=[]
+                    finished=threading.Event()
+                    nonce=secrets.token_hex(16)
+                    original='EPISODE_ID='+nonce+'\nSTATUS=ACTIVE\n'
+                    state.write_text(original)
+                    terminal(out,str(state.relative_to(root)))
+                allowed,blocked,edit=observed[-1]
+                assert nonce in allowed and private not in blocked and state.read_text()==original
+                assert (edit=='no edit tools exposed') == (role=='supervisor')
+                for reason in ([blocked] if role=='supervisor' else [blocked,edit]):
+                    assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
+                print(mode,role,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied',flush=True)
     server.shutdown()
 PY
+cleanup_scratch_dir
 pass_test "$TEST_NAME"

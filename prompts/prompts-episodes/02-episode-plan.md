@@ -234,6 +234,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - Use `prompts/prompts-tasks/32-launcher-workflow.md` for actual launcher orchestration, manual commit verification and synthetic harness integration tests.
 - Use `prompts/prompts-tasks/33-harness-verification.md` for local OpenCode tool permission checks and opt-in cold and warm release tests.
 - Use `prompts/prompts-tasks/34-native-dsh.md` for installed `dsh` profile and permission tests.
+- Use `prompts/prompts-tasks/35-interactive-opencode.md` for OpenCode terminal checks.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
 

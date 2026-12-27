@@ -159,13 +159,13 @@ The renderer receives the resolved job as literal JSON and emits configuration; 
 | Adapter configuration | Primary agent, ordered read/edit/shell rules, exact state read exception, denied neighboring environment files | Cordis flow YAML, default provider/model, one selected web preset or headless persona |
 | Local model | Operator-selected provider/model | Preserve catalog capacities, set `beast` developer-role compatibility false and `max_tokens`, disable model reasoning efforts |
 | Session request | Standalone invocation with fresh configuration home | Headless profile or web preset selection before turn one |
-| Evidence | V2.6.7 standalone headless file tools checked with a loopback provider under default and custom paths | 0.4.0-rc.1 headless and web session API checked under both paths with a loopback provider |
+| Evidence | V2.6.7 standalone headless and terminal file tools checked with a loopback provider under default and custom paths | 0.4.0-rc.1 headless and web session API checked under both paths with a loopback provider |
 
 `make test-integration` supplies just the episode path as the user message and checks a fresh random identifier in the tool result.
 All five roles read `active-episode.env` and received a denial for the neighboring `private.env` under both `logs/harness` and `custom state`.
 The four workers received edit denials and the Supervisor had no edit tools available.
-These results cover the tested headless file operations.
-Interactive behavior, broader session isolation and model behavior remain separate checks.
+The standalone terminal runs use `--prompt` in a pseudo-terminal and rely on the rendered default agent.
+Broader session isolation and model behavior remain separate checks.
 
 `tests/dsh-integration.sh` exercises all five roles through the headless CLI and web session API using the selected preset.
 Both modes read the exact state file, denied the neighboring environment read and state edit, allowed worker output and denied Supervisor output.
