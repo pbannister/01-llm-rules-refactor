@@ -247,8 +247,13 @@ def render(options,version):
                       else episode.get('EPISODE_TYPE'))
     require(route,'specify --route or select an active episode')
     result=dict(x.split('=',1) for x in check(route,role,version))
-    model=options.get('--model',os.environ.get('HARNESS_'+result['MODEL_TIER'].upper()+'_MODEL',''))
-    require(re.fullmatch(r'[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.:/-]+',model),'provide an approved provider/model')
+    resolver='scripts/model_resolve.py'
+    require_files([resolver])
+    try:
+        model=runpy.run_path(str(rules/resolver))['resolve_model'](
+            harness,role,mode,result['MODEL_TIER'],options.get('--model'))
+    except ValueError as error:
+        raise Failure(str(error)) from None
     writing=options.get('--pass',episode.get('WRITE_PASS') if role=='writer' else None)
     compose=['sh',rules/'scripts/rules-compose.sh','--root',project,'--route',route,'--role',role,*options['overlays']]
     if writing:

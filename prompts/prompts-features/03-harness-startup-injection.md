@@ -148,7 +148,17 @@ Keep compatibility checks independent of rendering and execution.
 ### Adapter evidence
 
 `--dry-run` accepts one harness, role and approved model selection, using the same eligibility and bundle checks as `check`.
-Resolve a missing route from the selected worktree's episode and a missing model from its role tier environment variable.
+Resolve a missing route from the selected worktree's episode.
+Use `scripts/model_resolve.py` after eligibility checks for both previews and operational launches.
+Prefer explicit `--model`, then native user configuration, then `HARNESS_<TIER>_MODEL` for the resolved role tier.
+Keep `check` and `status` independent of model preferences.
+Read only literal user preferences without executing a harness, expanding templates or importing native prompt, credential or permission settings into the rendered role.
+For OpenCode, read `agents.<role>.model` from global `opencode.json` and `opencode.jsonc` before switching to the private configuration home.
+Reject conflicting selections across these files.
+For `dsh`, read complete top-level `agent-default-model` provider and model pairs from the headless or web profile patch, followed by the home patch.
+Support literal JSON arrays and simple block YAML rows with two-space indentation.
+Accept a leading `~` in the model portion of a provider/model ID and preserve nested model paths.
+Fail before rendering on missing or invalid selections and omit configuration contents from errors.
 Pass explicit overlay choices and the writing pass to the shared composer.
 Use fresh private directories below ignored state, reject unsafe permission paths and keep role configurations separate.
 The renderer receives the resolved job as literal JSON and emits configuration; the launch script consumes literal command arguments.

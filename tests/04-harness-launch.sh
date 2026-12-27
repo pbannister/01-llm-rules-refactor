@@ -320,6 +320,75 @@ run([binary,*args],'ignore the state',cwd=second)
 def git_status():
     return subprocess.check_output(['git','status','--porcelain'],cwd=first,env=env)
 before=git_status()
+# Resolve preferences before assigning the private runtime configuration home.
+alias='openrouter/~deepseek/deepseek-flash-latest'
+writer=['--role','writer','--route','documentation','--pass','2']
+def preference(harness, expected, extra=(), mode='headless', flags=writer, **settings):
+    cmd=[binary,'--dry-run','--harness',harness,'--mode',mode,*flags,*extra]
+    proc=subprocess.run(cmd,cwd=first,env={**env,**settings},capture_output=True,timeout=15)
+    assert proc.returncode==0 and proc.stderr.endswith(b'\tTOTAL\n'),proc
+    argv=shlex.split(proc.stdout.decode())
+    if harness=='opencode':
+        data=json.loads((Path(argv[2])/'opencode/opencode.json').read_text())
+        role=flags[1]
+        assert data['model']==data['agents'][role]['model']==expected
+        assert list(data['agents'])==[role] and data['agents'][role]['permissions'][0]['effect']=='deny'
+        if mode=='headless': assert argv[argv.index('--model')+1]==expected
+    else:
+        data=json.loads(Path(argv[5]).read_text())
+        provider,model=expected.split('/',1)
+        assert data[0]['config']==dict(provider=provider,model=model)
+    # Cordis embeds the entire composed prompt, including PRIVATE fixture guidance.
+    assert 'PRIVATE_NATIVE' not in json.dumps(data) and b'PRIVATE' not in proc.stderr+proc.stdout
+
+oc=home/'.config/opencode/opencode.jsonc'
+oc.parent.mkdir(parents=True)
+query_model=[binary,'--dry-run','--harness','opencode',*writer]
+run(query_model,'HARNESS_PROSE_MODEL',cwd=first)
+oc.write_text('''{ // literal aliases and comments
+    "agents": {"writer": {"model": "'''+alias+'''", "system":"PRIVATE_NATIVE https://example.org/*,}*/",
+        "permissions":[{"action":"*","effect":"allow"}],}, /* ignored */
+        "planner": {"model": "other/planner"},},
+    "providers": {"PRIVATE_NATIVE": {}},
+}''')
+for mode in ('interactive','headless'):
+    preference('opencode',alias,mode=mode,HARNESS_PROSE_MODEL='ignored/tier')
+preference('opencode','tier/fast',flags=args[3:7],HARNESS_FAST_MODEL='tier/fast')
+preference('opencode','override/model',extra=['--model','override/model'])
+oc.with_suffix('.json').write_text('{"agents":{"writer":{"model":"PRIVATE/conflict"}}}')
+run(query_model,'OpenCode',cwd=first)
+oc.with_suffix('.json').unlink()
+xdg=home/'custom config'
+(xdg/'opencode').mkdir(parents=True)
+(xdg/'opencode/opencode.json').write_text('{"agents":{"writer":{"model":"xdg/selected"}}}')
+preference('opencode','xdg/selected',XDG_CONFIG_HOME=str(xdg))
+for invalid in ('{"PRIVATE":', '{"agents":{"writer":{"model":null}}}',
+                '{"agents":{"writer":{"model":"PRIVATE/x","model":"PRIVATE/y"}}}',
+                '{"agents":{"writer":{"model":"{env:PRIVATE}"}}}'):
+    oc.write_text(invalid)
+    run(query_model,'OpenCode',cwd=first,HARNESS_PROSE_MODEL='ignored/fallback')
+preference('opencode',alias,extra=['--model',alias])
+for invalid in ('~bad/provider','bad//model','bad/../model','bad/;PRIVATE','bad/model\n','bad/~'):
+    run([*query_model,'--model',invalid],'invalid --model',cwd=first)
+oc.unlink()
+preference('opencode',alias,HARNESS_PROSE_MODEL=alias)
+dh=home/'custom dsh'
+for profile,mode in [('headless','headless'),('web','interactive')]:
+    patch=dh/'profiles'/profile/'cordis.patch.yml'
+    patch.parent.mkdir(parents=True)
+    patch.write_text('# user patch\n- id: unrelated\n  config: PRIVATE_NATIVE\n- id: agent-default-model\n  config:\n'
+                     '    provider: "fixture"\n    model: '+profile+' # selection\n')
+    preference('dsh','fixture/'+profile,mode=mode,DSH_HOME=str(dh),HARNESS_PROSE_MODEL='ignored/tier')
+global_patch=dh/'cordis.patch.yml'
+global_patch.write_text('[{"id":"agent-default-model","config":{"provider":"beast","model":"local"}}]')
+preference('dsh','beast/local',DSH_HOME=str(dh))
+global_patch.write_text('- id: agent-default-model\n  config:\n    provider: PRIVATE\n')
+run([binary,'--dry-run','--harness','dsh',*writer],'agent-default-model',cwd=first,DSH_HOME=str(dh))
+global_patch.write_text('- id: agent-default-model\n  config:\n    provider: PRIVATE\n    model: !!js dangerous()\n')
+run([binary,'--dry-run','--harness','dsh',*writer],'agent-default-model',cwd=first,DSH_HOME=str(dh),HARNESS_PROSE_MODEL='fallback/model')
+preference('dsh','manual/choice',extra=['--model','manual/choice'],DSH_HOME=str(dh))
+preference('dsh','tier/prose',HARNESS_PROSE_MODEL='tier/prose')
+print('native model preferences, override precedence and isolation verified')
 for harness in ('opencode','dsh'):
     for mode in ('headless','interactive'):
         for role in tiers:
@@ -412,7 +481,9 @@ set -eu
 case "$JOB" in
     fail) exit 17 ;;
     work) printf 'updated\\n' >product ;;
-    review) printf 'reviewed\\n' >product ;;
+    review)
+        [ "$5" = --model ] && [ "$6" = 'openrouter/~deepseek/deepseek-flash-latest' ] || exit 18
+        printf 'reviewed\\n' >product ;;
     draft)
         mkdir -p logs/harness/docs/prose
         printf 'draft\\n' >logs/harness/docs/prose/draft.md
@@ -434,7 +505,8 @@ def workflow(op,*extra,job='noop',error=False,**settings):
         rev=dict(l.split('=',1) for l in active.read_text().splitlines())['REVISION']
         args+=['--revision',rev]
     if op.startswith('agent-') or op=='interactive':
-        args+=['--harness','dsh' if op=='agent-record' else 'opencode','--model','fixture/model']
+        args+=['--harness','dsh' if op=='agent-record' else 'opencode']
+        if op!='agent-write': args+=['--model','fixture/model']
     p=subprocess.run(args,cwd=first,env={**approved,'JOB':job,**settings},stdin=subprocess.DEVNULL,
                      capture_output=True,timeout=20)
     assert bool(p.returncode)==error and b'Traceback' not in p.stderr,p
@@ -465,6 +537,7 @@ episode_id='docs'
 workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
 assert workflow('verify-plan')['WORKER_RESULT']=='NOT_APPLICABLE'
 assert workflow('resume','--target','product')['WRITE_PASS']=='1'
+oc.write_text(json.dumps({'agents':{'writer':{'model':alias}}}))
 assert workflow('agent-write',job='draft')['WRITE_PASS']=='2'
 preview=subprocess.check_output([binary,'--dry-run','--harness','opencode','--role','writer',
                                  '--model','fixture/model'],cwd=first,env=approved,stderr=subprocess.PIPE)

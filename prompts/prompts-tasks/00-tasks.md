@@ -39,3 +39,4 @@
 - `37-approved-cache-verification.md` — Verify reviewed local pins in cold and warm caches.
 - `38-writer-inputs.md` — Permit exact read-only Writer pass-2 inputs.
 - `39-revised-cache-verification.md` — Verify the revised rules pin with unchanged guidance.
+- `40-native-model-resolution.md` — Resolve explicit, native and tier model preferences.

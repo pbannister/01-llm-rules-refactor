@@ -33,5 +33,6 @@ scripts/episode_workflow.py
 scripts/guidance-inventory.txt
 scripts/launcher-protocol.txt
 scripts/manifest-parse.sh
+scripts/model_resolve.py
 scripts/profile-resolve.sh
 scripts/rules-compose.sh

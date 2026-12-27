@@ -117,12 +117,55 @@ The check leaves the project and cache unchanged and grants no dispatch or episo
 Use the separately authorized workflow below for episode changes and harness execution.
 See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
 
+### Select a model
+
+For previews and worker launches the first applicable preference wins:
+
+1. `--model provider/model` skips native preference lookup.
+2. OpenCode uses the selected agent's model and `dsh` uses the selected profile's explicit default, including home overrides.
+3. The provider-neutral role tier selects `HARNESS_FAST_MODEL`, `HARNESS_REASONING_MODEL` or `HARNESS_PROSE_MODEL`.
+
+If no preference exists, the launcher stops before rendering.
+An invalid preference stops resolution so a configuration error cannot silently select another model.
+
+For OpenCode, merge this example into `~/.config/opencode/opencode.jsonc` to select a model only for Writer sessions:
+
+```jsonc
+{
+    "$schema": "https://opencode.ai/config.json",
+    "agents": {
+        "writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
+    }
+}
+```
+
+The launcher also reads `opencode.json` and honors an absolute `XDG_CONFIG_HOME`.
+Use a single consistent value across the two files.
+Only the selected `agents.<role>.model` is copied into the private launch configuration.
+Project settings, the top-level default model, Markdown agents and provider credentials are outside this lookup.
+
+For `dsh`, put a complete `agent-default-model` row in `~/.dsh/profiles/headless/cordis.patch.yml` or `~/.dsh/profiles/web/cordis.patch.yml`:
+
+```yaml
+- id: agent-default-model
+  config:
+    provider: beast
+    model: your-approved-model
+```
+
+Replace the example with an approved provider and model from your catalog.
+`dsh` shares this default across roles in that profile.
+An explicit row in `~/.dsh/cordis.patch.yml` takes precedence over the profile row.
+An absolute `DSH_HOME` replaces `~/.dsh`.
+Use the block layout above or a JSON patch array with literal strings.
+For more complex patches, supply `--model` directly.
+
 ### Preview a harness invocation
 
-Select a reviewed provider/model with `--model` or the matching `HARNESS_FAST_MODEL`, `HARNESS_REASONING_MODEL` or `HARNESS_PROSE_MODEL` environment variable.
 Use an ignored, untracked state directory in a Git worktree.
 
 ```sh
+harness-launch --dry-run --harness opencode --role writer --route documentation --pass 2
 harness-launch --dry-run --harness opencode --role planner --route code --model "$model"
 harness-launch --dry-run --harness dsh --mode interactive --role writer --route documentation --pass 2 --model "$model"
 ```
@@ -222,7 +265,7 @@ harness-launch agent-implement --id example --revision 4 --harness opencode --mo
 ```
 
 Use `agent-plan` instead of `verify-plan` for Planner work, `agent-write` for each writing pass and `agent-record` for the record.
-Select `--harness opencode` or `--harness dsh` and supply a model or tier mapping as for dry runs.
+Select `--harness opencode` or `--harness dsh` and [select a model](#select-a-model) as for dry runs.
 Use `interactive` with the matching `--role` for supervised execution or omit the role for a read-only Supervisor session.
 The launcher runs the phase gate after successful worker exit and pauses for authorized commits, except between writing passes.
 After committing, use `resume --id ID --revision N` with `--target PATH` when entering writing or `--record PATH` when entering outcome recording.

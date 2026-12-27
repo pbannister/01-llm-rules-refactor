@@ -239,6 +239,7 @@ Use Phase 2 parsing, resolve profiles and verified development bundles, and buil
 - Use `prompts/prompts-tasks/37-approved-cache-verification.md` after approval for cold and warm verification.
 - Use `prompts/prompts-tasks/38-writer-inputs.md` to verify native access to the pass-1 artifacts before live review.
 - Use `prompts/prompts-tasks/39-revised-cache-verification.md` for the revised approved rules pin.
+- Use `prompts/prompts-tasks/40-native-model-resolution.md` for native model preferences before dispatch.
 - Document each harness's observed prompt isolation, fresh sessions, file and shell restrictions, role selection, execution status and artifact checks.
     Distinguish native enforcement, launcher checks, phase gates and prompt-only expectations; mark unverified behavior explicitly.
 
