@@ -67,7 +67,7 @@
 * [x] Task 38: verify read-only Writer pass-2 access to the selected draft, handoff and receipt under both harnesses.
 * [x] Task 39: verify approved rules `2026-12-27.2` and guidance `2026-12-23.3` in cold and warm caches.
 * [x] Task 40: resolve native OpenCode agent and `dsh` profile model preferences with explicit overrides and tier fallback.
-* [ ] Verify a reviewed rules pin containing Task 40 before using native model selection in the installed launcher.
+* [x] Task 41: verify the approved rules `2026-12-27.3` and guidance `2026-12-23.3` pins before Writer review.
 * [ ] Writer case 07: one OpenCode review authorized using the configured Writer model; run in a fresh session and obtain human scoring before closing Phase 5.
 * [x] Task 30: implement optional JSON gate diagnostics.
 * [x] Implement a shared workflow for interactive routing and direct headless execution.

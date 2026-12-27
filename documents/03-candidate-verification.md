@@ -55,3 +55,19 @@ Both native suites passed with the three exact reads enabled, a denied draft edi
 All 12 portable suites passed.
 `make test-live` verified the revised pair after cold installation and unchanged warm reuse in a disposable HOME.
 The operator deferred the live Writer evaluation, so case 07 remains unrun and unscored.
+
+## Native model resolution candidate — verified 2026-12-27
+
+The operator approved rules `2026-12-27.3` from `454b80ea526c876bfc3b13bee3fa8b9e09d95237` with the unchanged guidance `2026-12-23.3` pin above.
+The directory `bundles.out/candidates-2026-12-27.3-2026-12-23.3/` contains the reviewed pair.
+
+```text
+version = 2026-12-27.3
+sha256 = a07b4416482769a297fc1b3dc6b558f8595484142169176e5bdc59364a2a7c16
+manifest_sha256 = 2d5e39b668184aedd560775e2340ab9e6384294827d32d4f450059c892bea1d6
+```
+
+`make test-live` passed for both archives in a disposable HOME.
+The production resolver accepted the cold installations and the unchanged caches after reuse.
+The operator separately authorized one fresh OpenCode Writer review using the configured Writer model.
+Cache verification does not assign a behavioral score.
