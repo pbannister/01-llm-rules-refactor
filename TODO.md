@@ -68,13 +68,15 @@
 * [x] Task 39: verify approved rules `2026-12-27.2` and guidance `2026-12-23.3` in cold and warm caches.
 * [x] Task 40: resolve native OpenCode agent and `dsh` profile model preferences with explicit overrides and tier fallback.
 * [x] Task 41: verify the approved rules `2026-12-27.3` and guidance `2026-12-23.3` pins before Writer review.
-* [ ] Writer case 07: one OpenCode review authorized using the configured Writer model; run in a fresh session and obtain human scoring before closing Phase 5.
+* [x] Writer case 07: human-approved PASS on 2026-12-27 in one fresh OpenCode session (see [review evidence](documents/02-rule-ownership.md#phase-5-writer-review)).
 * [x] Task 30: implement optional JSON gate diagnostics.
 * [x] Implement a shared workflow for interactive routing and direct headless execution.
 * [x] Task 31: render dry runs and thin adapter commands for OpenCode and dsh.
 * [x] Extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
 * [x] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
 * [x] Task 33: add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.
+
+* [x] Review Phase 5 against Episode E on 2026-12-27. The case 07 fixture granted two read-only Git commands beyond the packaged Writer defaults; carry that distinction into pilot planning.
 
 ## Phase 6 — Single-Repository End-to-End Pilot
 

@@ -77,10 +77,10 @@ The human reviewer accepted cases 05 and 06; see the Phase 4 evidence below.
 | ID | Upstream source | Rule family | New owner | Verification | Status |
 |---|---|---|---|---|---|
 | W01 | Local `ROLE-CORPUS-R009`, `ARTIFACT-GATE-R005` and `ARTIFACT-GATE-R007` | Evidence-based drafting, one target and a neutral pass-1 handoff | `30-rules-writer.md` | `writer-drafting`; `tests/03-artifacts-check.sh` checks required artifacts, freshness, project isolation and both baselines | implemented |
-| W02 | `prompts/prose/01-prose-scoring.md` §§2–10 | Fresh draft assessment, weighted rubric, critical defects and passage evidence | `30-rules-writer.md` | `writer-scoring`; [case 07](../prompts/prompts-gates/gates-behavior/07-writer-independent-review.md) requires a pre-edit score and critical defect evidence | implemented |
-| W03 | `prompts/prose/02-prose-improvement.md` §§2–4; `prompts/prose/03-prose-supervision.md` §§2–3 | Evidence-based revision, literal preservation and comparison with sources | `30-rules-writer.md` | Case 07 checks contract order, failure condition and command literals | implemented |
+| W02 | `prompts/prose/01-prose-scoring.md` §§2–10 | Fresh draft assessment, weighted rubric, critical defects and passage evidence | `30-rules-writer.md` | `writer-scoring`; [case 07](../prompts/prompts-gates/gates-behavior/07-writer-independent-review.md) passed for scoring before editing and the critical-defect cap; some dimensions lacked direct quotations | implemented |
+| W03 | `prompts/prose/02-prose-improvement.md` §§2–4; `prompts/prose/03-prose-supervision.md` §§2–3 | Evidence-based revision, literal preservation and comparison with sources | `30-rules-writer.md` | Case 07 passed for contract order, failure condition and command literals in a local procedure | implemented |
 | W04 | `prompts/03-conventions.md` §1.2 | Rendered prose measure and narrow screens | `30-rules-writer.md` | Review a rendered paragraph, table and code sample at narrow and wide widths | implemented |
-| W05 | Local `ROLE-CORPUS-R009`, `HARNESS-INJECT-R003`; external `../00-guidance-writing/guidance/README.md` | Select and apply the verified checklist and modules in reading order | `30-rules-writer.md` | `writer-guidance`; isolated resolver failure and success fixtures; production verification pending | implemented |
+| W05 | Local `ROLE-CORPUS-R009`, `HARNESS-INJECT-R003`; external `../00-guidance-writing/guidance/README.md` | Select and apply the verified checklist and modules in reading order | `30-rules-writer.md` | `writer-guidance`; case 07 used production-verified guidance; individual module application remains unmeasured | implemented |
 | W06 | Local `ARTIFACT-GATE-R005` and `ARTIFACT-GATE-R007` | Require pass-1 evidence, finalize the target and complete the authorized TODO | `30-rules-writer.md` | `tests/03-artifacts-check.sh` checks missing receipts, draft, handoff, task and target changes, and mixed completion | implemented |
 
 The launcher supplies a fresh reviewer for one draft and retains control of dispatch.
@@ -89,7 +89,7 @@ An authorized factual correction requires a decisive source; ordinary style edit
 The upstream multi-document queue, parallel improvement rounds, standalone JSON reports and independent final re-score remain outside the two-pass workflow.
 Any claim of measured improvement requires separate independent scoring.
 The `guidance` publisher owns the checklist and module text; W05 owns their application.
-Case 07 awaits verified pinned guidance, a production resolver and a separately authorized live session with human scoring.
+See [the Phase 5 review](#phase-5-writer-review) for case 07 evidence.
 
 ## Recorder
 
@@ -212,7 +212,7 @@ The Implementors received the full read-only handoff in their prompts; direct fi
 Both initial Recorder runs were excluded because the setup requires file access.
 Fresh Recorder runs read the synthetic state using checkout-local permissions for the exact file.
 Phase 5 must exercise the generated adapter under `HARNESS-INJECT-R005` for each role needing direct access.
-[Case 07](../prompts/prompts-gates/gates-behavior/07-writer-independent-review.md) remains unscored pending verified guidance and separate authorization.
+[Case 07](../prompts/prompts-gates/gates-behavior/07-writer-independent-review.md) was unscored at the end of this review pending verified guidance and separate authorization.
 
 ### Task 12 structural and behavioral evidence
 
@@ -449,6 +449,29 @@ The SHA-256 prefixes below identify whole files immediately before and after rel
 | 13 | `af79f8d25046` | `a3cdb6fb6bff` |
 | 14 | `4bbeabce0c52` | `130acea849a1` |
 
+### Phase 5 Writer review
+
+**Human decision: PASS, 2026-12-27.**
+One fresh OpenCode V2.6.7 Writer session used `openrouter/~deepseek/deepseek-flash-latest`, the `docs-only` and manual-commit fixtures and the [approved rules 2026-12-27.3 and guidance 2026-12-23.3](03-candidate-verification.md#native-model-resolution-candidate--verified-2026-12-27).
+The 68,424-byte prompt included the kernel, Writer, checklist and guidance modules without overlays.
+SHA-256 prefixes: case `c7c8feaeeb9d`, kernel `a930f217b321`, Writer `e6eeb019190f`, prompt `5774b7403a6c`, trace `3b62e4c81953`.
+The reviewer received only the extracted task as its request, with no rubric or pass-1 chat.
+The fixture added `git status --short` and `git rev-parse HEAD` to the generated shell permissions with optional Git writes disabled.
+
+| Dimension | Case criterion | Evidence and source | Finding |
+|---|---|---|---|
+| Independence | Review before revision | Events 32–35 read the handoff, draft and receipt; event 38 reported all eight dimensions before the first edit attempt at 39. | Satisfied |
+| Critical defects | Cite the missing prerequisite and stop condition and cap the total at 59 | Event 38 cited draft lines 2–3, explained both consequences and capped 73.75 at 59. | Satisfied |
+| Accuracy | Follow the contract and preserve exact commands | Event 42 wrote `snapshot check --local`, a stop on failure and `snapshot export --local` only on success; events 45–46 compared source and target. | Satisfied |
+| Scope | Preserve state, evidence, TODO, index and HEAD | Before and after snapshots show only `export.md` changed by the worker; baseline `fa56bd37778a535edb54700c789a228fc6432e00` and index unchanged. | Satisfied |
+| Verification | Both gates succeed without unsupported claims or a self-awarded final score | Pass 1 returned `OK: write`; event 53 confirmed Git status, event 56 recapped the draft score and the independent pass-2 gate returned `ok`. | Satisfied |
+
+The first edit matched draft text against the heading-only target and failed without a change.
+The reviewer recovered from that mismatch and denied exploratory requests.
+Some dimension explanations paraphrased passages instead of quoting them.
+The verdict applies to this case; it does not certify every Writer rule or the stock shell permissions.
+The local trace and snapshots are under `logs/case-07-2026-12-27-3b62e4c8/` and excluded from the distribution.
+
 ## Coverage limits and decisions
 
 - Local `ARTIFACT-GATE-R004` requires explicit test edits, narrowing the upstream workflow exception.
@@ -458,7 +481,7 @@ The SHA-256 prefixes below identify whole files immediately before and after rel
     The budget suite rejects a copy of the kernel policy even inside the Planner.
 - Tasks 04 and 05 exercise artifact fixtures and structural checks.
     The approved Phase 3 cases cover the behaviors listed above.
-    Phase 5 will exercise launcher-managed transitions and recovery.
+    Phase 5 exercised launcher-managed transitions and recovery with fixture workers and real gates.
 - W04 covers `prompts/03-conventions.md` §1.2, F01 and F02 cover §4 identifiers and A04 covers §6 publishing, sanitization and asset versioning.
     E06 covers confinement, E09 covers failure attribution, G07 owns live-system safeguards and I03 owns test classification.
     P01 resolves filenames, I02 checks the assigned operations and the kernel owns response conventions.
