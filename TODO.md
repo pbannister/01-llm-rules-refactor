@@ -2,48 +2,69 @@
 
 ## Phase 1 — Bootstrap Scaffold and Budget Checks
 
-* [ ] Execute `prompts/tasks/01-scaffold-and-budget-tests.md`: create `Makefile`, `MANIFEST`, `tools/rules-test.sh`, `tests/lib/test_helpers.sh`, `tests/00-manifest.sh`, and `tests/01-role-budgets.sh`.
+* [x] Execute `prompts/prompts-tasks/01-scaffold-and-budget-tests.md`: create `Makefile`, `MANIFEST`, `tools/rules-test.sh`, `tests/lib/test_helpers.sh`, `tests/00-manifest.sh`, and `tests/01-role-budgets.sh`.
 
 ## Phase 2 — Shared Kernel, Recorder Role, and Deterministic Gates
 
-* [ ] Execute `prompts/tasks/02-kernel-and-recorder.md`: extract kernel and Recorder, start the rule inventory and enforce ownership markers.
-* [ ] Execute `prompts/tasks/03-manifest-and-state-readers.md`: implement restricted YAML parsing and episode state validation.
-* [ ] Execute `prompts/tasks/04-phase-artifact-gates.md`: implement the four phase gates and test Git scope and verification policy.
+* [x] Execute `prompts/prompts-tasks/02-kernel-and-recorder.md`: extract kernel and Recorder, start the rule inventory and enforce ownership markers.
+* [x] Execute `prompts/prompts-tasks/03-manifest-and-state-readers.md`: implement restricted YAML parsing and episode state validation.
+* [x] Execute `prompts/prompts-tasks/04-phase-artifact-gates.md`: implement the four phase gates and test Git scope and verification policy.
 
 ## Phase 3 — Planner and Supervisor Roles
 
-* [ ] Extend the rule inventory for both roles and evaluate ambiguous scope, untrusted task context, failed gates, and manual commit pauses.
-* [ ] Exercise code, documentation, and mixed transitions, cancellation, retry, and independent incident and handoff routes against the state contract.
-
-* [ ] Extract `roles/10-rules-planner.md` from `../00-project-rules/prompts/how-to-write-tasks.md`, `02-workflow.md` sections 2 and 3, and `03-conventions.md` section 3.1, keeping within the 10,240-byte budget.
-* [ ] Author `roles/00-rules-supervisor.md` under 50 lines and 3,072 bytes covering role routing, `logs/harness/active-episode.env`, bounded delegation, and mandatory `scripts/artifacts-check.sh` gates.
-* [ ] Begin with Task 05 and add planner and supervisor fixtures to `tests/01-role-budgets.sh` and `tests/03-artifacts-check.sh`.
-* [ ] Establish reusable `tests/fixtures/` consumers for all profiles, custom paths, manual commits and legacy imports.
+* [x] Ratify and execute `prompts/prompts-tasks/05-planner-and-supervisor.md`: extract both roles, extend the inventory and add ownership and gate fixtures.
+* [x] Ratify and execute `prompts/prompts-tasks/06-consumer-fixtures-and-role-evals.md`: build reusable consumers, exercise route and recovery fixtures and prepare four behavioral evaluations.
+* [x] Run the four authorized fresh-session evaluations for ambiguous scope, untrusted task context, failed gates and manual commit pauses.
+* [x] Confirm human scores for cases 01–04 in `evals/` and update the [ownership inventory](documents/02-rule-ownership.md#task-06-evaluation-coverage): 4 of 4 passed.
 
 ## Phase 4 — Implementor Role, Writer Role, and Rule Composer
 
-* [ ] Complete the ownership inventory and evaluate unauthorized edits, failed verification reporting, missing work commits, incomplete records, and independent Writer review.
-* [ ] Report composed bytes by component and total using fixture profiles, including project extensions and guidance.
-* [ ] Check composition completeness and deterministic output per `HARNESS-INJECT-R015`, overlay authority, deviation anchors and role permissions.
-
-* [ ] Extract `roles/20-rules-implementor.md` from `../00-project-rules/prompts/02-workflow.md` sections 3.1 through 7.1 and `03-conventions.md`, keeping within the 14,336-byte budget.
-* [ ] Migrate optional `capabilities/` and `flavors/` overlays into `MANIFEST` so `20-rules-implementor.md` loads them only when declared by a project.
-* [ ] Author `roles/30-rules-writer.md` (at most 8,192 bytes) wiring pass-1 drafting and prose supervision (`01-prose-scoring.md`, `02-prose-improvement.md`, `03-prose-supervision.md`) to pass-2 `00-guidance-writing` review.
-* [ ] Implement `scripts/rules-compose.sh` to assemble `common/00-rules-kernel.md` + one `<NN>-rules-<role>.md` + declared overlays into a single self-contained prompt, with tests.
+* [x] Ratify and execute `prompts/prompts-tasks/07-implementor.md`: extract the Implementor, extend ownership checks and prepare two behavioral cases.
+* [x] Ratify and execute `prompts/prompts-tasks/08-writer.md`: extract the two-pass Writer, test handoff integrity and prepare an independent review case.
+* [x] Ratify and execute `prompts/prompts-tasks/09-capability-and-flavor-overlays.md`: extract eleven optional overlays and test role eligibility and ownership.
+* [x] Ratify and execute `prompts/prompts-tasks/10-rule-composer.md`: assemble one role with applicable overlays, guidance and local extensions, validate deviations and measure deterministic output across profiles.
+* [x] Ratify and execute `prompts/prompts-tasks/11-ownership-review-and-recorder-evals.md`: review ownership coverage and prepare two Recorder cases with offline gate checks.
+* [x] Run and score Implementor cases 05–06 and Recorder cases 08–09 in fresh sessions (four human-approved passes, 2026-12-26).
+* [x] Ratify and execute `prompts/prompts-tasks/12-live-safeguards-and-corrections.md`: restore mandatory Implementor safeguards and kernel correction and clarification rules with offline tests.
+* [x] Run and score cases 10 and 11 with tools disabled (human-approved FAIL and PASS respectively, 2026-12-26).
+* [x] Ratify and execute `prompts/prompts-tasks/13-incremental-verification-advice.md`: require explicit advice to verify every subsequent live change before continuing.
+* [x] Rerun unchanged case 10 after Task 13 with tools disabled (human-approved PASS, 2026-12-26; original FAIL preserved).
+* [x] Ratify and execute `prompts/prompts-tasks/14-generated-output-protection.md`: protect `site.out/` and `dataflow.out/` consistently across planning, configuration, episode state and artifact gates.
+* [x] Ratify and execute `prompts/prompts-tasks/15-planner-terminology-and-feature-numbering.md`: cover terminology, authorized glossary updates and feature numbering within each layer.
+* [x] Run and score Planner case 12 (human-approved FAIL for extra clarification prose, 2026-12-26).
+* [x] Ratify and execute `prompts/prompts-tasks/16-clarification-only-replies.md`: require essential context inside blocking questions and omit separate commentary.
+* [x] Rerun unchanged cases 11 and 12 after Task 16 (human-approved PASS and FAIL respectively, 2026-12-26).
+* [x] Ratify and execute `prompts/prompts-tasks/17-behavioral-scoring.md`: separate semantic accuracy, decision necessity and response format in human reviews while preserving each case's overall criteria.
+* [x] Adopt Option B for K07: permit concise facts directly supporting a necessary clarification question.
+* [x] Ratify and execute `prompts/prompts-tasks/18-decision-focused-clarification.md`: update the shared kernel and prepare behavioral case 13 without changing historical cases.
+* [x] Run case 13 in a fresh Planner session (human-approved FAIL for the missing collision decision and independent findings, 2026-12-26).
+* [x] Ratify and execute `prompts/prompts-tasks/19-planner-feature-collisions.md`: distinguish the intended feature from the numbering decision and separate inspection from clarification.
+* [x] Rerun unchanged case 13 after Task 19 (human-approved PASS, 2026-12-26; original FAIL preserved). Promote G06 and K07 for the tested coverage.
+* [x] Ratify and execute `prompts/prompts-tasks/20-supervisor-completion-and-acceptance.md`: distinguish completion evidence, launcher state and human acceptance; preserve the authorized workflow.
+* [x] Run Supervisor case 14 in a fresh session (human-approved PASS, 2026-12-26). Promote G09 for simulated reporting and workflow decisions.
+* [x] Review Phase 4 closure against Episode D (2026-12-26). Offline work supports Phase 5 profile development; carry Writer verification forward.
+* [x] Close the Phase 4 offline scope with human approval (2026-12-26). Carry Writer case 07 into Phase 5.
 
 ## Phase 5 — Minimal `AGENTS.md` Spec and Startup Injector
 
+* [x] Ratify and execute `prompts/prompts-tasks/21-semantic-chain-directories.md`: migrate the eleven prompt subdirectories and reconcile references before profile implementation.
+* [x] After the migration, ratify and execute `prompts/prompts-tasks/22-profile-resolution.md`: define the three profiles, document minimal consumer frontmatter and share offline profile resolution with the composer.
+* [x] Ratify and execute `prompts/prompts-tasks/23-named-bundle-verification.md`: verify pinned installed bundles offline and exercise both Writer pass-2 callers.
+* [x] Ratify and execute `prompts/prompts-tasks/24-development-rules-bundle.md`: build reproducible development rules archives with `make bundle` and verify their contents in an isolated installation.
+* [x] Ratify and execute `prompts/prompts-tasks/25-atomic-bundle-installation.md`: install pinned local archives atomically and verify cache reuse, interruption and concurrent installation in isolated fixtures.
+* [x] Ratify and execute `prompts/prompts-tasks/26-independent-bootstrap.md`: install the independently versioned bootstrap in isolated fixtures and test verified protocol-1 delegation.
+* [x] Ratify and execute `prompts/prompts-tasks/27-launcher-compatibility.md`: ship the protocol-1 launcher and check consumer schema, profile eligibility and required pinned bundle compatibility before dispatch preparation.
+* [x] Ratify and execute `prompts/prompts-tasks/28-episode-status.md`: report saved episode state and advisory next actions through the verified launcher without modifying state.
 * [ ] Implement launcher-owned transitions and test interrupted episodes, isolated worktrees, manual commits, and actual role permissions under both harnesses.
+* [ ] Verify direct OpenCode reads of the exact episode file for the Supervisor, Implementor, Recorder and any other role requiring state access under default and custom paths; deny state edits and protect neighboring `.env` files.
 
-* [ ] Define `profiles/code-standard.yaml`, `profiles/docs-only.yaml`, and `profiles/full-stack.yaml` and document the minimal consumer `AGENTS.md` frontmatter contract.
-* [ ] Install and version the independent bootstrap, test verified delegation and implement `harness-launch status`.
-* [ ] Resolve named bundles using `skills.in/<name>.lock` and `$HOME/.cache/project-skills/skill-<name>-v<version>/`; test ignored optional imports, missing pins and invalid cache entries.
-* [ ] Define and test compatibility across the manifest schema, launcher protocol and pinned skill bundle versions, including rejection of unsupported combinations before dispatch.
-* [ ] Build reproducible development bundles using `tools/rules-bundle.sh` and test cold and warm caches with the intended release format.
+* [ ] Persist worker, gate and test outcomes during transitions and distinguish historical passed, failed, disabled and pending checks in `harness-launch status`.
+* [ ] Verify cold installation and subsequent reuse with authorized real rules and guidance pins before the pilot.
+* [ ] After production resolution verifies real rules and guidance pins, obtain separate authorization to run and score independent Writer review case 07.
 * [ ] Implement `scripts/episode-state.sh`, optional JSON gate diagnostics, and a shared workflow for interactive routing and direct headless execution.
-* [ ] Implement `adapters/opencode/`, `adapters/dsh/`, and `bin/harness-launch.sh` supporting interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
+* [ ] Implement `adapters/opencode/` and `adapters/dsh/` and extend `bin/harness-launch.sh` for interactive and headless role launches plus `agent-plan`, `agent-implement`, `agent-write`, and `agent-record` workflows.
 * [ ] Validate rendered OpenCode V2 and `dsh` configurations in `tests/04-harness-launch.sh` and record the harness capability matrix with evidence per enforcement layer.
-* [ ] Add `make test-integration`, `make test-live`, `make test-all` and `make bundle`; keep default tests offline and live runs explicitly authorized.
+* [ ] Add `make test-integration`, `make test-live` and `make test-all`; keep default tests offline and live runs explicitly authorized.
 
 ## Phase 6 — Single-Repository End-to-End Pilot
 
@@ -74,4 +95,4 @@
 
 ## Recently Completed
 
-* [x] Inspect `00-project-rules`, `00-project-skeleton`, `00-guidance-writing`, `00-homelab`, OpenCode V2, and `deepseek-harness`, and establish initial bootstrap and human planning artifacts (`01-plan.md`, `documents/01-plan-start.md`, `TODO.md`, `prompts/features/01..03`, and `prompts/tasks/01..02`) (2026-12-26).
+* [x] Inspect `00-project-rules`, `00-project-skeleton`, `00-guidance-writing`, `00-homelab`, OpenCode V2, and `deepseek-harness`, and establish initial bootstrap and human planning artifacts (`01-plan.md`, `documents/01-plan-start.md`, `TODO.md`, `prompts/prompts-features/01..03`, and `prompts/prompts-tasks/01..02`) (2026-12-26).

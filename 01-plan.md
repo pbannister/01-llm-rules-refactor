@@ -15,12 +15,12 @@ Read these files in order before executing work:
 1. `AGENTS.md` — repository orientation and command entry points.
 2. `prompts/10-project.md` — declared repository structure, byte budgets, and house rules.
 3. `TODO.md` — current phase status; select only the task authorized by the human or by `Execute the next TODO task`.
-4. The dispatched task in `prompts/tasks/` and every feature listed in its `TASK-FEATURES` section (`prompts/features/`).
+4. The dispatched task in `prompts/prompts-tasks/` and every feature listed in its `TASK-FEATURES` section (`prompts/prompts-features/`).
 
 Reference sources outside this repository are read-only inputs:
 
 - `../00-project-rules/` — upstream shared contract, workflow, conventions, task/feature schemas, prose prompts, and record schemas being refactored.
-- `../00-guidance-writing/` — upstream technical writing checklist and guidance modules bridged by `roles/30-rules-writer.md`.
+- `../00-guidance-writing/` — upstream technical writing checklist and guidance modules bridged by `prompts/prompts-roles/30-rules-writer.md`.
 - `$HOME/sources/deepseek-harness/` — upstream DeepSeek Harness (`dsh`) CLI and Cordis preset schemas targeted by `adapters/dsh/`.
 
 Never modify files in `../00-project-rules/`, `../00-guidance-writing/`, or `$HOME/sources/deepseek-harness/` during bootstrap tasks in this repository.
@@ -29,14 +29,14 @@ Never modify files in `../00-project-rules/`, `../00-guidance-writing/`, or `$HO
 
 Apply these confirmed names across every task, script, and test:
 
-- **Role rule files (`roles/`):**
-    - `roles/00-rules-supervisor.md` (at most 3,072 bytes and fewer than 50 lines)
-    - `roles/10-rules-planner.md` (at most 10,240 bytes)
-    - `roles/20-rules-implementor.md` (at most 14,336 bytes)
-    - `roles/30-rules-writer.md` (at most 8,192 bytes)
-    - `roles/40-rules-recorder.md` (at most 6,144 bytes)
-- **Shared kernel (`common/`):**
-    - `common/00-rules-kernel.md` (at most 2,048 bytes)
+- **Role rule files (`prompts/prompts-roles/`):**
+    - `prompts/prompts-roles/00-rules-supervisor.md` (at most 3,072 bytes and fewer than 50 lines)
+    - `prompts/prompts-roles/10-rules-planner.md` (at most 10,240 bytes)
+    - `prompts/prompts-roles/20-rules-implementor.md` (at most 14,336 bytes)
+    - `prompts/prompts-roles/30-rules-writer.md` (at most 8,192 bytes)
+    - `prompts/prompts-roles/40-rules-recorder.md` (at most 6,144 bytes)
+- **Shared kernel (`prompts/prompts-common/`):**
+    - `prompts/prompts-common/00-rules-kernel.md` (at most 2,048 bytes)
 - **Deterministic phase gate (`scripts/`):**
     - `scripts/artifacts-check.sh` supporting phases `plan`, `implement`, `write`, and `record`.
 - **Startup composer and launcher:**
@@ -49,7 +49,7 @@ Apply these confirmed names across every task, script, and test:
 - **Default consumer artifact paths:**
     - `skills.in/<name>.lock` for tracked pins and `$HOME/.cache/project-skills/skill-<name>-v<version>/` for named bundles.
     - `TODO.md` at repository root
-    - `prompts/tasks/<NN>-<name>.md` for conforming task specifications
+    - `prompts/prompts-tasks/<NN>-<name>.md` for conforming task specifications
     - `records/<NN>-<episode>.md` (or `records/<YYYY-MM-DD>-<NN>-<episode>.md`) for outcome, incident, and handoff records
     - `logs/harness/active-episode.env` for untracked episode handoff state, with `artifact_dir: "work/"` supported as an explicit `AGENTS.md` override.
 
@@ -57,16 +57,16 @@ Apply these confirmed names across every task, script, and test:
 
 Execute bootstrap work one conforming task at a time:
 
-1. **Task 01 (`prompts/tasks/01-scaffold-and-budget-tests.md`):**
+1. **Task 01 (`prompts/prompts-tasks/01-scaffold-and-budget-tests.md`):**
    Build `Makefile`, `MANIFEST`, `tools/rules-test.sh`, `tests/lib/test_helpers.sh`, `tests/00-manifest.sh`, and `tests/01-role-budgets.sh` so manifest completeness, role byte caps, `<50`-line supervisor limit, and single-home rule markers are enforced mechanically before rule extraction starts.
-2. **Task 02 (`prompts/tasks/02-kernel-and-recorder.md`):**
+2. **Task 02 (`prompts/prompts-tasks/02-kernel-and-recorder.md`):**
     Extract the kernel and Recorder and start the ownership inventory.
-3. **Task 03 (`prompts/tasks/03-manifest-and-state-readers.md`):**
+3. **Task 03 (`prompts/prompts-tasks/03-manifest-and-state-readers.md`):**
     Implement restricted YAML configuration parsing and read-only episode state validation.
-4. **Task 04 (`prompts/tasks/04-phase-artifact-gates.md`):**
+4. **Task 04 (`prompts/prompts-tasks/04-phase-artifact-gates.md`):**
     Implement the four gates and exercise isolated consumer fixtures using the shared readers.
-5. **Task 05 onward (drafted from `TODO.md` Phase 3 onward per `prompts/episodes/02-episode-plan.md`):**
-   Draft each conforming task under `prompts/tasks/<NN>-<name>.md` and ratify with the human before implementation when invoked via `Execute the next TODO task`.
+5. **Task 05 onward (drafted from `TODO.md` Phase 3 onward per `prompts/prompts-episodes/02-episode-plan.md`):**
+   Draft each conforming task under `prompts/prompts-tasks/<NN>-<name>.md` and ratify with the human before implementation when invoked via `Execute the next TODO task`.
 
 ## 4. Non-negotiable execution rules for every bootstrap task
 

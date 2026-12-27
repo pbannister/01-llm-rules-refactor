@@ -1,0 +1,304 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/lib/test_helpers.sh"
+setup_scratch_dir
+python3 -I -B - "$PROJECT_ROOT" "$DIRECTORY_SCRATCH" <<'PY'
+from pathlib import Path
+import os, shutil, subprocess, sys
+
+project, scratch = map(Path, sys.argv[1:])
+sys.path.insert(0, str(project/'tests/lib'))
+from bundle_fixture import GUIDES, VERSION, install, pack, sha
+
+home, consumer, tree = (scratch/n for n in ('private home','consumer project','rules source'))
+home.mkdir()
+(consumer/'skills.in').mkdir(parents=True)
+config = consumer/'AGENTS.md'
+pin = consumer/'skills.in/rules.lock'
+guidance_pin = pin.with_name('guidance.lock')
+binary = home/'.local/bin/harness-launch'
+witness = scratch/'unexpected execution'
+env = {'PATH':os.defpath, 'HOME':str(home), 'LC_ALL':'C', 'WITNESS':str(witness)}
+version = '2026-12-27.1'
+
+
+def run(args, error=None, cwd=consumer, **extra):
+    result = subprocess.run(args, cwd=cwd, env={**env, **extra}, capture_output=True,
+                            stdin=subprocess.DEVNULL, timeout=15)
+    if error:
+        assert result.returncode and not result.stdout and error.encode() in result.stderr, result
+        assert all(x not in result.stderr for x in (b'Traceback',str(scratch).encode(),b'PRIVATE')), result
+    else:
+        assert not result.returncode and not result.stderr, result
+    assert not witness.exists()
+    return result.stdout
+
+
+def snapshot():
+    return {p:(p.lstat().st_ino,p.lstat().st_mode,p.lstat().st_mtime_ns,
+               os.readlink(p) if p.is_symlink() else p.read_bytes() if p.is_file() else None)
+            for p in scratch.rglob('*')}
+
+
+def check(args, error=None, **extra):
+    before = snapshot()
+    output = run([binary,*args],error,**extra)
+    assert snapshot() == before, args
+    return output
+
+
+def fixture(profile):
+    shutil.copy(project/'tests/fixtures'/profile/'AGENTS.md',config)
+
+
+def publish(name, archive):
+    output = run([project/'tools/bundle-install.sh','--root',consumer,'--name',name,'--archive',archive])
+    return Path(output.decode().strip())
+
+
+names = (project/'MANIFEST').read_text().splitlines()
+for name in [*names,'MANIFEST','tools/rules-bundle.sh']:
+    dest = tree/name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(project/name,dest)
+run(['sh',project/'tools/bootstrap-install.sh','--install'])
+run([tree/'tools/rules-bundle.sh','--version',version])
+out = tree/'bundles.out'/('v'+version)
+asset = out/f'project-rules-v{version}.tar.gz'
+sums = ''.join(f'{sha((tree/n).read_bytes())}  {n}\n' for n in sorted(names)).encode()
+assert (out/'MANIFEST.sha256').read_bytes() == sums
+pin.write_text(f'version = {version}\nsha256 = {sha(asset.read_bytes())}\nmanifest_sha256 = {sha(sums)}\n')
+original = pin.read_bytes()
+rules = publish('rules',asset)
+fixture('code-standard')
+trap = b'#!/bin/sh\ntouch "$WITNESS"\nexit 77\n'
+(consumer/'scripts').mkdir()
+for name in ('profile-resolve.sh','manifest-parse.sh','bundle-resolve.sh'):
+    path = consumer/'scripts'/name
+    path.write_bytes(trap)
+    path.chmod(0o755)
+(consumer/'Makefile').write_text('test check.local:\n\ttouch "$$WITNESS"\n')
+code = ['check','--route','code','--role','implementor']
+docs = ['check','--route','documentation','--role','planner']
+baseline = check(code)
+check(docs, 'guidance.lock')
+guidance_pin.write_text('PRIVATE invalid pin\n')
+assert check(code,GUIDANCE_WRITING_DIR='relative') == baseline
+check(docs,'pin field')
+payload = {n:b'PRIVATE fixture text\n' for n in GUIDES}
+payload.update({'scripts/guidance-check.sh':trap, 'guidance/06-extension.md':b'Extension\n'})
+publisher = install(scratch/'publisher',consumer,'guidance',payload)
+(publisher/'scripts/guidance-check.sh').chmod(0o755)
+pack(publisher,guidance_pin)
+guide = publish('guidance',publisher/'bundle.tar.gz')
+approved = guidance_pin.read_bytes()
+
+# Independent expectations, including disabled routes for otherwise eligible roles.
+tiers = {'supervisor':'fast','planner':'fast','implementor':'reasoning','writer':'prose','recorder':'fast'}
+eligible = {'code':{'supervisor','planner','implementor','recorder'},
+            'documentation':{'supervisor','planner','writer','recorder'},'mixed':set(tiers),
+            'incident':{'supervisor','recorder'},'handoff':{'supervisor','recorder'}}
+accepted = denied = 0
+for profile in ('code-standard','docs-only','full-stack'):
+    fixture(profile)
+    for route, roles in eligible.items():
+        for i,(role,tier) in enumerate(tiers.items()):
+            args = ['check','--role',role,'--route',route]
+            if role not in roles or (profile == 'docs-only' and route in ('code','mixed')):
+                check(args,'eligibility')
+                denied += 1
+                continue
+            expected = (f'SCHEMA=1\nLAUNCHER_PROTOCOL=1\nPROFILE={profile}\nROUTE={route}\nROLE={role}\n'
+                        f'ROLE_MODULE=prompts/prompts-roles/{i}0-rules-{role}.md\nMODEL_TIER={tier}\n'
+                        f'RULES_VERSION={version}\n')
+            if profile != 'code-standard' or route in ('documentation','mixed'):
+                expected += f'GUIDANCE_VERSION={VERSION}\n'
+            assert check(args) == expected.encode()
+            accepted += 1
+assert (accepted,denied) == (42,33)
+
+fixture('code-standard')
+assert check(['--project',consumer.name,*code],cwd=scratch) == baseline == check(code)
+expected = check(docs)
+copy = scratch/'other installation'
+shutil.copytree(rules,copy)
+assert check(docs,LLM_RULES_DIR=str(copy),GUIDANCE_WRITING_DIR=str(publisher)) == expected
+check(docs,'guidance pin',GUIDANCE_WRITING_DIR='relative')
+for args in ([],['status','status'],['status','--pass','1'],['status','--role','planner'],
+             ['status','--route','code'],['status','check'],['--dry-run'],['agent-plan'],code[:-1],code+['--role','planner'],
+             code+['--other','x'],code+['check'],code[:-1]+[''],code+['--']):
+    check(args,'usage')
+direct = [copy/'bin/harness-launch.sh',*code,'--project',consumer]
+run(direct,'differs from pinned')
+run(direct,'working directory',cwd=scratch)
+config.write_text('---\nschema: 2\nprofile: code-standard\n---\nPRIVATE\n')
+check(code,'AGENTS.md')
+fixture('code-standard')
+pin.write_bytes(original.replace(version.encode(),b'2026-12-27.2'))
+check(code,'VERSION mismatch',LLM_RULES_DIR=str(rules))
+pin.write_bytes(original)
+guidance_pin.write_bytes(approved.replace(VERSION.encode(),b'2026-12-08.2'))
+check(docs,'guidance pin',GUIDANCE_WRITING_DIR=str(guide))
+guidance_pin.write_bytes(approved)
+(guide/GUIDES[0]).write_text('changed')
+check(docs,'guidance pin')
+(guide/GUIDES[0]).write_bytes(payload[GUIDES[0]])
+
+# Separately pinned and internally consistent installations isolate interface failures.
+for i,(key,data,reason) in enumerate([(GUIDES[-1],None,'lacks required'),(GUIDES[0],b'  ','guidance text'),
+                                      ('guidance/06-extension.md',b'\xff','UTF-8')]):
+    files = dict(payload)
+    if data is None:
+        del files[key]
+    else:
+        files[key] = data
+    variant = install(scratch/f'guidance {i}',consumer,'guidance',files)
+    check(docs,reason,GUIDANCE_WRITING_DIR=str(variant))
+guidance_pin.write_bytes(approved)
+launcher = 'bin/harness-launch.sh'
+resolver = 'scripts/profile-resolve.sh'
+profile_path = 'profiles/code-standard.yaml'
+source = {name:(tree/name).read_bytes() for name in names}
+
+
+def variant(label, key, data):
+    files = dict(source)
+    if data is None:
+        del files[key]
+    else:
+        files[key] = data
+    root = install(scratch/label,consumer,'rules',files)
+    (root/launcher).chmod(0o755)
+    pack(root,pin)
+    return str(root)
+
+
+records = run([rules/resolver,'--root',consumer,*code[1:]])
+for i,(key,data,reason) in enumerate([
+        ('scripts/launcher-protocol.txt',b'2\n','upgrade'),
+        ('scripts/rules-compose.sh',None,'missing rules interface'),
+        ('scripts/guidance-inventory.txt',b'../bad\n','invalid guidance inventory'),
+        (profile_path,source[profile_path].replace(b'schema: 1',b'schema: 2'),'profile schema'),
+        ('scripts/bundle-resolve.sh',b'echo /wrong\n','invalid rules resolver'),
+        (resolver,b'echo PRIVATE >&2\nexit 1\n','AGENTS.md')]):
+    check(code,reason,LLM_RULES_DIR=variant(f'rules {i}',key,data))
+for i,bad in enumerate([records+b'REQUIRED_BUNDLE=rules\n',records.replace(b'ROUTE=code',b'ROUTE=mixed'),
+                        records.replace(b'BUNDLE=rules',b'BUNDLE=other'),records.rstrip(),
+                        records+b'PRIVATE=1\n',records.replace(b'MODEL_TIER=reasoning\n',b'')]):
+    script = b"printf '%s' '"+bad+b"'\n"
+    check(code,'invalid profile resolver',LLM_RULES_DIR=variant(f'records {i}',resolver,script))
+
+# A fixture resolver makes one deterministic pin edit between initial and final reads.
+edited = source[resolver].replace(b'set -eu\n',b'set -eu\nprintf "# changed\\n" >> skills.in/rules.lock\n')
+selected = variant('authorization change',resolver,edited)
+before = snapshot()
+run([binary,*code],'rules pin changed',LLM_RULES_DIR=selected)
+after = snapshot()
+assert pin.read_bytes() == before[pin][-1]+b'# changed\n'
+assert {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)} == {pin}
+pin.write_bytes(original)
+assert check(docs) == expected
+print(f'launcher matrix: {accepted} accepted, {denied} rejected')
+
+# A saved episode can be inspected even without a usable guidance installation.
+guidance_pin.unlink()
+query = ['status']
+none = b'STATUS=NONE\nNEXT_ACTION=NONE\n'
+assert check(query) == none
+state = consumer/'logs/harness/active-episode.env'
+state.parent.mkdir(parents=True)
+state.with_name('private.env').write_text('PRIVATE=neighbor\n')
+assert check(query) == none
+task = 'ACTIVE_TASK_FILE=prompts/tasks/a b=c.md'
+base = 'BASE_COMMIT=1234567'
+record = 'ACTIVE_RECORD_FILE=records/01-entry.md'
+for phase,route,flag,extra,shown,action in [
+    ('plan','code','VERIFIED',[task],[task],'ESTABLISH_BASELINE'),
+    ('plan','code','AWAITING_BASELINE',[task],[task],'ESTABLISH_BASELINE'),
+    ('implement','mixed','VERIFIED',[task,base],[task],'CHECK_WORK_COMMIT'),
+    ('implement','code','AWAITING_WORK_COMMIT',[task,base],[task],'CHECK_WORK_COMMIT'),
+    ('write','documentation','VERIFIED',[task,base,'WRITE_BASE=1234567','TARGET_FILE=a.md','WRITE_PASS=1'],
+     [task],'PREPARE_FRESH_PASS_2'),
+    ('write','mixed','VERIFIED',[task,base,'WRITE_BASE=abcdef0','TARGET_FILE=a.md','WRITE_PASS=2'],
+     [task],'CHECK_WORK_COMMIT'),
+    ('record','mixed','VERIFIED',[task,base,record,'RECORD_TYPE=outcome','WORK_COMMIT=abcdef0','RECORD_BASE=abcdef0'],
+     [task,'RECORD_TYPE=outcome',record],'CHECK_RECORD_COMMIT'),
+    ('record','code','AWAITING_RECORD_COMMIT',[record,'RECORD_TYPE=incident','RECORD_BASE=abcdef0','EVIDENCE_COMMIT=1234567'],
+     ['RECORD_TYPE=incident',record],'CHECK_RECORD_COMMIT'),
+    ('record','documentation','COMPLETE',[record,'RECORD_TYPE=handoff','RECORD_BASE=abcdef0'],
+     ['RECORD_TYPE=handoff',record],'NONE')]:
+    header = ['EPISODE_ID=example-01',f'EPISODE_TYPE={route}',f'PHASE={phase}']
+    state.write_text('\n'.join(reversed([*header,'STATUS='+flag,*extra]))+'\n')
+    policy = 'ENABLED' if phase == 'implement' else 'NOT_APPLICABLE'
+    output = [*header,*[s for s in extra if s.startswith('WRITE_PASS=')], 'STATUS='+flag,*shown,
+              'VERIFICATION=PASSED','TEST_POLICY='+policy,'NEXT_ACTION='+action]
+    assert check(query,GUIDANCE_WRITING_DIR='relative') == ('\n'.join(output)+'\n').encode()
+
+config.write_text('---\nschema: 1\nprofile: code-standard\noverrides:\n  state_dir: local state\n  test_cmd: false\n---\n')
+custom = consumer/'local state/active-episode.env'
+assert check(query) == none  # Never fall back to the completed episode above.
+custom.parent.mkdir()
+for flag,verification,action in [('ACTIVE','PENDING','CHECK_CURRENT_PHASE'),
+                                 ('BLOCKED','UNKNOWN','RESOLVE_PREREQUISITES'),
+                                 ('FAILED','FAILED_OR_WORKER_ERROR','REVIEW_FAILURE'),
+                                 ('CANCELLED','UNKNOWN','NONE')]:
+    header = f'EPISODE_ID=custom\nEPISODE_TYPE=code\nPHASE=implement\nSTATUS={flag}\n{task}\n'
+    custom.write_text(header+base+'\n')
+    output = (header+f'VERIFICATION={verification}\nTEST_POLICY=DISABLED\nNEXT_ACTION={action}\n').encode()
+    assert check(query) == check(['--project',consumer,'status'],cwd=scratch) == output
+
+for invalid in ('',header,header+base+'\nSTATUS=ACTIVE\n',header+base+'\nPRIVATE=bad\n',
+                header.replace('implement','other')+base+'\n',
+                header.replace('implement','write').replace('code','documentation')+base+
+                '\nWRITE_BASE=1234567\nTARGET_FILE=a.md\nWRITE_PASS=01\n'):
+    custom.write_text(invalid)
+    check(query,'episode state')
+custom.unlink()
+custom.symlink_to(state)
+check(query,'episode state')
+custom.unlink()
+os.link(state,custom)
+check(query,'episode state')
+custom.unlink()
+custom.parent.rmdir()
+custom.parent.symlink_to(state.parent)
+check(query,'episode state')
+custom.parent.unlink()
+config.write_text('PRIVATE invalid manifest\n')
+check(query,'AGENTS.md')
+fixture('code-standard')
+bad_reader = variant('bad reader','scripts/episode-read.sh',b'echo STATUS=NONE\necho PRIVATE=bad\n')
+check(query,'invalid episode reader',LLM_RULES_DIR=bad_reader)
+pin.write_bytes(original)
+
+# Two detached worktrees share only disposable Git history. Queries also snapshot Git metadata.
+repo = scratch/'scratch repository'
+repo.mkdir()
+def git(*args):
+    run(['git','-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false',
+         '-c','user.name=Fixture','-c','user.email=fixture@example.invalid',*args],
+        cwd=repo,GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null')
+
+git('init','-q','--template=')
+git('commit','-q','--allow-empty','-m','Disposable fixture')
+reports = {}
+for name in ('alpha','beta'):
+    work = scratch/('worktree '+name)
+    git('worktree','add','-q','--detach',work,'HEAD')
+    shutil.copy(config,work)
+    (work/'skills.in').mkdir()
+    shutil.copy(pin,work/'skills.in')
+    saved = work/state.relative_to(consumer)
+    saved.parent.mkdir(parents=True)
+    header = f'EPISODE_ID={name}\nEPISODE_TYPE=code\nPHASE=plan\nSTATUS=ACTIVE\n{task}\n'
+    saved.write_text(header)
+    reports[work] = (header+'VERIFICATION=PENDING\nTEST_POLICY=NOT_APPLICABLE\nNEXT_ACTION=CHECK_CURRENT_PHASE\n').encode()
+first,second = reports
+for work,output in reports.items():
+    assert check(query,cwd=work) == check(['status','--project',work],cwd=consumer) == output
+(first/state.relative_to(consumer)).unlink()
+assert check(['status','--project',first],cwd=second) == none
+assert check(query,cwd=second) == reports[second]
+PY
+cleanup_scratch_dir
+pass_test "$TEST_NAME"

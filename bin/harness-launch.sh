@@ -1,0 +1,228 @@
+#!/bin/sh
+# Protocol 1. The independent bootstrap verifies this installation before entry.
+set -eu
+exec python3 -I -B -S -X utf8 - "$0" "$@" <<'PY'
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+
+PROTOCOL = 'scripts/launcher-protocol.txt'
+INVENTORY = 'scripts/guidance-inventory.txt'
+VERIFIER = 'scripts/bundle_verify.py'
+REQUIRED = ('bin/harness-launch.sh', PROTOCOL, INVENTORY, VERIFIER,
+            'prompts/prompts-common/00-rules-kernel.md', 'scripts/manifest-parse.sh',
+            'scripts/profile-resolve.sh', 'scripts/bundle-resolve.sh', 'scripts/rules-compose.sh')
+
+
+class Failure(Exception):
+    pass
+
+
+def require(ok, message):
+    if not ok:
+        raise Failure(message)
+
+
+def arguments(args):
+    usage = 'usage: harness-launch (status | check --route ROUTE --role ROLE) [--project DIR]'
+    command = None
+    options = {}
+    it = iter(args)
+    for flag in it:
+        if flag in ('check', 'status') and not command:
+            command = flag
+            continue
+        require(flag in ('--project', '--route', '--role') and flag not in options, usage)
+        value = next(it, None)
+        require(value and not value.startswith('-'), usage)
+        options[flag] = value
+    require(command and '--project' in options and len(options) == (1 if command == 'status' else 3), usage)
+    require(str(Path.cwd()) == options['--project'], 'project must match the physical working directory')
+    return command, options
+
+
+def helper(script, stage, *args, prefix=()):
+    result = subprocess.run(['sh', rules/'scripts'/script, *prefix, '--root', project, *args],
+                            stdin=subprocess.DEVNULL, capture_output=True)
+    require(not result.returncode and not result.stderr, stage)
+    return result.stdout
+
+
+def profile(route, role):
+    raw = helper('profile-resolve.sh', 'check AGENTS.md, profile schema and route/role eligibility',
+                 '--route', route, '--role', role)
+    error = 'invalid profile resolver records'
+    require(raw.endswith(b'\n'), error)
+    records = raw[:-1].decode('utf-8').split('\n')
+    fields = {}
+    order = []
+    for line in records:
+        key, sep, value = line.partition('=')
+        require(re.fullmatch('[A-Z_]+', key) and sep and value and value.isprintable()
+                and '=' not in value, error)
+        order.append(key)
+        values = fields.setdefault(key, [])
+        require(value not in values, error)
+        values.append(value)
+    require(re.fullmatch(r'SCHEMA PROFILE (?:CAPABILITY )*(?:FLAVOR )*(?:ARTIFACT_DIR )?'
+                         r'TODO_FILE TASK_DIR RECORD_DIR STATE_DIR TEST_CMD ROUTE ROLE ROLE_MODULE '
+                         r'MODEL_TIER REQUIRED_BUNDLE(?: REQUIRED_BUNDLE)?', ' '.join(order)), error)
+    deps = fields['REQUIRED_BUNDLE']
+    require(deps in (['rules'], ['rules', 'guidance']), error)
+    name, module, tier = (fields[k][0] for k in ('PROFILE', 'ROLE_MODULE', 'MODEL_TIER'))
+    require(fields['SCHEMA'] == ['1'] and fields['ROUTE'] == [route] and fields['ROLE'] == [role]
+            and re.fullmatch('[a-z]+', route) and re.fullmatch('[a-z]+', role)
+            and re.fullmatch('[a-z][a-z0-9-]*', name) and tier in ('fast', 'reasoning', 'prose')
+            and re.fullmatch(r'prompts/prompts-roles/[0-9]{2}-rules-'+role+r'\.md', module), error)
+    return name, module, tier, deps
+
+
+def read_pin(name):
+    try:
+        return checks['pin'](project, name)
+    except checks['Failure'] as error:
+        raise Failure(f'check skills.in/{name}.lock: {error}') from None
+
+
+def resolve(name):
+    fields, pins[name] = read_pin(name)
+    version = fields['version']
+    raw = helper('bundle-resolve.sh', f'check {name} pin and installation', '--resolve', name)
+    selected = checks['installation'](project, name, version, False)
+    require(raw == (str(selected)+'\n').encode(), f'invalid {name} resolver result')
+    actual = (selected/'VERSION').read_bytes()
+    require(actual == (version+'\n').encode(), f'{name} version does not match pin')
+    return selected, actual[:-1].decode('ascii')
+
+
+def require_files(names):
+    for name in names:
+        require(name in entries and (rules/name).is_file() and (rules/name).stat().st_size,
+                'missing rules interface: '+name)
+
+
+def guidance_files():
+    names = (rules/INVENTORY).read_bytes().decode('utf-8').split('\n')
+    require(len(names) == 9 and not names[-1] and re.fullmatch(r'checklist/[a-z0-9-]+\.md', names[0])
+            and names[1] == 'guidance/README.md'
+            and all(re.fullmatch(fr'guidance/{i:02}-[a-z0-9-]+\.md', name)
+                    for i, name in enumerate(names[2:-1])), 'invalid guidance inventory')
+    return set(names[:-1])
+
+
+def check_guidance(root, required):
+    listed = set((root/'MANIFEST').read_text(encoding='utf-8').split('\n'))
+    require(required <= listed, 'guidance release lacks required checklist or modules')
+    modules = {n for n in listed if re.fullmatch(r'guidance/[0-9]{2}-[a-z0-9-]+\.md', n)}
+    for name in sorted(required | modules):
+        try:
+            text = (root/name).read_bytes().decode('utf-8')
+        except (OSError, UnicodeError):
+            raise Failure('check guidance module permissions and UTF-8 encoding') from None
+        require(text.strip() and not re.search(r'[\x00-\x08\x0b-\x1f\x7f]', text),
+                'check guidance text and control characters')
+
+
+def check(route, role, version):
+    required = guidance_files()
+    name, module, tier, deps = profile(route, role)
+    require_files([f'profiles/{name}.yaml', module])
+    output = ['SCHEMA=1', 'LAUNCHER_PROTOCOL=1', f'PROFILE={name}', f'ROUTE={route}',
+              f'ROLE={role}', f'ROLE_MODULE={module}', f'MODEL_TIER={tier}', f'RULES_VERSION={version}']
+    if 'guidance' in deps:
+        guide, release = resolve('guidance')
+        check_guidance(guide, required)
+        output.append(f'GUIDANCE_VERSION={release}')
+    return output
+
+
+def status():
+    require_files(['scripts/episode-read.sh'])
+    raw = helper('episode-read.sh', 'check AGENTS.md and configured episode state', prefix=('status',))
+    if raw == b'STATUS=NONE\n':
+        return ['STATUS=NONE', 'NEXT_ACTION=NONE']
+
+    # The reader owns saved-state validation. Check its record interface before reporting.
+    error = 'invalid episode reader result'
+    require(raw.endswith(b'\n'), error)
+    fields = {}
+    for line in raw[:-1].decode('utf-8').split('\n'):
+        key, sep, value = line.partition('=')
+        require(sep and key not in fields and value.strip() == value and value and value.isprintable(), error)
+        fields[key] = value
+    phase = fields.get('PHASE')
+    saved = fields.get('STATUS')
+    require(phase in ('plan','implement','write','record')
+            and fields.get('EPISODE_TYPE') in ('code','documentation','mixed')
+            and re.fullmatch('[A-Za-z0-9_-]+', fields.get('EPISODE_ID',''))
+            and fields.get('TEST_POLICY') in ('ENABLED','DISABLED'), error)
+    keys = ['EPISODE_ID', 'EPISODE_TYPE', 'PHASE']
+    if phase == 'write':
+        require(fields.get('WRITE_PASS') in ('1','2'), error)
+        keys.append('WRITE_PASS')
+    keys.append('STATUS')
+    if phase != 'record' or fields.get('RECORD_TYPE') == 'outcome':
+        keys.append('ACTIVE_TASK_FILE')
+    if phase == 'record':
+        require(fields.get('RECORD_TYPE') in ('outcome','incident','handoff'), error)
+        keys.extend(['RECORD_TYPE','ACTIVE_RECORD_FILE'])
+    internal = {'BASE_COMMIT','WRITE_BASE','TARGET_FILE','WORK_COMMIT','RECORD_BASE',
+                'EVIDENCE_COMMIT','TEST_POLICY'}
+    require(set(keys) <= fields.keys() <= set(keys) | internal, error)
+    output = [f'{key}={fields[key]}' for key in keys]
+
+    verified_action = {'plan':'ESTABLISH_BASELINE', 'implement':'CHECK_WORK_COMMIT',
+                       'write':'PREPARE_FRESH_PASS_2' if fields.get('WRITE_PASS') == '1' else 'CHECK_WORK_COMMIT',
+                       'record':'CHECK_RECORD_COMMIT'}[phase]
+    actions = {
+        'ACTIVE': ('PENDING', 'CHECK_CURRENT_PHASE'),
+        'VERIFIED': ('PASSED', verified_action),
+        'AWAITING_BASELINE': ('PASSED', 'ESTABLISH_BASELINE'),
+        'AWAITING_WORK_COMMIT': ('PASSED', 'CHECK_WORK_COMMIT'),
+        'AWAITING_RECORD_COMMIT': ('PASSED', 'CHECK_RECORD_COMMIT'),
+        'BLOCKED': ('UNKNOWN', 'RESOLVE_PREREQUISITES'),
+        'FAILED': ('FAILED_OR_WORKER_ERROR', 'REVIEW_FAILURE'),
+        'COMPLETE': ('PASSED', 'NONE'),
+        'CANCELLED': ('UNKNOWN', 'NONE'),
+    }
+    require(saved in actions, error)
+    verification, action = actions[saved]
+    policy = fields['TEST_POLICY'] if phase == 'implement' else 'NOT_APPLICABLE'
+    return output + [f'VERIFICATION={verification}', f'TEST_POLICY={policy}', f'NEXT_ACTION={action}']
+
+
+def launch(command, options):
+    selected, version = resolve('rules')
+    require(selected == rules, 'executing launcher differs from pinned rules installation')
+    require((rules/PROTOCOL).read_bytes() == b'1\n', 'launcher protocol 1 required')
+    config = project/'AGENTS.md'
+    require(config.is_file() and not config.is_symlink(), 'check consumer AGENTS.md')
+    original = config.read_bytes()
+    output = status() if command == 'status' else check(options['--route'], options['--role'], version)
+    require(Path.cwd() == project and not config.is_symlink() and config.read_bytes() == original,
+            'project selection changed; retry check')
+    for bundle, raw in pins.items():
+        require(read_pin(bundle)[1] == raw, f'{bundle} pin changed; retry check')
+    print('\n'.join(output))
+
+
+command = 'check'
+try:
+    command, options = arguments(sys.argv[2:])
+    project = Path.cwd()
+    rules = Path(sys.argv[1]).resolve(strict=True).parent.parent
+    entries = set((rules/'MANIFEST').read_text(encoding='utf-8').split('\n'))
+    require_files(REQUIRED)
+    checks = runpy.run_path(str(rules/VERIFIER))
+    pins = {}
+    try:
+        launch(command, options)
+    except checks['Failure'] as error:
+        raise Failure(str(error)) from None
+except Failure as error:
+    sys.exit(f'harness-launch {command}: {error}')
+except (OSError, ValueError, RuntimeError, SyntaxError, ImportError, KeyError):
+    sys.exit(f'harness-launch {command}: check project and bundle interfaces, permissions and UTF-8 encoding')
+PY

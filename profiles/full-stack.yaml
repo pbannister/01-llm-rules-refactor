@@ -1,0 +1,14 @@
+schema: 1
+roles:
+  supervisor: fast
+  planner: fast
+  implementor: reasoning
+  writer: prose
+  recorder: fast
+routes:
+  - code
+  - documentation
+  - mixed
+  - incident
+  - handoff
+guidance: always

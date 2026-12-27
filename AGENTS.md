@@ -14,17 +14,17 @@ This repository authors and validates the multi-role refactoring of `00-project-
 
 ## Then
 
-- Feature requirements referenced by the active task: `prompts/features/`.
-- Task definitions: `prompts/tasks/` (conforming to `../00-project-rules/prompts/how-to-write-tasks.md`).
-- Episode plan: `prompts/episodes/02-episode-plan.md`.
-- Glossary: `prompts/common/03-glossary.md` (definitions only; defines no rule).
+- Feature requirements referenced by the active task: `prompts/prompts-features/`.
+- Task definitions: `prompts/prompts-tasks/` (conforming to `../00-project-rules/prompts/how-to-write-tasks.md`).
+- Episode plan: `prompts/prompts-episodes/02-episode-plan.md`.
+- Project-wide glossary: `prompts/03-glossary.md` (definitions only; defines no rule).
 - Human architectural plan and rationale: `documents/01-plan-start.md`.
 - Record conventions: `records/README.md`.
 
 ## Upstream Reference Corpora (Read-Only)
 
 - `../00-project-rules/` — current shared rules corpus being partitioned into mutually exclusive role modules.
-- `../00-guidance-writing/` — shared writing checklist and guidance modules wired into `roles/30-rules-writer.md`.
+- `../00-guidance-writing/` — shared writing checklist and guidance modules wired into `prompts/prompts-roles/30-rules-writer.md`.
 - `$HOME/sources/deepseek-harness/` — DeepSeek Harness (`dsh`) CLI and Cordis preset schemas.
 
 ## Commands

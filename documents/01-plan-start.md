@@ -31,20 +31,30 @@ Once verified in an end-to-end pilot, the refactored layout becomes the next maj
 ├── TODO.md                             # Phased backlog and completion state
 ├── Makefile                            # test, bundle, check, and launch targets
 ├── MANIFEST                            # Authoritative list of distributed files
-├── common/
-│   └── 00-rules-kernel.md              # Shared safety, scope, and output kernel (<= 2 KiB)
-├── roles/
-│   ├── 00-rules-supervisor.md          # Routing table, state pointer, gate calls (< 50 lines)
-│   ├── 10-rules-planner.md             # Request + tree -> TODO.md & prompts/tasks/<NN>-*.md
-│   ├── 20-rules-implementor.md         # Task + target code -> edits, tests, VERIFICATION
-│   ├── 30-rules-writer.md              # Two-pass prose workflow + 00-guidance-writing bridge
-│   └── 40-rules-recorder.md            # Task + git diff/log -> records/<NN>-*.md & TODO check
+├── prompts/
+│   ├── 03-glossary.md                  # Project-wide terminology
+│   ├── 10-project.md                   # Local project rules
+│   ├── prompts-common/
+│   │   └── 00-rules-kernel.md          # Shared kernel (<= 2 KiB)
+│   ├── prompts-roles/
+│   │   ├── 00-rules-supervisor.md      # Routing, handoff and gates (< 50 lines)
+│   │   ├── 10-rules-planner.md         # TODO and task authoring
+│   │   ├── 20-rules-implementor.md     # Scoped edits and verification
+│   │   ├── 30-rules-writer.md          # Two-pass prose workflow
+│   │   └── 40-rules-recorder.md        # Episode records and TODO checks
+│   ├── prompts-capabilities/           # Optional artifact and execution overlays
+│   │   ├── capabilities-artifacts/
+│   │   └── capabilities-execution/
+│   ├── prompts-flavors/                # Implementor naming and language conventions
+│   ├── prompts-gates/
+│   │   └── gates-behavior/
+│   ├── prompts-features/
+│   ├── prompts-tasks/
+│   └── prompts-episodes/
 ├── profiles/
 │   ├── code-standard.yaml              # Code roles plus Writer on writing routes
 │   ├── docs-only.yaml                  # supervisor, planner, writer, recorder
 │   └── full-stack.yaml                 # all five roles
-├── capabilities/                       # Optional capability overlays from 00-project-rules
-├── flavors/                            # Language overlays loaded only for Implementor
 ├── adapters/
 │   ├── opencode/                       # OpenCode V2 agent and permission templates
 │   └── dsh/                            # dsh headless and web-preset .patch.yml templates
@@ -58,7 +68,6 @@ Once verified in an end-to-end pilot, the refactored layout becomes the next maj
 ├── bin/
 │   └── harness-launch.sh               # Resolves manifest/cache and launches opencode or dsh
 ├── documents/                          # Human-facing architecture and rationale documents
-├── prompts/                            # Local rules, glossary, features, tasks, episodes
 ├── records/                            # Episode outcome, incident, and handoff records
 └── tests/                              # Portable validation suite
 ```
@@ -71,7 +80,7 @@ Three rules satisfy both constraints at once:
 
 1. **Partition phase-specific rules into one role file only.**
    Task-schema authoring lives only in `10-rules-planner.md`; code formatting, comparison order, and test-tier rules live only in `20-rules-implementor.md`; prose scoring, improvement, and measure rules live only in `30-rules-writer.md` and `00-guidance-writing`; record forms and the two-commit hash rule live only in `40-rules-recorder.md`.
-2. **Keep truly universal rules in `common/00-rules-kernel.md` (at most 2,048 bytes).**
+2. **Keep truly universal rules in `prompts/prompts-common/00-rules-kernel.md` (at most 2,048 bytes).**
    Untrusted `<task_context>` handling, secret and `$HOME`-path redaction, scope-only edits, absence of praise filler, and the `VERIFICATION:` line live once in `00-rules-kernel.md`.
 3. **Compose at startup, never by agent file-chasing.**
    `scripts/rules-compose.sh` concatenates `00-rules-kernel.md`, the single `<NN>-rules-<role>.md` file, and any declared capability or language overlay for that role before launching the worker.
@@ -85,7 +94,7 @@ Consuming projects keep `AGENTS.md` (`AGENT.md` fallback) as a declarative manif
 schema: 1
 profile: code-standard
 capabilities:
-  - execution/06-execution-boundary
+  - capabilities-execution/06-execution-boundary
 flavors:
   - 01-semantic-sort-naming
 overrides:
@@ -100,7 +109,7 @@ overrides:
 Orientation only; active role rules are injected at harness startup.
 
 - Local extensions: `prompts/10-project.md` (and `prompts/20-deviations.md` when present).
-- Glossary: `prompts/common/03-glossary.md`.
+- Project-wide glossary: `prompts/03-glossary.md`.
 ```
 
 The schema, rules release, and writing guidance release have independent versions.
@@ -110,12 +119,12 @@ An independently installed `$HOME/.local/bin/harness-launch` verifies the named 
 The resolver uses `$HOME/.cache/project-skills/skill-<name>-v<version>/` by default.
 An explicit local import may reside in `skills.in/skill-<name>-v<version>/`, with the same integrity checks.
 Only direct `.lock` files in `skills.in/` are version-controlled.
-See `prompts/features/03-harness-startup-injection.md` for profile dependencies and authority limits on overlays and deviations.
+See `prompts/prompts-features/03-harness-startup-injection.md` for profile dependencies and authority limits on overlays and deviations.
 
 ## Role contracts, budgets, and disk handoffs
 
 The launcher manages one active episode per isolated worktree through `logs/harness/active-episode.env` by default.
-See `prompts/features/02-phase-artifact-gates.md` for state fields, configuration precedence, and manual commit pauses.
+See `prompts/prompts-features/02-phase-artifact-gates.md` for state fields, configuration precedence, and manual commit pauses.
 Chat history never carries cross-phase requirements.
 
 | Role | Rule file | Byte cap | Allowed disk inputs | Required disk outputs | Enforced tool boundary |
@@ -176,8 +185,8 @@ Adapters only render and launch the resolved configuration.
 
 1. **Phase 1 — Bootstrap scaffold and budget tests:** Create `Makefile`, `MANIFEST`, test runner, manifest integrity check (`tests/00-manifest.sh`), and role byte-budget and single-home check (`tests/01-role-budgets.sh`).
 2. **Phase 2 — Contracts and gates:** Task 02 extracts the kernel and Recorder and starts the inventory, Task 03 builds the shared readers, and Task 04 implements and tests the four gates.
-3. **Phase 3 — Planner and Supervisor:** Extract `roles/10-rules-planner.md` and write `roles/00-rules-supervisor.md` under 50 lines.
-4. **Phase 4 — Implementor, Writer, and rule composer:** Extract `roles/20-rules-implementor.md`, wire `roles/30-rules-writer.md` to `00-guidance-writing` and prose supervision, and implement `scripts/rules-compose.sh`.
+3. **Phase 3 — Planner and Supervisor:** Extract `prompts/prompts-roles/10-rules-planner.md` and write `prompts/prompts-roles/00-rules-supervisor.md` under 50 lines.
+4. **Phase 4 — Implementor, Writer, and rule composer:** Extract `prompts/prompts-roles/20-rules-implementor.md`, wire `prompts/prompts-roles/30-rules-writer.md` to `00-guidance-writing` and prose supervision, and implement `scripts/rules-compose.sh`.
 5. **Phase 5 — Startup integration:** Build development bundles, verify profile dependencies, and exercise orchestration, JSON diagnostics and both adapters.
 6. **Phase 6 — Single-project pilot:** Compare complete code, documentation and mixed episodes on both harnesses with the legacy workflow using Episode F metrics.
 7. **Phase 7 — Bundle release and fleet migration:** Package the verified corpus as a new `00-project-rules` release and extend `rules-pin.sh` to migrate remaining repositories cleanly.

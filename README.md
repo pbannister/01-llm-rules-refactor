@@ -5,7 +5,7 @@ Multi-role refactoring of the shared LLM rules corpus (`00-project-rules`), brid
 ## Start here
 
 - **For humans:** Read [`documents/01-plan-start.md`](documents/01-plan-start.md) for the problem statement, role-isolated architecture, phase gates, harness adapters, and seven-phase roadmap.
-- **For LLM coding sessions:** Read [`AGENTS.md`](AGENTS.md) and [`01-plan.md`](01-plan.md), then execute the authorized task under `prompts/tasks/` tracked in [`TODO.md`](TODO.md).
+- **For LLM coding sessions:** Read [`AGENTS.md`](AGENTS.md) and [`01-plan.md`](01-plan.md), then execute the authorized task under `prompts/prompts-tasks/` tracked in [`TODO.md`](TODO.md).
 
 ## Top-level map
 
@@ -15,19 +15,20 @@ Multi-role refactoring of the shared LLM rules corpus (`00-project-rules`), brid
 - `TODO.md` — ordered backlog and completed work log.
 - `LICENSE` — MIT license.
 - `documents/` — human-consumption design and architecture documents (`01-plan-start.md`).
-- `prompts/` — local project rules (`10-project.md`), glossary (`common/03-glossary.md`), features (`features/`), tasks (`tasks/`), and episode plans (`episodes/`).
+- `prompts/` — project-wide glossary (`03-glossary.md`), local project rules (`10-project.md`), features (`prompts-features/`), tasks (`prompts-tasks/`), and episode plans (`prompts-episodes/`).
 - `records/` — episode outcome, incident, and handoff records.
 - `logs/` — gitignored test and harness execution logs.
 - `tests.out/` — gitignored per-test working directories.
 
 Directories added as Phases 1 through 5 land (declared in `prompts/10-project.md`):
 
-- `common/` — shared safety/scope/output kernel (`00-rules-kernel.md`).
-- `roles/` — mutually exclusive role modules (`00-rules-supervisor.md`, `10-rules-planner.md`, `20-rules-implementor.md`, `30-rules-writer.md`, `40-rules-recorder.md`).
+- `prompts/prompts-common/` — shared safety/scope/output kernel (`00-rules-kernel.md`).
+- `prompts/prompts-roles/` — mutually exclusive role modules (`00-rules-supervisor.md`, `10-rules-planner.md`, `20-rules-implementor.md`, `30-rules-writer.md`, `40-rules-recorder.md`).
 - `profiles/` — named role bundles (`code-standard.yaml`, `docs-only.yaml`, `full-stack.yaml`).
-- `capabilities/` and `flavors/` — conditional project overlays.
+- `prompts/prompts-capabilities/` and `prompts/prompts-flavors/` — conditional project overlays.
+- [prompts/prompts-gates/](prompts/prompts-gates/README.md) — gate index, naming conventions and [human-scored behavioral cases](prompts/prompts-gates/gates-behavior/README.md).
 - `adapters/` — OpenCode V2 and `dsh` configuration templates.
-- `scripts/` — `artifacts-check.sh`, `manifest-parse.sh`, `episode-read.sh`, `rules-compose.sh`, `bundle-resolve.sh`, and `episode-state.sh`.
+- `scripts/` — `artifacts-check.sh`, `manifest-parse.sh`, `episode-read.sh`, `profile-resolve.sh`, `rules-compose.sh`, `bundle-resolve.sh`, and `episode-state.sh`.
 - `bin/` — `harness-launch.sh` startup injector.
 - `tools/` and `tests/` — repository test runner, bundle tooling, and portable test suite.
 
@@ -35,11 +36,259 @@ Directories added as Phases 1 through 5 land (declared in `prompts/10-project.md
 
 Consumer projects pin each required bundle in `skills.in/<name>.lock`.
 All profiles use `skills.in/rules.lock`; writing routes and profiles with mandatory writing support also use `skills.in/guidance.lock`.
-The planned bootstrap at `$HOME/.local/bin/harness-launch` verifies the pinned rules bundle before running its launcher.
+The independent bootstrap at `$HOME/.local/bin/harness-launch` verifies the pinned rules bundle before running a compatible launcher.
 The default cache is `$HOME/.cache/project-skills/skill-<name>-v<version>/`.
 Only explicit local imports use `skills.in/skill-<name>-v<version>/`.
 The root `.gitignore` keeps imported payloads out of Git while allowing direct lockfiles.
-See [the bundle contract](prompts/features/03-harness-startup-injection.md#named-skill-bundles) and [restricted YAML grammar](prompts/features/02-phase-artifact-gates.md#schema-1-restricted-yaml).
+See [the bundle contract](prompts/prompts-features/03-harness-startup-injection.md#named-skill-bundles) and [restricted YAML grammar](prompts/prompts-features/02-phase-artifact-gates.md#schema-1-restricted-yaml).
+
+### Install or upgrade the independent bootstrap
+
+Review `tools/bootstrap-install.sh`, `tools/harness-bootstrap.py` and `scripts/bundle_verify.py` together from a trusted release source.
+The installer takes its verification code from those reviewed files, independently of any consumer pin or cached bundle.
+Use a trusted `python3` (3.9 or newer) on a Unix host supporting executable Python archives, advisory directory locks and atomic same-filesystem rename.
+Run from the reviewed source root:
+
+```sh
+sh tools/bootstrap-install.sh --install
+"$HOME/.local/bin/harness-launch" --version
+```
+
+The initial version query prints `harness-launch 1.0.0` without requiring a project or cache.
+Installation creates one private executable containing the entry point and a snapshot of the verifier.
+It binds to the resolved Python interpreter path at installation, so keep that interpreter available.
+The source checkout is unnecessary at runtime.
+The `.local` and `.local/bin` directories must be owned by the installing user, free of symlinks and closed to group and other writes.
+
+After reviewing a newer bootstrap release, explicitly run:
+
+```sh
+sh tools/bootstrap-install.sh --upgrade
+```
+
+Identical retries preserve the installed executable.
+The installer rejects unrelated destinations, downgrades and differing bytes at the same version.
+A bootstrap upgrade is independent of changes to project pins and never happens automatically.
+
+### Check startup compatibility
+
+Use the installed bootstrap with a newly built, reviewed, pinned and installed rules release containing the protocol-1 launcher.
+Older development bundles without the launcher cannot run this command.
+For a `code-standard` project the first example requires only rules; the second also requires an independently pinned and installed guidance release, even for the Planner.
+
+```sh
+harness-launch check --route code --role implementor
+harness-launch check --project "$consumer" --route documentation --role planner
+```
+
+The first command uses the current directory.
+Use a single `--project DIR` before `--`; prefix relative directory names beginning with a dash with `./`.
+The bootstrap verifies the entire installation against that project's `skills.in/rules.lock`, checks protocol 1 and delegates with the physical project directory.
+Absolute `LLM_RULES_DIR` and `GUIDANCE_WRITING_DIR` overrides select installations subject to the same pins and checks, without fallback.
+The two releases can have different dates and counters.
+
+On success, read the LF-terminated `KEY=value` lines as data.
+`SCHEMA` and `LAUNCHER_PROTOCOL` identify the supported interfaces; `PROFILE`, `ROUTE`, `ROLE`, `ROLE_MODULE` and `MODEL_TIER` describe the eligible assignment.
+`RULES_VERSION` and, when required, `GUIDANCE_VERSION` identify the verified releases.
+On failure the command exits nonzero, writes a diagnostic to stderr and leaves stdout empty.
+The check leaves the project and cache unchanged and grants no dispatch or episode authorization.
+Episode changes, `--dry-run` and harness execution remain unavailable.
+See the [startup compatibility contract](prompts/prompts-features/03-harness-startup-injection.md#startup-compatibility-check).
+
+### Inspect a saved episode
+
+Use the installed bootstrap with a pinned rules release that supports `status`.
+Run the first command in the worktree you want to inspect, or select it explicitly with the second:
+
+```sh
+harness-launch status
+harness-launch status --project "$worktree"
+```
+
+The launcher reads the selected worktree's configured `active-episode.env` (default `logs/harness/active-episode.env`).
+It needs no guidance installation, active task artifact or clean Git history.
+An implementation paused for a work commit might report:
+
+```text
+EPISODE_ID=example-01
+EPISODE_TYPE=code
+PHASE=implement
+STATUS=AWAITING_WORK_COMMIT
+ACTIVE_TASK_FILE=prompts/tasks/01-example.md
+VERIFICATION=PASSED
+TEST_POLICY=ENABLED
+NEXT_ACTION=CHECK_WORK_COMMIT
+```
+
+`VERIFICATION` describes the saved phase; the command does not rerun gates or inspect commits.
+`TEST_POLICY` describes the current implementation test setting and cannot tell you which tests previously ran.
+`NEXT_ACTION` is advisory and never authorizes a transition or commit.
+For `STATUS=FAILED`, `VERIFICATION=FAILED_OR_WORKER_ERROR` means the state cannot distinguish a worker failure from a gate failure.
+Inspect the original diagnostics before retrying.
+
+Valid reports exit zero, including saved failures and cancellations.
+If no episode file exists, the report is:
+
+```text
+STATUS=NONE
+NEXT_ACTION=NONE
+```
+
+Unsafe or malformed state fails with empty stdout and a diagnostic on stderr.
+Split each output line at the first `=` and treat the value as literal data.
+See the [episode status contract](prompts/prompts-features/03-harness-startup-injection.md#read-only-episode-status) for all actions and report fields.
+
+### Install a pinned local archive
+
+Start with a reviewed development checkout, an approved `skills.in/rules.lock` in the consumer and a locally available release archive.
+Set `consumer` to the consumer directory and `archive` to the supplied archive path, then run from the trusted checkout:
+
+```sh
+sh tools/bundle-install.sh --root "$consumer" --name rules --archive "$archive"
+sh scripts/bundle-resolve.sh --root "$consumer" --verify rules
+sh scripts/bundle-resolve.sh --root "$consumer" --resolve rules
+```
+
+Use `--name guidance` with its own archive and `skills.in/guidance.lock` for writing guidance.
+Relative archive paths start at the caller's working directory.
+Unset the applicable `LLM_RULES_DIR` or `GUIDANCE_WRITING_DIR` override before installing.
+The installer checks the supplied archive on every invocation, even if another consumer already installed that release.
+It prints the physical directory after a verified installation or reuse.
+For subsequent use, `--verify` and `--resolve` need only the pin and the installed copy, including its retained `bundle.tar.gz`.
+
+The installer and resolver share `scripts/bundle_verify.py` from their trusted source tree.
+The installer never creates a pin, fetches a release, executes a payload or populates a consumer import.
+The offline tests create disposable pins in isolated fixtures; production still requires independent bootstrap verification before invoking packaged helpers.
+
+Use Python 3.9 or newer and a Unix filesystem supporting directory locks and atomic same-filesystem directory rename.
+The cache directories beneath HOME must belong to the installing user and deny group and other writes.
+Cooperating installers prepare private stages and publish only fully verified entries.
+An occupied version with different or damaged contents fails verification and remains untouched for investigation.
+After interruption, retry the same command with the authorized archive.
+Abrupt termination can leave an ignored private staging directory; retries leave unrelated stages alone.
+Atomic publication prevents readers seeing partial installs and does not guarantee persistence after power loss.
+
+### Verify an installed bundle offline
+
+Each pin uses literal `key = value` lines, for example `skills.in/guidance.lock` (replace both digest placeholders with the publisher's 64 lowercase hexadecimal digits):
+
+```ini
+version = 2026-12-08.1
+repository = pbannister/00-guidance-writing
+asset = guidance-writing-v2026-12-08.1.tar.gz
+sha256 = <archive digest>
+manifest_sha256 = <MANIFEST.sha256 digest>
+```
+
+Omit `repository` and `asset` together for a minimal pin.
+Each installed directory contains the publisher's unchanged archive bytes as `bundle.tar.gz`, its extracted `VERSION`, `MANIFEST`, `MANIFEST.sha256` and exactly the listed payload files.
+An extracted checkout without the archive cannot pass verification.
+
+From a trusted copy of the tools, run `--verify` for each `REQUIRED_BUNDLE` name returned by profile resolution, stopping on any failure.
+For a documentation route with `consumer` set to the project directory:
+
+```sh
+sh scripts/bundle-resolve.sh --root "$consumer" --verify rules
+sh scripts/bundle-resolve.sh --root "$consumer" --verify guidance
+```
+
+`--verify` succeeds silently; `--resolve` performs the same checks and prints the verified physical directory.
+Select one source per invocation:
+
+```sh
+# Default cache
+sh scripts/bundle-resolve.sh --root "$consumer" --resolve guidance
+# Explicit versioned import under skills.in/
+sh scripts/bundle-resolve.sh --root "$consumer" --local --resolve guidance
+```
+
+Alternatively set `LLM_RULES_DIR` for rules or `GUIDANCE_WRITING_DIR` for guidance to an absolute installed directory, without `--local`.
+Unset the applicable override to use the cache or an import.
+Missing pins, absent cache entries and invalid installations fail without downloading, repairing or switching sources.
+Verification relies on a trusted project pin and verifier: the independent bootstrap must check the rules archive and installed files before executing any bundled helper, including this resolver.
+
+## Build a development rules bundle
+
+Choose an explicit, unprefixed `YYYY-MM-DD.N` version with a valid date and a positive counter without leading zeros.
+Run either command from the repository root:
+
+```sh
+make bundle BUNDLE_VERSION=2026-12-27.1
+sh tools/rules-bundle.sh --version 2026-12-27.1
+```
+
+The builder reads the current working files, including uncommitted changes, and checks the complete distributed inventory against `MANIFEST`.
+Review those inputs before using the results.
+The command prints `bundles.out/v2026-12-27.1/` on success.
+
+| File in that directory | Contents |
+|---|---|
+| `project-rules-v2026-12-27.1.tar.gz` | Payload files and root `VERSION`, `MANIFEST` and `MANIFEST.sha256` |
+| `VERSION` | The version recorded in the archive |
+| `MANIFEST.sha256` | The archived list of payload checksums |
+| `SHA256SUMS` | SHA-256 of the compressed archive and its basename |
+
+For a future approved pin, `sha256` is the archive digest in `SHA256SUMS` and `manifest_sha256` is the SHA-256 of the entire `MANIFEST.sha256` file.
+Generated checksums alone cannot authorize a release or pin change.
+The builder leaves installations and consumer pins untouched.
+
+Use Python 3.9 or newer on a Unix filesystem supporting directory locks and same-filesystem rename, and GNU Make for the Make interface.
+For byte comparisons, keep the Python and zlib versions fixed along with the version, payload paths and bytes.
+An identical retry leaves the four files untouched.
+If the version already contains different, missing or extra files, inspect it and choose a fresh version for changed inputs.
+See the [development packaging contract](prompts/prompts-features/03-harness-startup-injection.md#development-rules-bundles) for normalization and verification details.
+
+## Resolve a consumer profile offline
+
+A consuming project's minimal `AGENTS.md` contains this frontmatter:
+
+```yaml
+---
+schema: 1
+profile: code-standard
+---
+```
+
+This repository's own `AGENTS.md` provides bootstrap orientation.
+Use a consumer fixture to try the [profile resolver](prompts/prompts-features/03-harness-startup-injection.md#profile-resolution):
+
+```sh
+sh scripts/profile-resolve.sh --root tests/fixtures/code-standard --route documentation --role planner
+```
+
+The resolver returns normalized consumer settings, the selected route, role, module, model tier and required bundle names.
+This example selects the Planner at `fast` and requires `rules` and `guidance` for the documentation route.
+Offline resolution needs no pins or cache.
+Production startup must verify the pinned rules bundle before invoking its helpers and every required bundle before dispatch.
+
+## Compose a role offline
+
+From this repository, run the following command with Python 3.9 or newer and the schema-1 parser prerequisites (`sh`, `awk`, `iconv` and standard shell utilities):
+
+```sh
+sh scripts/rules-compose.sh --root tests/fixtures/code-standard --role implementor --route code
+```
+
+The command writes the kernel and Implementor prompt to stdout and tab-separated byte counts to stderr.
+It leaves the consumer untouched and exits nonzero on invalid input.
+Select task-relevant overlays explicitly from the consumer's declarations, for example:
+
+```sh
+sh scripts/rules-compose.sh --root tests/fixtures/full-stack --role implementor --route mixed \
+    --capability capabilities-execution/06-execution-boundary --flavor 01-semantic-sort-naming
+```
+
+Capability IDs follow the directories under `prompts/prompts-capabilities/`.
+When upgrading a development checkout, replace the old `execution/` and `artifacts/` prefixes with `capabilities-execution/` and `capabilities-artifacts/` in declarations and invocations.
+Update deviation sources to the full new bundle paths. Flavor IDs are unchanged.
+The repository stores bootstrap tasks in `prompts/prompts-tasks/`; the consumer default remains `prompts/tasks/`.
+
+See the [composer contract](prompts/prompts-features/03-harness-startup-injection.md#composer-interface) for routes, prerequisites and deviations.
+These examples use the local development corpus.
+The composer checks profile eligibility locally.
+Writer pass 2 resolves pinned guidance before composition and the final writing gate verifies it again.
+The offline suites exercise both callers with isolated installations and retain separate diagnostic fixtures.
+Verification with real release pins, episode management and harness enforcement remain Phase 5 work.
 
 ## Project settings
 

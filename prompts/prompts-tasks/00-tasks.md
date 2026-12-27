@@ -1,0 +1,30 @@
+# Task index
+
+- `01-scaffold-and-budget-tests.md` — Build `Makefile`, `MANIFEST`, `tools/rules-test.sh`, `tests/lib/test_helpers.sh`, `tests/00-manifest.sh`, and `tests/01-role-budgets.sh`.
+- `02-kernel-and-recorder.md` — Extract the kernel and Recorder and start the rule inventory.
+- `03-manifest-and-state-readers.md` — Parse restricted YAML and read validated episode state.
+- `04-phase-artifact-gates.md` — Implement the four gates and validate Git scope and evidence using isolated fixtures.
+- `05-planner-and-supervisor.md` — Extract the Planner and Supervisor, extend the ownership inventory and test their handoff.
+- `06-consumer-fixtures-and-role-evals.md` — Build reusable consumer fixtures, exercise phase boundaries offline and prepare four human-scored role evaluations.
+- `07-implementor.md` — Extract the Implementor, enforce rule ownership and prepare scope and verification evaluations.
+- `08-writer.md` — Extract the two-pass Writer, test handoff integrity and prepare an independent review evaluation.
+- `09-capability-and-flavor-overlays.md` — Extract nine capabilities and two flavors, declare role eligibility and test ownership.
+- `10-rule-composer.md` — Compose one role with selected overlays, verified writing guidance and local rules, and report exact byte counts.
+- `11-ownership-review-and-recorder-evals.md` — Reconcile upstream rule ownership and prepare Recorder cases for missing work commits and incomplete outcomes.
+- `12-live-safeguards-and-corrections.md` — Restore live-system safeguards, narrow corrections and clarification-only replies with offline checks.
+- `13-incremental-verification-advice.md` — Require the Implementor to explain continuing verification when advising on live changes.
+- `14-generated-output-protection.md` — Protect generated site and data output paths and test the limits of the placeholder exception.
+- `15-planner-terminology-and-feature-numbering.md` — Plan authorized glossary updates and check feature-number uniqueness within each layer.
+- `16-clarification-only-replies.md` — Keep essential context inside blocking questions and check the shared kernel's response rules.
+- `17-behavioral-scoring.md` — Record evidence for individual behavioral criteria alongside the human decision for the whole case.
+- `18-decision-focused-clarification.md` — Allow brief facts supporting necessary clarification questions and prepare a new behavioral case.
+- `19-planner-feature-collisions.md` — Ask which feature governs and how to resolve duplicate numbers within a layer.
+- `20-supervisor-completion-and-acceptance.md` — Distinguish completion evidence from human acceptance and preserve the authorized workflow.
+- `21-semantic-chain-directories.md` — Migrate the prompt tree using the immediate parent domain as each directory prefix.
+- `22-profile-resolution.md` — Resolve role eligibility, model tiers and required bundles from three startup profiles before composing a prompt.
+- `23-named-bundle-verification.md` — Verify a pinned named bundle in the cache or an explicitly selected local directory before returning its path.
+- `24-development-rules-bundle.md` — Build reproducible development archives and verify the packaged rules in an isolated installation.
+- `25-atomic-bundle-installation.md` — Install a pinned local archive atomically and verify shared cache reuse across consumers.
+- `26-independent-bootstrap.md` — Install a separately versioned bootstrap and verify the pinned rules and launcher protocol before delegation.
+- `27-launcher-compatibility.md` — Check profile eligibility and pinned bundle compatibility through the verified production launcher.
+- `28-episode-status.md` — Report saved episode state, verification evidence and advisory next actions without changing the worktree.
