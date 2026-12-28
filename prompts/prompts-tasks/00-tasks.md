@@ -52,3 +52,4 @@
 - `50-episode-reference.md` — Preserve authoritative state references with custom messages.
 - `51-writing-scope.md` — Limit final writing permissions to task operations.
 - `52-handoff-baseline.md` — Validate the split Writer's declared baseline.
+- `53-repair-candidate.md` — Verify the corrected rules candidate and isolated fixtures.

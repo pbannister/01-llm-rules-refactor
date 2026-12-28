@@ -315,6 +315,8 @@ Fixture processes exercise the workflow; native enforcement and provider behavio
 The pilot pin `2026-12-27.4` predates these commands.
 The default `writer` path keeps its two passes with the original guidance inventory.
 Split writing requires newer rules and three `agents/prose-*.md` files in verified guidance.
+Starting with the Task 52 rules, split `handoff.md` must begin with the exact `WRITE_BASE=` line from the active state, followed by the handoff content.
+Finish existing episodes with their original pins. When starting a `dsh` web session manually, include the state path and this format in the first request; the web preset opens without a launcher-supplied user turn.
 `guidance-dev/agents/` stages proposed publisher inputs outside the rules distribution.
 Prepare local candidates from committed sources with `sh tools/prepare-candidates.sh RULES_VERSION GUIDANCE_TAG_VERSION --prose-dev NEW_GUIDANCE_VERSION` using unused development versions.
 Review both proposed pins before use.

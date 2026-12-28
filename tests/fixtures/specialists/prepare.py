@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[3]
-source = root / 'bundles.out/candidates-2026-12-27.6-2026-12-27.1'
+source = root / 'bundles.out/candidates-2026-12-27.7-2026-12-27.1'
 roles = {'15': 'project-reviewer', '16': 'prose-writer', '17': 'prose-reviewer',
          '18': 'prose-editor', '19-split': 'prose-writer', '19-combined': 'writer'}
 if len(sys.argv) != 2 or sys.argv[1] not in roles:
@@ -43,7 +43,7 @@ def commit(message):
 
 
 for name, version, digest in (
-    ('rules', '2026-12-27.6', '3ed66435faefb82be7e409ac3794773455ccab55090559944117d3da7a6c8cf6'),
+    ('rules', '2026-12-27.7', '48d325258278765a00af3435d596250c3454c8a844956d78642aa5e07e7f61df'),
     ('guidance', '2026-12-27.1', 'd1eaca91b250da47498ad606db6328e9a54e07bd47bad4dd79e4fa8918d245a3')):
     lock = 'skills.in/' + name + '.lock'
     text = (source/lock).read_text()

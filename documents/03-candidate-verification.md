@@ -133,3 +133,20 @@ The local resolver matched the archived script byte for byte.
 Without CLI or tier overrides, all eight agents resolved to `openrouter/~deepseek/deepseek-flash-latest` in both OpenCode modes and `deepseek-official/deepseek-flash` in headless `dsh`.
 All eight explicit OpenCode preferences took precedence over the configured shared default.
 The `dsh` web profile lacked an explicit model. No inference ran.
+
+## Stage A repairs — verified 2026-12-27
+
+From `650a38dffc61bb58a13a47e14f1de913e9b91cad`, `sh tools/prepare-candidates.sh 2026-12-27.7 2026-12-23.3 --prose-dev 2026-12-27.1` produced two matching builds.
+The guidance archive and lock were byte-identical to approved guidance `2026-12-27.1`.
+Only `bin/harness-launch.sh`, `scripts/artifacts-check.sh` and `scripts/review_evidence.py` changed in the rules payload apart from checksum and version metadata.
+The operator approved the following rules pin with unchanged guidance for isolated verification:
+
+```text
+version = 2026-12-27.7
+sha256 = 48d325258278765a00af3435d596250c3454c8a844956d78642aa5e07e7f61df
+manifest_sha256 = f23db5b2ce27332b118ff56a8b61ad8f322d4b33d1091f47ee0c275b47c220db
+```
+
+`make test-live` verified both installations and unchanged warm caches in a temporary home.
+Six fresh fixtures rendered matching prompts for the two adapters. Both case 18 assignments listed only `export.md` for editing.
+The new split handoff format changes the seeded inputs for 17 and 18. Keep earlier results associated with their original pins.

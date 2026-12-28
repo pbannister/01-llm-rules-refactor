@@ -96,6 +96,7 @@
 * [x] Task 50: preserve episode references in custom worker requests.
 * [x] Task 51: derive final writing permissions and messages from the task operations.
 * [x] Task 52: validate the split handoff baseline before issuing or consuming a receipt.
+* [x] Task 53: verify approved rules `2026-12-27.7` and unchanged guidance `2026-12-27.1` for isolated testing.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
