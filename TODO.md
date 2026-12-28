@@ -90,9 +90,10 @@
 * [x] Task 44: ratify [domain-owned instructions and centralized orchestration](documents/04-agent-ownership.md) for five project and three prose agents.
 * [x] Task 45: implement independent project review and split prose drafting, review and editing. Portable and native scripted checks passed.
 * [x] Task 46: add the shared OpenCode model fallback after agent-specific settings. All 12 portable suites passed.
-* [ ] Review the separate development pins before adopting the split workflow. Obtain fresh behavioral evidence for the specialist agents.
+* [x] Approve and verify [both development pins](documents/03-candidate-verification.md#eight-agent-development-candidates--verified-2026-12-27) for isolated testing. Cold installation and warm reuse passed.
+* [ ] Obtain fresh behavioral evidence for the specialist agents.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
-* [ ] Configure the `dsh` headless model before live dispatch. If adopting Task 43 for the pilot, approve and verify a new pin and migrate OpenCode preferences first.
+* [ ] Confirm the `dsh` headless model and eight OpenCode agent preferences before live dispatch with rules `2026-12-27.5`.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
 
 ## Phase 7 — Bundle Packaging and Fleet Migration

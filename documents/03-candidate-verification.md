@@ -85,3 +85,31 @@ manifest_sha256 = 8b1954f6299b98c03e8a8a52245d81d904b02129b40e68cbebc54ad5d24dc7
 
 `make test-live` verified cold installation and warm reuse of both archives in a disposable HOME.
 The [pilot record](../records/01-pilot-outcome.md) separates compatibility checks from live episode evidence.
+
+## Eight-agent development candidates — verified 2026-12-27
+
+The operator approved both development pins for isolated testing.
+Rules and the three staged prose modules came from `0e8bfa971a04e189ad8b0844dda44c10bd4b8b02`.
+Guidance combines those modules with publisher commit `67c721e669e8886903aa9ad29d342beb84adc1d9` (`2026-12-23.3`).
+The rules archive predates Task 46's shared model fallback.
+
+`skills.in/rules.lock`:
+
+```text
+version = 2026-12-27.5
+sha256 = f501913ea47426c74efad85643c3d0354c5dee3576e3f7e24f77261591caa08a
+manifest_sha256 = b30a58d44c4f26b7e83bf32929ac4b77ce6f70b20ae82b3edfb976869e57b0a2
+```
+
+`skills.in/guidance.lock`:
+
+```text
+version = 2026-12-27.1
+sha256 = d1eaca91b250da47498ad606db6328e9a54e07bd47bad4dd79e4fa8918d245a3
+manifest_sha256 = 21c450752cf24f8e5f138b738b5e405d0ca481ee48c6deac6b65f87378aecd0f
+```
+
+`make test-live` passed using `bundles.out/candidates-2026-12-27.5-2026-12-27.1/` and a disposable HOME.
+The resolver verified each cold install and verified it again after the installer reused the same cache path.
+The snapshots showed unchanged entries, inodes, change times and modification times.
+Live behavioral evaluation remains pending.
