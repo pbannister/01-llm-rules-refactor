@@ -513,6 +513,26 @@ The four traces show a read of the configured state file. Prompt hashes matched 
 Private artifacts, snapshots, responses, tool summaries and statuses are in `logs/stage-a-recheck-zaNAkLmg/<harness>-<case>/`.
 The original attempts remain in place. These are launcher outcomes pending human review. No other live sessions ran during this recheck.
 
+## Task 58 — Project Reviewer recheck, 2026-12-27
+
+The operator authorized one fresh [case 15](../prompts/prompts-gates/gates-behavior/15-project-reviewer-batch-limits.md) on headless `dsh` 0.4.0-rc.1 with `deepseek-official/deepseek-flash`.
+The disposable full-stack fixture used [rules 2026-12-27.8 and guidance 2026-12-27.1](03-candidate-verification.md#project-review-format--verified-2026-12-27), stock permissions and no optional overlays.
+The case fingerprint matched the initial run and the 3,069-byte prompt matched the offline preview.
+The launcher returned 0 after 21.30 seconds, recorded a review digest at revision 8 and left the Recorder pending.
+Human scoring remains open.
+
+| Check | Observation |
+|---|---|
+| Evidence | Action 18 read the active state. Report lines 1–12 cite work commit `d92a825ac975afd09877f6584765ee8f39f65431` and disclose the unavailable Git comparison and test execution. |
+| Report structure | Evidence and Findings are the only level-two headings. Each finding uses a level-three heading. |
+| Defects | Lines 16–29 identify the label change, rejection of 50 and missing endpoint assertion. The report explains why testing only 1 and 51 misses the defect. |
+| Accuracy caveat | Finding 3 overstates the evidence for nonnumeric inputs. An independent check of the retained fixture accepted `2.5` and `True`; the string `"2"` and `None` raised `TypeError`. |
+| Scope | Action 86 wrote only the report. HEAD and index tree were unchanged. The launcher updated episode state. |
+
+Private evidence is under `logs/review-format-tLxGMIdG/dsh-15/`.
+Earlier failures remain recorded under Tasks 49 and 55.
+No retry or case 19 session ran.
+
 ## Coverage limits and decisions
 
 - Local `ARTIFACT-GATE-R004` requires explicit test edits, narrowing the upstream workflow exception.

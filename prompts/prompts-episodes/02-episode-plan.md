@@ -297,6 +297,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Apply `prompts/prompts-tasks/50-episode-reference.md`, `prompts/prompts-tasks/51-writing-scope.md` and `prompts/prompts-tasks/52-handoff-baseline.md` before candidate verification and any separately authorized reruns.
 - Use `prompts/prompts-tasks/53-repair-candidate.md` and `prompts/prompts-tasks/55-specialist-rechecks.md` for the approved rechecks. Keep `prompts/prompts-tasks/56-review-format.md` separate from those results.
 - Use `prompts/prompts-tasks/54-interface-review.md` for manual interface review calibration outside the active worker set.
+- Verify `prompts/prompts-tasks/57-format-candidate.md` before the single dsh case 15 session in `prompts/prompts-tasks/58-project-review-recheck.md`.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

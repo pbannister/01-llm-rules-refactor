@@ -57,3 +57,4 @@
 - `55-specialist-rechecks.md` — Retain four authorized rechecks alongside the original Stage A results.
 - `56-review-format.md` — Align project review instructions and diagnostics with the strict two-section format.
 - `57-format-candidate.md` — Verify the approved `.8` project review format candidate.
+- `58-project-review-recheck.md` — Record one authorized headless dsh case 15 recheck.
