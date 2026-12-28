@@ -197,6 +197,8 @@ Require absolute project paths and reject symbolic links, multiply linked files 
 For a declared `beast` route set provider `reasoning: off`; catalog-only model overrides are invalid for this route.
 This checks tool dispatch in isolated profiles and does not establish operating-system isolation or behavior under arbitrary user plugins.
 
+Append the authoritative state path and applicable task, record and target references to active episode requests, including custom messages.
+Use an absolute state path for headless `dsh`. Workers must read the state to obtain commit IDs.
 During Writer pass 2, grant read-only access to the selected episode's `prose/draft.md`, `prose/handoff.md` and `write-1.log` under the configured state directory.
 Both native suites read these three inputs, reject an edit to the draft and deny the same draft path under another episode.
 The pass-2 gate remains responsible for verifying the receipt and input hashes.

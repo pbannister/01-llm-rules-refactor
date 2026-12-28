@@ -319,7 +319,15 @@ def render(options,version):
         spec['review']=review
         p=subprocess.run(['sh',rules/adapter/'render.sh',json.dumps(spec)],capture_output=True,stdin=subprocess.DEVNULL)
         require(not p.returncode and p.stdout,'adapter rendering failed')
-        message=options.get('--message','Follow the authorized '+role+' assignment in '+state+'/active-episode.env')
+        message=options.get('--message','Follow the authorized '+role+' assignment.')
+        if 'EPISODE_ID' in episode:
+            handoff=Path(state)/'active-episode.env'
+            if harness=='dsh':
+                handoff=project/handoff
+            message+='\nRead the authoritative episode state first: '+json.dumps(str(handoff))+'.'
+            for key in ('ACTIVE_TASK_FILE','ACTIVE_RECORD_FILE','TARGET_FILE'):
+                if key in episode:
+                    message+=' '+key+': '+json.dumps(episode[key])+'.'
         if '-' in role:
             message+=' Authorized outputs: '+json.dumps(edits)+'. Episode inputs: '+json.dumps(review)+'.'
         if role=='project-reviewer' and edits:

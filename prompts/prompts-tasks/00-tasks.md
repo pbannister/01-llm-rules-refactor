@@ -49,3 +49,4 @@
 - `47-default-model-pin.md` — Prepare the shared model fallback candidate and check native preferences.
 - `48-specialist-fixtures.md` — Prepare offline specialist cases and a matched writing comparison.
 - `49-specialist-stage-a.md` — Run the eight authorized specialist sessions and retain evidence for human review.
+- `50-episode-reference.md` — Preserve authoritative state references with custom messages.

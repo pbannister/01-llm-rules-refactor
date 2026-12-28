@@ -586,6 +586,13 @@ assert worked['STATUS']=='AWAITING_WORK_COMMIT' and worked['TEST_RESULT']=='PASS
 workflow('resume','--record','records/r.md',error=True)
 commit('work')
 assert workflow('resume','--record','records/r.md')['PHASE']=='record'
+for harness in ('opencode','dsh'):
+    preview=[binary,'--dry-run','--harness',harness,'--role','project-reviewer',
+             '--model','fixture/model','--message','Review this change.']
+    message=shlex.split(subprocess.check_output(preview,cwd=first,env=approved,stderr=subprocess.PIPE).decode())[-1]
+    assert message.startswith('Review this change.') and 'logs/harness/active-episode.env' in message
+    assert 'prompts/tasks/01-demo.md' in message and 'records/r.md' in message
+    if harness=='dsh': assert str(active) in message
 reviewed=workflow('agent-review',job='project-review')
 assert len(reviewed['REVIEW_DIGEST'])==64 and reviewed['WORKER_RESULT']=='PENDING'
 workflow('agent-review',error=True)
