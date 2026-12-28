@@ -27,6 +27,17 @@ def reject(fn, *args):
         return
     raise AssertionError('unexpected acceptance')
 
+continuation = runpy.run_path('tools/interface-continuation.py')
+pins, admit = continuation['PINS'], continuation['admit']
+assert set(pins)=={6,7,8}
+for number,(fingerprint,tokens) in pins.items():
+    admit(number,fingerprint,tokens)
+    reject(admit,number,'0'*64,tokens)
+    reject(admit,number,fingerprint,tokens+1)
+    reject(admit,5,fingerprint,tokens)
+pins[6] = (fingerprint,7681)
+reject(admit,6,fingerprint,7681)
+
 request = r['payload'](r['walk']['messages']('A','initial'))
 for change in [dict(tools=['shell']),dict(max_tokens=4097),dict(model='different'),dict(messages=[])]:
     reject(r['verify_body'], dict(request,**change),r['walk']['messages']('A','initial'),'direct','A')

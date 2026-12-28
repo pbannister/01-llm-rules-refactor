@@ -308,6 +308,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Verify the repaired Aider installation separately using `prompts/prompts-tasks/64c-aider-preflight.md`.
 - Run `prompts/prompts-tasks/64d-interface-runner.md` against simulated responses before any separately authorized live pilot.
 - Preserve the first live results and exclusions under `prompts/prompts-tasks/64e-interface-pilot.md`.
+- Record the separately authorized continuation under `prompts/prompts-tasks/64f-interface-continuation.md` without rerunning the original slots.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

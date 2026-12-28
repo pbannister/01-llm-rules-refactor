@@ -78,3 +78,31 @@ The complete follow-up message texts measured 1,479, 1,892 and 1,904 tokens resp
 Slot 8 would reach 9,606 serialized bytes with that context.
 These estimates explain the conservative exclusions; they are not billed usage or a guarantee of provider framing.
 Any change of admission rule requires separate authorization and separate evidence without resetting the original slots.
+
+## Separately authorized continuation · Task 64F
+
+The operator then authorized only the three unsent follow-ups. The [continuation](../tools/interface-continuation.py) verified the original ledger and runner, bound each complete report to its original follow-up and checked the exact outgoing body digest and pinned tokenizer count with a 512-token framing reserve. Each path passed a simulated run before live dispatch. The byte rule remained unchanged in the original runner.
+
+| Slot | Arm | Parent | Text estimate | Reported prompt tokens | Output tokens | Seconds |
+|---:|---|---:|---:|---:|---:|---:|
+| 6 | Direct | 5 | 1,479 | 1,484 | 2,083 | 9.305 |
+| 7 | Pi AI | 3 | 1,892 | 1,897 | 1,511 | 7.042 |
+| 8 | Pi CLI | 2 | 1,904 | 1,909 | 1,354 | 7.763 |
+
+Each prompt used five tokens beyond the message text estimate. The three requests added an estimated USD 0.007526. Combined totals: eight distinct requests, zero retries, 8,384 input tokens, 14,567 output tokens, 72.379 seconds summed and USD 0.019999 estimated at peak rates against USD 0.06 approved. All eight returned text and a normal stop without detected tool use.
+
+The separate `logs/interface-continuation-v1/` ledger has SHA-256 `bde7a264b6ab8163c284d1123fa6796d53e463d10b88ecfc578ed2f404f2ad27` over the three concatenated result files in slot order. Matching `-update.md` files accompany the shuffled assessment copies. Original slot dispositions remain intact.
+
+### What the follow-ups changed
+
+All three recognized the visible Local selector, persistent outcome counts, Lee in Local, unchanged Work and Sam's preserved number. Each revisited its original finding identifiers. Finding Lee still leaves a practical question: can the person read the right number in time to call?
+
+| Update | Useful next check | Evidence or format issue |
+|---|---|---|
+| Direct, lines 29–47 | Vary Sam's incoming number, inspect the unreadable entry and compare Lee's stored number with the source. | Repeats the Findings heading and F1–F5. Claims keyboard activation of View Lee; the trace specifies keyboard use only for Import. |
+| Pi AI, lines 36–40 | Replay the earlier pointer path and record the destination and result. Time the journey to reading the number. | One replay cannot rule out an intermittent routing error. The trace ends after View Lee, so the result window's state at that point is unknown. |
+| Pi CLI, lines 9, 41–47 | Follow View Lee, compare the displayed number with the file and recheck Sam and Work. | The selector showed Local. Whether the person actively chose it or accepted a default remains unknown. |
+
+The updates also leave the initial wrong-account privacy risk unexplained. Under the [case criteria](../prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md), I would withhold a pass for each pair pending independent human assessment. A useful product test would start with a known Local and Work baseline, verify the number through View Lee, correct only the unreadable entry and retry, then inspect both books for duplicate Lee records and changes to Sam.
+
+The pilot demonstrates that direct HTTP can produce and revise a review. The identical initial B bodies and different answers make single-run quality rankings unreliable. The follow-ups used different parent texts, so they cannot isolate the effect of the client. No additional agent registration follows from this pilot.
