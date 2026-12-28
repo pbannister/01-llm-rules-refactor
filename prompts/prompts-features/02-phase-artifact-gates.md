@@ -117,6 +117,7 @@ In split pass 2, require `agent-review` before the Editor can finalize the targe
 In outcome recording allow optional project review before the Recorder runs.
 Permit each reviewer to write only the designated report under the current ignored episode directory.
 Bind the report to the episode and verified pass-1 receipt or work commit via `REVIEW_DIGEST`.
+Require exactly two nonempty level-two sections, Evidence then Findings. Allow level-three subdivisions. Report structural errors without echoing report contents.
 Revalidate the digest before the consuming worker and during gate and commit verification.
 The review transition advances the revision while preserving pending phase evidence.
 Clear writing-specific evidence when advancing to recording.

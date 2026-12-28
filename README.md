@@ -332,7 +332,7 @@ Supply `--id` and the current `--revision` for each operation, and `--harness` f
 Each successful review advances the revision while leaving the Editor or Recorder pending.
 Inspect `status` again before dispatch.
 For interactive review select `--role prose-reviewer` or `--role project-reviewer` at the matching step.
-Reports need `## Evidence` and `## Findings` with content in both sections; project evidence must cite the work commit.
+Reports need exactly two level-two headings, `## Evidence` then `## Findings`, with content in both sections. Use `###` for subdivisions. Project evidence must cite the full work commit.
 The launcher checks structure and freshness, leaving substantive decisions to the operator.
 It refuses existing reports on a new review attempt; preserve failed output outside the episode before retrying.
 

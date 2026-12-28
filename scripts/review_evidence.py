@@ -9,6 +9,10 @@ import sys
 from pathlib import Path
 
 
+class ReviewFormatError(ValueError):
+    pass
+
+
 def require(ok):
     if not ok:
         raise ValueError('invalid or stale review evidence')
@@ -59,9 +63,11 @@ def evidence(directory, state, pending=False, expected=None):
     else:
         text = read(report).decode('utf-8')
         sections = re.split(r'^## (.+)$', text, flags=re.M)
-        require(sections[1::2] == ['Evidence','Findings'] and all(x.strip() for x in sections[2::2]))
+        if sections[1::2] != ['Evidence','Findings'] or not all(x.strip() for x in sections[2::2]):
+            raise ReviewFormatError('expected exactly two nonempty sections: ## Evidence then ## Findings; use ### for subdivisions')
         if state['PHASE'] == 'record':
-            require(state['WORK_COMMIT'] in sections[2])
+            if state['WORK_COMMIT'] not in sections[2]:
+                raise ReviewFormatError('include the full WORK_COMMIT in ## Evidence')
         inputs.append(text)
     return digest()
 

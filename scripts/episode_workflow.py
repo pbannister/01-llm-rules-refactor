@@ -186,7 +186,8 @@ def run(command, opts, project, rules, records, git, require, render, stable, ch
         require(opts.get('--harness') in ('opencode','dsh'),'harness required')
         require(os.environ.get('HARNESS_APPROVED_ROOT')==str(project),'explicit model launch approval required')
         if reviewing or 'REVIEW_DIGEST' in state:
-            evidence=runpy.run_path(str(rules/'scripts/review_evidence.py'))['evidence']
+            verifier=runpy.run_path(str(rules/'scripts/review_evidence.py'))
+            evidence=verifier['evidence']
             if reviewing:
                 if role=='project-reviewer':
                     (path.parent/identity).mkdir(mode=0o700,exist_ok=True)
@@ -215,8 +216,10 @@ def run(command, opts, project, rules, records, git, require, render, stable, ch
             require(initial==path.read_bytes(),'reviewer changed state')
             try:
                 digest=evidence(path.parent,state,expected=inputs)
-            except (ValueError,OSError,RuntimeError,subprocess.CalledProcessError):
+            except (ValueError,OSError,RuntimeError,subprocess.CalledProcessError) as error:
                 update('worker','--result','FAILED')
+                if isinstance(error,verifier['ReviewFormatError']):
+                    require(False,str(error))
                 require(False,'missing or invalid review report or changed review inputs')
             sys.stdout.buffer.write(update('review','--digest',digest))
             return

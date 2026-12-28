@@ -523,9 +523,11 @@ for tool in ('opencode','dsh'):
 set -eu
 case "$JOB" in
     fail) exit 17 ;;
-    project-review)
+    project-review|extra-heading)
         [ "$4" = agent-project-reviewer ] || exit 20
-        printf '## Evidence\\n%s\\n## Findings\\nNo defects found.\\n' "$(git rev-parse HEAD)" >logs/harness/flow/project-review.md ;;
+        level='###'
+        if [ "$JOB" = extra-heading ]; then level='##'; fi
+        printf '## Evidence\\n%s\\n## Findings\\nNo defects found.\\n%s Limitations\\nInspection only.\\n' "$(git rev-parse HEAD)" "$level" >logs/harness/flow/project-review.md ;;
     split-draft)
         [ "$4" = agent-prose-writer ] || exit 21
         mkdir -p logs/harness/split/prose
@@ -568,6 +570,7 @@ def workflow(op,*extra,job='noop',error=False,**settings):
     p=subprocess.run(args,cwd=first,env={**approved,'JOB':job,**settings},stdin=subprocess.DEVNULL,
                      capture_output=True,timeout=20)
     assert bool(p.returncode)==error and b'Traceback' not in p.stderr,p
+    if job=='extra-heading': assert b'exactly two nonempty sections' in p.stderr,p
     return dict(x.split('=',1) for x in active.read_text().splitlines()) if active.exists() else {}
 start=['begin','--route','code','--task','prompts/tasks/01-demo.md']
 assert workflow(*start)['REVISION']=='1'
@@ -593,6 +596,10 @@ for harness in ('opencode','dsh'):
     assert message.startswith('Review this change.') and 'logs/harness/active-episode.env' in message
     assert 'prompts/tasks/01-demo.md' in message and 'records/r.md' in message
     if harness=='dsh': assert str(active) in message
+rejected=workflow('agent-review',job='extra-heading',error=True)
+assert rejected['STATUS']=='FAILED' and 'REVIEW_DIGEST' not in rejected
+(active.parent/'flow/project-review.md').rename(scratch/'failed-report.md')
+workflow('retry')
 reviewed=workflow('agent-review',job='project-review')
 assert len(reviewed['REVIEW_DIGEST'])==64 and reviewed['WORKER_RESULT']=='PENDING'
 workflow('agent-review',error=True)
