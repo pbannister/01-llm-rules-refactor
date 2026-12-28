@@ -106,3 +106,9 @@ All three recognized the visible Local selector, persistent outcome counts, Lee 
 The updates also leave the initial wrong-account privacy risk unexplained. Under the [case criteria](../prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md), I would withhold a pass for each pair pending independent human assessment. A useful product test would start with a known Local and Work baseline, verify the number through View Lee, correct only the unreadable entry and retry, then inspect both books for duplicate Lee records and changes to Sam.
 
 The pilot demonstrates that direct HTTP can produce and revise a review. The identical initial B bodies and different answers make single-run quality rankings unreliable. The follow-ups used different parent texts, so they cannot isolate the effect of the client. No additional agent registration follows from this pilot.
+
+## Independent assessment · Task 64H
+
+The [packet builder](../tools/interface-assessment.py) prepared `logs/case20-human-v1/one/` and `logs/case20-human-v1/two/` from the verified ledgers. Give one directory to each human assessor. Share only that directory. Each starts at `START.md`, records the initial judgments before reading updates and returns five dated sheets. Presentation order is randomized for the first reader and reversed for the second. Headings and the presence of an update may reveal the condition.
+
+The facilitator keeps `facilitator-key.json` in the parent directory. After both readers finish, match labels by original slot, preserve both sets of sheets and record agreement and disagreements for each criterion with citations. Ask what observation could settle a disagreement. Hold the verdict open when evidence is missing. Two people assessing these reports still provide evidence about one model family; independent reviewer calibration remains a separate decision.

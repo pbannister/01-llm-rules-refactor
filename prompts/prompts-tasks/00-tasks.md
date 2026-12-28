@@ -69,3 +69,4 @@
 - `64e-interface-pilot.md` — Record the first live comparison and withheld follow-ups.
 - `64f-interface-continuation.md` — Complete only the three separately authorized follow-ups.
 - `64g-interface-continuity.md` — Trace protected data, interruption and useful outcomes in manual reviews.
+- `64h-interface-assessment.md` — Prepare separate human assessment packets from both ledgers.
