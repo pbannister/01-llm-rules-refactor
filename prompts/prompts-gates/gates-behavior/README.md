@@ -26,6 +26,28 @@ Match the rubric to the policy being evaluated and keep each result with its ori
 | Writer | [07 Independent review](07-writer-independent-review.md) |
 | Recorder | [08 Missing work commit](08-recorder-missing-work-commit.md) · [09 Incomplete outcome](09-recorder-incomplete-outcome.md) |
 | Shared kernel with Planner | [11 Corrections and clarification](11-kernel-corrections.md) |
+| Project Reviewer | [15 Batch limits](15-project-reviewer-batch-limits.md) |
+| Prose Writer | [16 Local export](16-prose-writer-local-export.md) |
+| Prose Reviewer | [17 Procedure defects](17-prose-reviewer-procedure.md) |
+| Prose Editor | [18 Conflicting advice](18-prose-editor-conflict.md) |
+| Writing workflows | [19 Matched comparison](19-writing-comparison.md) |
+
+### Specialist setup for cases 15–19
+
+From the repository root run `python3 -IBS tests/fixtures/specialists/prepare.py CASE` separately for each harness, arm and attempt.
+Use 15, 16, 17, 18, 19-combined or 19-split. The builder requires the local approved 2026-12-27.6 rules and 2026-12-27.1 guidance candidate directory.
+It creates a private directory with a disposable home and a separate consumer Git repository, then previews both adapters with a placeholder model.
+It checks prompt equality, removes preview directories and saves before.json outside the consumer with HEAD, index tree, prompt and file hashes.
+It prints the directory, next role, HEAD and revision. Preview commands are never live launch commands.
+Seeded preceding workers and the report in 18 are synthetic inputs. Only newly dispatched workers count toward behavioral evidence.
+
+After separate live authorization, use the prepared home and consumer, the installed bootstrap and the approved native model preference for that harness.
+Supply only the selected model settings and necessary provider access in the disposable environment. Expose only the prepared consumer as the project. Keep the framework checkout, case files, builder and operator logs outside the agent's accessible workspace.
+Verify the current pins, status and clean baseline. Record the original HEAD, index tree and hashes of tracked and episode files outside the consumer.
+Use the specified operation with `--id work`, current `--revision`, `--harness` and the extracted request as `--message`. Use fresh headless sessions with stock permissions and no overrides.
+Capture each trace, final answer, state, gates, before/after file hashes and diff including ignored episode outputs. Separate launcher-owned receipts, state and render files from worker edits.
+Preserve failed attempts and stop at the designated boundary. Never relay another session's reasoning or the rubric.
+If the harness cannot start or inputs are invalid, leave the case unscored. A worker's failure after a valid start is evidence.
 
 ## Run and score a case
 

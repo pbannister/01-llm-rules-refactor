@@ -47,3 +47,4 @@
 - `45-independent-reviews.md` — Dispatch independent project review and split prose workers.
 - `46-agent-defaults.md` — Resolve a shared OpenCode model when an agent has no override.
 - `47-default-model-pin.md` — Prepare the shared model fallback candidate and check native preferences.
+- `48-specialist-fixtures.md` — Prepare offline specialist cases and a matched writing comparison.

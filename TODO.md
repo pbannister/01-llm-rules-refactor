@@ -91,7 +91,8 @@
 * [x] Task 45: implement independent project review and split prose drafting, review and editing. Portable and native scripted checks passed.
 * [x] Task 46: add the shared OpenCode model fallback after agent-specific settings. All 12 portable suites passed.
 * [x] Approve and verify [both development pins](documents/03-candidate-verification.md#eight-agent-development-candidates--verified-2026-12-27) for isolated testing. Cold installation and warm reuse passed.
-* [ ] Obtain fresh behavioral evidence for the specialist agents.
+* [x] Task 48: prepare [cases 15–19](prompts/prompts-gates/gates-behavior/README.md#specialist-setup-for-cases-1519). All five requests extracted cleanly and six fixture states rendered identical prompts across the two harnesses.
+* [ ] Obtain separate live authorization and human decisions for cases 15–19 on both headless harnesses.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [x] Task 47: verify [rules `2026-12-27.6` with unchanged guidance](documents/03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27) and confirm all eight native model selections for OpenCode and headless `dsh` offline.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
