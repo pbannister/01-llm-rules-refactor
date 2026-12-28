@@ -78,7 +78,7 @@ def project(arm,body,home,protocol):
     return projected
 
 
-def describe(body,home,protocol,controlled=False):
+def describe(body,home,protocol,controlled=False,captures=None):
     messages = list(body['messages'])
     if 'system' in body:
         messages.insert(0,dict(role='system',content=body['system']))
@@ -95,6 +95,8 @@ def describe(body,home,protocol,controlled=False):
     if controlled:
         target = r['walk']['messages']('B','initial')
         projected = r['canonical'](project(controlled,body,home,protocol))
+        if captures is not None:
+            captures.append(projected)
         details = dict(role_exact=system==target[0]['content'],role_present=target[0]['content'].strip() in system,
                        projected_sha256=r['digest'](projected),projected_bytes=len(projected.encode()),
                        user_exact=user==packet,system_extra=len(system)-len(target[0]['content']),
@@ -158,7 +160,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(size))
             protocol = 'messages' if self.path.endswith('/messages') else 'chat'
-            info = describe(body,self.server.home,protocol,self.server.controlled)
+            info = describe(body,self.server.home,protocol,self.server.controlled,self.server.captures)
         except (ValueError,TypeError,KeyError,IndexError,AttributeError):
             self.server.unexpected = True
             self.send_error(400)
@@ -233,7 +235,7 @@ def command(arm,home,url,controlled=False):
     return exe,args,env
 
 
-def probe(arm,controlled=False):
+def probe(arm,controlled=False,captures=None):
     with tempfile.TemporaryDirectory() as tmp, http.server.HTTPServer(('127.0.0.1',0),Handler) as server:
         home = Path(tmp).resolve()
         if home.is_relative_to(TOOLS.parent):
@@ -242,6 +244,7 @@ def probe(arm,controlled=False):
         work.mkdir()
         server.calls = []
         server.controlled = arm if controlled else False
+        server.captures = captures
         server.home = home
         server.unexpected = False
         server.timeout = 0.1

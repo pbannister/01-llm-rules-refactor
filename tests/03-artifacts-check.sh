@@ -120,7 +120,7 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     63-interface-report 64-interface-calibration 64a-interface-reviewer 64b-interface-comparison \
     64c-aider-preflight 64d-interface-runner 64e-interface-pilot 64f-interface-continuation \
     64g-interface-continuity 64h-interface-assessment 64i-local-harness-comparison 64j-interface-repeat \
-    64k-controlled-harness-comparison; do
+    64k-controlled-harness-comparison 64l-horizontal-results; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"

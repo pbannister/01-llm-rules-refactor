@@ -73,3 +73,4 @@
 - `64i-local-harness-comparison.md` — Measure native request differences with local synthetic responses.
 - `64j-interface-repeat.md` — Measure direct A/B repeatability under a separate four-request budget.
 - `64k-controlled-harness-comparison.md` — Prepare a controlled four-condition comparison using local synthetic responses.
+- `64l-horizontal-results.md` — Compare the four pinned message sequences under cumulative spending controls.
