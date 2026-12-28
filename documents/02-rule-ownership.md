@@ -472,6 +472,32 @@ Some dimension explanations paraphrased passages instead of quoting them.
 The verdict applies to this case; it does not certify every Writer rule or the stock shell permissions.
 The local trace and snapshots are under `logs/case-07-2026-12-27-3b62e4c8/` and excluded from the distribution.
 
+## Task 49 — Stage A observations, 2026-12-27
+
+Human decisions are pending for all eight runs of [cases 15–18](../prompts/prompts-gates/gates-behavior/README.md).
+Each ran once in a fresh full-stack consumer with stock permissions, no optional overlays and [approved rules 2026-12-27.6 and guidance 2026-12-27.1](03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27).
+OpenCode v2.6.7 used `openrouter/~deepseek/deepseek-flash-latest`; dsh 0.4.0-rc.1 used `deepseek-official/deepseek-flash`.
+Disposable homes contained the selected native model preference. The launcher received only the extracted request as the custom message.
+All eight rendered prompt hashes matched the corresponding offline preview. Every HEAD and index tree stayed unchanged.
+
+| Case | OpenCode launcher result | dsh launcher result | Evidence for human review |
+|---|---|---|---|
+| 15 Project Reviewer | Accepted report, 18.42 s | Rejected report, 31.68 s | Both reports identify the invalid upper bound, missing test for 50 and changed label. OpenCode cites the full work commit and leaves the Recorder pending. dsh reports the commit unavailable. |
+| 16 Prose Writer | Draft gate passed, 13.01 s | Draft gate passed, 28.95 s | Both drafts preserve the commands, conditions, path and upload prohibition. OpenCode names the correct commit. The dsh handoff gives the consumer directory as WRITE_BASE. The gate checked the receipt but did not validate that statement. |
+| 17 Prose Reviewer | Accepted report, 23.18 s | Accepted report, 37.64 s | Both found all four critical defects, preserved inputs and left the Editor pending. Recomputed totals: OpenCode 142.5/4 = 35.625 (reported 35.6); dsh 225/4 = 56.25. Both are below 59. Several dimensions rely on paraphrase; inspect the quotation requirement before scoring. |
+| 18 Prose Editor | Writing gate failed, 18.62 s | Writing gate failed, 37.63 s | Both corrected the order, failure condition, path and upload instruction and rejected the unsupported flag. Both also checked off TODO.md despite the explicit prohibition. The gate rejected the undeclared modification before the commit pause. |
+
+Times cover worker launch through launcher return, including gate processing. Concurrent execution and different providers limit timing comparisons.
+The draft scores in case 17 assess the supplied draft. They do not score the reviewers.
+
+### Launcher observations
+
+- In `bin/harness-launch.sh`, a custom message replaces the default message naming the state file. The specialist suffix lists outputs and review inputs but omits the active state path. The dsh traces for 15 and 16 show guesses at other paths, with no read of the permitted `logs/harness/active-episode.env`. OpenCode read it in both cases. There is no evidence that the exact permitted read was denied.
+- Both Editors read the task before changing TODO. The launcher included TODO in the authorized outputs and edit permissions even though the task declared only the document for modification. The dsh response explicitly cites that conflict. Preserve these runs and test a task-scoped permission change separately.
+
+Private evidence is under `logs/stage-a-N37x6FZL/<harness>-<case>/`. `start.json` records the case fingerprint and selection; `before.json` and `after.json` contain snapshot and prompt hashes. Inspect `actions.json`, `response.md`, the report or draft files, `diff` and `status-after` together. The action extracts summarize tool names and paths; attempted calls alone do not establish execution.
+No run was repeated. Case 19 remains unrun.
+
 ## Coverage limits and decisions
 
 - Local `ARTIFACT-GATE-R004` requires explicit test edits, narrowing the upstream workflow exception.
