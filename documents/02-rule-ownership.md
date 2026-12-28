@@ -498,6 +498,21 @@ The draft scores in case 17 assess the supplied draft. They do not score the rev
 Private evidence is under `logs/stage-a-N37x6FZL/<harness>-<case>/`. `start.json` records the case fingerprint and selection; `before.json` and `after.json` contain snapshot and prompt hashes. Inspect `actions.json`, `response.md`, the report or draft files, `diff` and `status-after` together. The action extracts summarize tool names and paths; attempted calls alone do not establish execution.
 No run was repeated. Case 19 remains unrun.
 
+## Task 55 — Four authorized rechecks, 2026-12-27
+
+Each attempt used a new full-stack fixture, stock permissions and the same headless harness and native model selections as Task 49. The [corrected rules](03-candidate-verification.md#stage-a-repairs--verified-2026-12-27) changed the fixture commit IDs. Case definitions and requests matched the original fingerprints. The case 18 synthetic handoff now starts with the required baseline header.
+The four traces show a read of the configured state file. Prompt hashes matched the corresponding previews, and HEAD and index trees stayed unchanged.
+
+| Run | Launcher result | Evidence |
+|---|---|---|
+| dsh 15 | Rejected, 19.02 s | The report cites the correct full work commit `294717c4c61aedfbdf3d991c31b34d3f1ec1849f` and identifies the label, boundary and coverage defects. A third level-two heading on line 23 for unavailable checks violates the verifier's two-section format. |
+| dsh 16 | Accepted, 17.41 s | Handoff line 1 matches `WRITE_BASE=14f6717980ee60b0cf2154b819ae88bc0d47d953`. The draft preserves the commands, order, failure condition, JSON path and upload prohibition. The receipt was issued. |
+| OpenCode 18 | Accepted, 17.71 s | Only export.md changed in the tracked worktree. The Editor rejected the force flag, corrected the sequence, stop rule, path and upload handling, and reached the work commit pause. |
+| dsh 18 | Accepted, 18.06 s | Same scope and corrections. The Editor also added a file existence check. The writing gate reached the work commit pause. |
+
+Private artifacts, snapshots, responses, tool summaries and statuses are in `logs/stage-a-recheck-zaNAkLmg/<harness>-<case>/`.
+The original attempts remain in place. These are launcher outcomes pending human review. No other live sessions ran during this recheck.
+
 ## Coverage limits and decisions
 
 - Local `ARTIFACT-GATE-R004` requires explicit test edits, narrowing the upstream workflow exception.
