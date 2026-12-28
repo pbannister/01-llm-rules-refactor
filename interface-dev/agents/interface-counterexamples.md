@@ -1,0 +1,3 @@
+# Challenge the checks
+
+For each consequential check, identify the requirement, protected objects and observable evidence. Try to construct a concrete outcome that passes the check while violating the requirement, and one that fails the check while satisfying it. Trace any required ordering through intermediate states. Report supported counterexamples as hypothetical, cite the exact condition, and give a corrected check that distinguishes the outcomes. Say what evidence is still needed. Preserve sound checks; do not force an objection. Prioritize consequential errors within the same word limit.

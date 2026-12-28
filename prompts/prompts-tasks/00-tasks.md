@@ -78,3 +78,4 @@
 - `64n-interface-verification.md` — Critique and revise the four retained appointment reviews independently.
 - `64o-direct-revision.md` — Compare direct checklist revision with separate critique and revision.
 - `64p-interface-history.md` — Revise with the retained critique as the preceding assistant reply.
+- `64q-counterexample-verification.md` — Compare counterexample instructions across appointment and file-transfer drafts.

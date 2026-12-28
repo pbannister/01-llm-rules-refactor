@@ -145,6 +145,23 @@ for i,(draft,note) in enumerate(pairs,1):
     assert result['estimated_text_tokens']==3000 and result['status']=='pending_human_review'
     reject(resume,folder,i,pairs,count)
 reject(resume,folder,5,pairs,count)
+experiment = runpy.run_path('tools/interface-counterexample.py')
+check = experiment['slot']
+folder = tmp/'counterexample'
+reject(check,folder,1,drafts,count,True)
+reject(check,folder,2,drafts,count)
+reject(check,folder,1,drafts,lambda body:7681)
+for i,(number,parent,extended) in enumerate(experiment['ORDER'],1):
+    a,b = [experiment['messages'](number,parent,x,drafts) for x in (False,True)]
+    assert a[1]==b[1] and b[0]['content']==a[0]['content']+'\n'+experiment['EXT'].read_text()
+    assert '## Expected behavior' not in str(b) and '## Scoring' not in str(b)
+    data = json.loads(a[1]['content'])
+    assert sorted(data)==['draft','source']
+    if number==21: assert a==verification['compose'](parent,drafts[parent-1])
+    else: assert ('counting exactly two' in data['draft'])==(parent==1)
+    assert check(folder,i,drafts,count)['status']=='pending_human_review'
+    reject(check,folder,i,drafts,count)
+reject(check,folder,9,drafts,count)
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"
