@@ -120,6 +120,7 @@
 * [x] Task 64K: [verify controlled client messages](documents/14-controlled-harness-comparison.md) with synthetic responses only.
 * [x] Task 64L: complete the [eight-request message comparison](documents/15-horizontal-results.md). Use the same [research ledger](documents/15-horizontal-results.md#spending-control) for future DeepSeek evaluations.
 * [x] Task 64M: compare the frozen and extended reviewer on [case 21](documents/16-appointment-comparison.md). Four reports returned; human assessment remains open.
+* [x] Task 64N: test [independent critique and revision](documents/17-interface-verification.md) on all four retained drafts. Masked assessment packets are ready.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.

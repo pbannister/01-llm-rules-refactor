@@ -79,6 +79,35 @@ for i,v in enumerate('BCCB',1):
     assert rec['status']=='pending_human_review' and rec['body_sha256']==case['PINS'][v]
     reject(trial,dest,i)
 reject(trial,dest,5)
+
+verification = runpy.run_path('tools/interface-verification.py')
+drafts = [f'Draft {n}' for n in range(1,5)]
+review = verification['slot']
+matrix = tmp/'verification'
+def count(body):
+    return 1500
+reject(review,matrix,1,drafts,count,True)
+reject(review,matrix,1,drafts,lambda body:7681)
+reject(review,matrix,5,drafts,count)
+reject(verification['compose'],1,drafts[0],'<tool_call>')
+notes = []
+for i,draft in enumerate(drafts,1):
+    text = f'Correction {i}'
+    notes.append(text)
+    verification['r']['fixture'] = lambda body: r['fixture'](body).replace(b'Offline fixture.',text.encode())
+    result = review(matrix,i,drafts,count)
+    assert result['stage']=='critique' and result['response_sha256']==r['digest'](text)
+    reject(review,matrix,i,drafts,count)
+for i,draft in enumerate(drafts,1):
+    critique = notes[i-1]
+    messages = verification['compose'](i,draft,critique)
+    assert json.loads(messages[1]['content'])==dict(source=base[1]['content'],draft=draft,notes=critique)
+    assert '## Scoring' not in str(messages) and '## Expected behavior' not in str(messages)
+    reject(review,matrix,i+4,drafts,count,False,r['digest'](notes[i%4]))
+    reject(review,matrix,i+4,drafts[::-1],count,False,r['digest'](critique))
+    result = review(matrix,i+4,drafts,count,reviewed=r['digest'](critique))
+    assert result['stage']=='revision' and result['parent_slot']==i and result['requests']==1
+reject(review,matrix,9,drafts,count)
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"
