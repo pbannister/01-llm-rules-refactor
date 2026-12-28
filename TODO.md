@@ -82,7 +82,7 @@
 
 ## Phase 6 — Single-Repository End-to-End Pilot
 
-* [ ] Compare both harnesses with the legacy workflow using the same tasks and the acceptance measures in Episode F; propose profile budgets from measured prompt sizes.
+* [x] Task 66: [compare both harnesses with the legacy workflow](records/01-pilot-outcome.md#live-comparison--2026-12-28) on three tasks and propose measured profile budgets. Episode F failed acceptance.
 * [x] Inventory import-dependent checks, verify synthetic consumers and `00-project-skeleton` compatibility, and rehearse pin migration before the active consumer pilot.
 
 * [x] Pilot the minimal `AGENTS.md` manifest and installed launcher in an isolated `gnome-vcard-integration` worktree. See [preflight results](records/01-pilot-outcome.md).
@@ -131,7 +131,7 @@
 * [ ] Collect human content decisions for case 19. Both paired comparisons are unscored because split finals are missing.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [x] Task 47: verify [rules `2026-12-27.6` with unchanged guidance](documents/03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27) and confirm all eight native model selections for OpenCode and headless `dsh` offline.
-* [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
+* [ ] Demonstrate complete code, documentation and mixed episodes on both harnesses. Preserve the six stopped attempts. Investigate viewer failures, provider availability, mixed phase scope and citation handling before any separately authorized reruns.
 
 ## Phase 7 — Bundle Packaging and Fleet Migration
 
