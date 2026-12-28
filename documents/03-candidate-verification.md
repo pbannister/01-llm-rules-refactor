@@ -113,3 +113,23 @@ manifest_sha256 = 21c450752cf24f8e5f138b738b5e405d0ca481ee48c6deac6b65f87378aecd
 The resolver verified each cold install and verified it again after the installer reused the same cache path.
 The snapshots showed unchanged entries, inodes, change times and modification times.
 Live behavioral evaluation remains pending.
+
+## Shared model fallback candidate — 2026-12-27
+
+From `4050f0a8b115b0a90671e047b00030e91e185e5d`, `sh tools/prepare-candidates.sh 2026-12-27.6 2026-12-23.3 --prose-dev 2026-12-27.1` produced matching duplicate builds.
+The guidance archive and lock matched the approved `2026-12-27.1` files byte for byte.
+Compared with rules `2026-12-27.5`, only `scripts/model_resolve.py`, `VERSION` and `MANIFEST.sha256` changed.
+
+The operator approved this `skills.in/rules.lock` for isolated installation and offline verification with unchanged guidance `2026-12-27.1`:
+
+```text
+version = 2026-12-27.6
+sha256 = 3ed66435faefb82be7e409ac3794773455ccab55090559944117d3da7a6c8cf6
+manifest_sha256 = 63f9aef53867292ce3d16f933220f52e5c85f3c7df84b1201fb0454559303af5
+```
+
+`make test-live` verified cold installation and unchanged warm-cache reuse for both approved archives in a disposable HOME.
+The local resolver matched the archived script byte for byte.
+Without CLI or tier overrides, all eight agents resolved to `openrouter/~deepseek/deepseek-flash-latest` in both OpenCode modes and `deepseek-official/deepseek-flash` in headless `dsh`.
+All eight explicit OpenCode preferences took precedence over the configured shared default.
+The `dsh` web profile lacked an explicit model. No inference ran.

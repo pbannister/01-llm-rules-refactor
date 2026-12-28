@@ -93,7 +93,7 @@
 * [x] Approve and verify [both development pins](documents/03-candidate-verification.md#eight-agent-development-candidates--verified-2026-12-27) for isolated testing. Cold installation and warm reuse passed.
 * [ ] Obtain fresh behavioral evidence for the specialist agents.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
-* [ ] Confirm the `dsh` headless model and eight OpenCode agent preferences before live dispatch with rules `2026-12-27.5`.
+* [x] Task 47: verify [rules `2026-12-27.6` with unchanged guidance](documents/03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27) and confirm all eight native model selections for OpenCode and headless `dsh` offline.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
 
 ## Phase 7 — Bundle Packaging and Fleet Migration

@@ -46,3 +46,4 @@
 - `44-agent-ownership.md` — Define eight responsibilities and centralized orchestration.
 - `45-independent-reviews.md` — Dispatch independent project review and split prose workers.
 - `46-agent-defaults.md` — Resolve a shared OpenCode model when an agent has no override.
+- `47-default-model-pin.md` — Prepare the shared model fallback candidate and check native preferences.
