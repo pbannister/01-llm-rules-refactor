@@ -36,7 +36,8 @@ Match the rubric to the policy being evaluated and keep each result with its ori
 ### Specialist setup for cases 15–19
 
 From the repository root run `python3 -IBS tests/fixtures/specialists/prepare.py CASE` separately for each harness, arm and attempt.
-Use 15, 16, 17, 18, 19-combined or 19-split. The builder requires the local approved 2026-12-27.7 rules and 2026-12-27.1 guidance candidate directory.
+Use 15, 16, 17, 18, 19-combined or 19-split. The builder requires the local approved 2026-12-27.8 rules and 2026-12-27.1 guidance candidate directory.
+Commit `c1a375b` retains the 2026-12-27.7 fixture for the first rechecks.
 For the original Stage A fixture definition see commit `7298586`. The corrected split handoff starts with the exact WRITE_BASE line.
 It creates a private directory with a disposable home and a separate consumer Git repository, then previews both adapters with a placeholder model.
 It checks prompt equality, removes preview directories and saves before.json outside the consumer with HEAD, index tree, prompt and file hashes.

@@ -100,6 +100,7 @@
 * [x] Task 54: prepare a [story-based interface review guide](documents/05-interface-review.md) and manual case 20.
 * [x] Task 55: [recheck four affected sessions](documents/02-rule-ownership.md#task-55--four-authorized-rechecks-2026-12-27). Three launcher checks passed; dsh case 15 exposed a report format mismatch.
 * [x] Task 56: specify exactly two review sections and diagnose invalid headings and missing work citations.
+* [x] Task 57: verify the [review format candidate](documents/03-candidate-verification.md#project-review-format--verified-2026-12-27) with unchanged guidance.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.

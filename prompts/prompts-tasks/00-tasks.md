@@ -56,3 +56,4 @@
 - `54-interface-review.md` — Start a story-based interface review practice and manual calibration case.
 - `55-specialist-rechecks.md` — Retain four authorized rechecks alongside the original Stage A results.
 - `56-review-format.md` — Align project review instructions and diagnostics with the strict two-section format.
+- `57-format-candidate.md` — Verify the approved `.8` project review format candidate.

@@ -150,3 +150,19 @@ manifest_sha256 = f23db5b2ce27332b118ff56a8b61ad8f322d4b33d1091f47ee0c275b47c220
 `make test-live` verified both installations and unchanged warm caches in a temporary home.
 Six fresh fixtures rendered matching prompts for the two adapters. Both case 18 assignments listed only `export.md` for editing.
 The new split handoff format changes the seeded inputs for 17 and 18. Keep earlier results associated with their original pins.
+
+## Project review format — verified 2026-12-27
+
+The operator approved the Task 56 development candidate from `bd6f314bd681555f630f39a0ed0d2f0c510cec6e` for isolated verification with guidance `2026-12-27.1`.
+`sh tools/prepare-candidates.sh 2026-12-27.8 2026-12-23.3 --prose-dev 2026-12-27.1` produced matching duplicate builds.
+The guidance lock and archive match the previous pair byte for byte.
+Compared with rules `2026-12-27.7`, only the Project Reviewer module, episode workflow and review evidence verifier changed outside version and checksum metadata.
+
+```text
+version = 2026-12-27.8
+sha256 = ff9085f3fe689d37c91ba6c73e1444c2d460e2d37eda0ff6ff292779846b63f8
+manifest_sha256 = 0f0da95d1eab42236b286c28ef70bdad135146abedf4aeccdbd5595192851985
+```
+
+`make test-live` verified cold installation and unchanged warm caches for both archives in a disposable home.
+The separate live authorization covers one fresh headless dsh case 15 only.
