@@ -127,7 +127,8 @@
 * [x] Task 64R: test [bounded state models and reviewer explanations](documents/21-interface-states.md). Human assessment remains open.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
-* [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
+* [x] Task 65: run the four [case 19 arms](documents/22-writing-comparison.md) under the Phase 6 instruction. Both split reviews failed validation.
+* [ ] Collect human content decisions for case 19. Both paired comparisons are unscored because split finals are missing.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [x] Task 47: verify [rules `2026-12-27.6` with unchanged guidance](documents/03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27) and confirm all eight native model selections for OpenCode and headless `dsh` offline.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.

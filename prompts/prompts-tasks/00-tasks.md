@@ -80,3 +80,4 @@
 - `64p-interface-history.md` — Revise with the retained critique as the preceding assistant reply.
 - `64q-counterexample-verification.md` — Compare counterexample instructions across appointment and file-transfer drafts.
 - `64r-interface-states.md` — Enumerate synthetic transitions and compare explanations with and without traces.
+- `65-writing-comparison.md` — Compare two-pass and split writing on case 19.
