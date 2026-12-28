@@ -70,3 +70,4 @@
 - `64f-interface-continuation.md` — Complete only the three separately authorized follow-ups.
 - `64g-interface-continuity.md` — Trace protected data, interruption and useful outcomes in manual reviews.
 - `64h-interface-assessment.md` — Prepare separate human assessment packets from both ledgers.
+- `64i-local-harness-comparison.md` — Measure native request differences with local synthetic responses.

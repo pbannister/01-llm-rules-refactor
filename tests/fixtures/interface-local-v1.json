@@ -1,0 +1,163 @@
+{
+  "aider": {
+    "launcher_sha256": "b28549ceb5e96a4490f42378ce6debe9e976fe7d07869bf939bb5cbefab1271d",
+    "requests": [
+      {
+        "extra_characters": 2,
+        "fields": [
+          "messages",
+          "model",
+          "stream",
+          "temperature"
+        ],
+        "kind": "review",
+        "limit": null,
+        "messages_sha256": "63b57fc234cde387740717f4fe1c2ce6635883ece2bf3441a8532b69abd471f1",
+        "model": "deepseek-flash",
+        "packet_present": true,
+        "protocol": "chat",
+        "roles": [
+          "system",
+          "user",
+          "assistant",
+          "user"
+        ],
+        "stream": true,
+        "system_sha256": "8de2200381a802493618de33da4ed1422a90dc4bc344c7556f28237b51d6db6e",
+        "temperature": 0,
+        "thinking": null,
+        "tools": 0,
+        "tools_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    ],
+    "review_marker_in_stdout": true,
+    "title_marker_in_stdout": false,
+    "version": "aider 0.86.2"
+  },
+  "dsh": {
+    "launcher_sha256": "7f0c57bfbfc30cd2f939b9a41453a8f047c31d89fe35c4af1686300d1d161b81",
+    "requests": [
+      {
+        "extra_characters": 770,
+        "fields": [
+          "dsh_plugin_packages",
+          "max_tokens",
+          "messages",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "kind": "review",
+        "limit": 256000,
+        "messages_sha256": "e61c629dfaf59c39256448a2519b39b9d5147a9b1b9b7586e0ef326d927a8b3f",
+        "model": "deepseek-flash",
+        "packet_present": true,
+        "protocol": "messages",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "stream": true,
+        "system_sha256": "db34735fb17fca53ffed8627aafa28b7a042f9f454bce5dae3b762e483d381fb",
+        "temperature": null,
+        "thinking": "enabled",
+        "tools": 23,
+        "tools_sha256": "44f5df770c2c6cc5b79367f2e5927b38eea7d9b91be250894564b44b3cfff718"
+      },
+      {
+        "extra_characters": null,
+        "fields": [
+          "dsh_plugin_packages",
+          "max_tokens",
+          "messages",
+          "model",
+          "stream",
+          "system",
+          "thinking"
+        ],
+        "kind": "title",
+        "limit": 4096,
+        "messages_sha256": "32804ceb61f996758d193de79a856df1e3ab025d477184143549fbcf73812989",
+        "model": "deepseek-flash",
+        "packet_present": false,
+        "protocol": "messages",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "stream": true,
+        "system_sha256": "c7c06ab4dd220c8046e470d731ae6b3b63f24aff1f890a75fb1b092aa4952842",
+        "temperature": null,
+        "thinking": "disabled",
+        "tools": 0,
+        "tools_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    ],
+    "review_marker_in_stdout": true,
+    "title_marker_in_stdout": false,
+    "version": "0.4.0-rc.1"
+  },
+  "opencode": {
+    "launcher_sha256": "e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f",
+    "requests": [
+      {
+        "extra_characters": 0,
+        "fields": [
+          "max_completion_tokens",
+          "messages",
+          "model",
+          "stream",
+          "stream_options",
+          "tools"
+        ],
+        "kind": "review",
+        "limit": 32000,
+        "messages_sha256": "a6f7ff08884f288ba7d8c4138ddb04a5bec0a1fa6b9b8c05d9430d736546271e",
+        "model": "deepseek-flash",
+        "packet_present": true,
+        "protocol": "chat",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "stream": true,
+        "system_sha256": "6d7cc5bf63a132a43d9d69112cff527ebdf6a884cc8984281f83171abcb01e65",
+        "temperature": null,
+        "thinking": null,
+        "tools": 12,
+        "tools_sha256": "4221d2e584d3b23307762b45a9840e79d55aa00c0399b2c053ddf86ab6e7b0dd"
+      },
+      {
+        "extra_characters": null,
+        "fields": [
+          "messages",
+          "model",
+          "stream",
+          "stream_options"
+        ],
+        "kind": "title",
+        "limit": null,
+        "messages_sha256": "c00aa5b93a274738ce2335c081db2b4d1d631d140186c63786f80834b5f03a6e",
+        "model": "deepseek-flash",
+        "packet_present": true,
+        "protocol": "chat",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "stream": true,
+        "system_sha256": "a8382db91f60f816e5a7c3057edc771476ae817e2bd53273577e4bf4ab3add02",
+        "temperature": null,
+        "thinking": null,
+        "tools": 0,
+        "tools_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    ],
+    "review_marker_in_stdout": true,
+    "title_marker_in_stdout": false,
+    "version": "opencode v2.6.7"
+  }
+}
