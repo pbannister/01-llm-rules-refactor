@@ -1,0 +1,80 @@
+# Case 20 · Live diagnostic pilot, 2026-12-28
+
+The operator approved the [eight-slot plan](09-interface-comparison.md#first-proposed-live-matrix) with the [runner](10-interface-runner.md) at `d3edcb6`.
+All five initial requests returned prose without tool events.
+The local byte guard withheld all three follow-ups before dispatch.
+The original pilot therefore has five initial reports, zero completed pairs and no behavioral acceptance decision.
+
+## Execution evidence
+
+The Pi offline fingerprints and simulated matrix passed before dispatch.
+The [published rates](https://api-docs.deepseek.com/quick_start/pricing) still matched the approved assumptions.
+All calls used DeepSeek's direct `deepseek-flash` endpoint, thinking disabled, one request per slot, no retries.
+The service identified the model by alias only.
+The first round ran between 17:56 and 17:58 UTC using Python 3.14.4 and Pi 1.12.0.
+
+| Slot | Arm | Input | Prompt tokens | Output tokens | Seconds | Result |
+|---:|---|---|---:|---:|---:|---|
+| 1 | Direct | A | 348 | 2,710 | 13.316 | Text |
+| 2 | Pi CLI | B | 708 | 1,459 | 7.815 | Text |
+| 3 | Pi AI | B | 666 | 1,489 | 7.233 | Text |
+| 4 | Pi CLI | A | 706 | 2,885 | 14.444 | Text |
+| 5 | Direct | B | 666 | 1,076 | 5.461 | Text |
+| 6 | Direct | B + report 5 | — | — | — | Withheld, 7,987 bytes |
+| 7 | Pi AI | B + report 3 | — | — | — | Withheld, 9,849 bytes |
+| 8 | Pi CLI | B + report 2 | — | — | — | Withheld, 9,469 bytes before CLI additions |
+
+Totals: 3,094 input and 9,619 output tokens, 48.269 seconds summed across the five slots.
+The estimated peak cache-miss cost is USD 0.012473 after rounding each request up to a micro-dollar.
+Actual billing and cache discounts were not measured.
+
+The private ledger is `logs/interface-pilot-v1/<slot>/`.
+SHA-256 of the eight `result.json` files concatenated in numeric order: `4e3fa850e7073886a31d7806d517f19d95afea3fc4cd0aba7ce9eb3cbd8c1ae2`.
+All report hashes, follow-up parent and input hashes and five distinct provider identifier digests were verified.
+Shuffled copies for human assessment are in `logs/interface-pilot-assessment/`, with the mapping stored separately in `logs/interface-pilot-assessment-key.json`.
+The reports omit arm labels; format may reveal the prompt condition.
+
+## What changed with the reviewer role?
+
+All three B reports used Evidence and Findings as their only level-two headings.
+A had no such requirement.
+The direct B response used 60% fewer output tokens than direct A; the CLI B response used 49% fewer than CLI A.
+These are individual observations, with no estimate of repeatability.
+
+Slots 3 and 5 sent identical serialized request bodies (`2d37e7e014f81e1ea4e3a701ed96a1d6f6b0b74fbf0e2bf33ca5035dd2302429`).
+The two responses differed in length and factual interpretation.
+The client layer alone cannot account for that variation.
+Pi CLI B added 42 prompt tokens compared with direct B, including model and directory information.
+Both A arms returned relevant reviews, so an explicit role was unnecessary for getting a textual answer on these two attempts.
+No result establishes whether the previous OpenCode or dsh behavior arose from a model, gateway, tool schema or harness default.
+
+## Provisional review observations
+
+The person needs a usable number before a meeting, with Lee in Local and Sam's number protected.
+All five identified the wrong destination and the need to find Lee.
+None explicitly explained the privacy implications of putting personal information in another account or supplied the full accessibility and recovery checks in the [frozen case](../prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md).
+These are observations for the human assessor, independent of successful transport.
+
+| Slot | Evidence in retained report | Concern |
+|---:|---|---|
+| 1 | Lines 56, 143–145 | Says two were imported and speculates that Lee was malformed despite the separately identified malformed entry. Correctly leaves completion of the call open. |
+| 2 | Lines 22, 29–30, 48 | Suggests reporting “Imported 2 of 3” and infers recoverability from write access. Gives a useful check against the source number. |
+| 3 | Lines 5, 22, 30–34 | Invents a four-screen flow and counts two imports while acknowledging that Sam's handling is unknown. Proposes testing undo against existing data. |
+| 4 | Lines 45, 54–55, 67–68 | Identifies duplicate risk but assumes Sam's book and proposes “2 added”. |
+| 5 | Lines 9, 15–21 | Separates Lee's addition from Sam's unchanged state and avoids inferring the duplicate rule. Some finding titles assert missing controls more strongly than the evidence supports. |
+
+The repeated error is counting records visible after an action as records changed by the action.
+For future guidance, compare the starting state, observed change and final state separately for every affected object.
+The first trace does not establish how the importer handled Sam internally.
+Keep that distinction out of the frozen comparison prompts.
+
+## Offline investigation of withheld requests
+
+Used the [provider's V4 tokenizer data](https://api-docs.deepseek.com/quick_start/token_usage) with `tokenizers` 0.22.2, loading only `tokenizer.json` from the published archive.
+Its SHA-256 is `89085f12ef79460ac5f66d1119325ddfc694b4ab209d80bbd81d35f081dc9614`.
+Summing text token counts separately per message without special tokens gave 344, 703, 661, 701 and 661 for slots 1–5, four or five below reported usage.
+Reconstruction matched all five outgoing body digests.
+The complete follow-up message texts measured 1,479, 1,892 and 1,904 tokens respectively including the normalized CLI context where applicable.
+Slot 8 would reach 9,606 serialized bytes with that context.
+These estimates explain the conservative exclusions; they are not billed usage or a guarantee of provider framing.
+Any change of admission rule requires separate authorization and separate evidence without resetting the original slots.

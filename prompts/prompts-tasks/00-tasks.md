@@ -66,3 +66,4 @@
 - `64b-interface-comparison.md` — Plan and test comparisons across inputs, tools, layers and revisions before separately authorized live trials.
 - `64c-aider-preflight.md` — Check repaired Aider Ask message construction offline.
 - `64d-interface-runner.md` — Build and verify a bounded case 20 runner for direct HTTP and two Pi layers.
+- `64e-interface-pilot.md` — Record the first live comparison and withheld follow-ups.

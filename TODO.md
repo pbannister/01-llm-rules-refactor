@@ -110,7 +110,7 @@
 * [x] Task 64B (offline): [prepare matched comparisons](documents/09-interface-comparison.md) and verify Pi 1.12.0 request construction with simulated responses.
 * [x] Task 64C: verify [Aider Ask after repair](documents/09-interface-comparison.md#aider-ask-after-repair) offline.
 * [x] Task 64D: implement and exercise the [isolated interface runner](documents/10-interface-runner.md) with simulated responses.
-* [ ] Obtain separate approval for the [proposed eight-request pilot](documents/09-interface-comparison.md#first-proposed-live-matrix) before dispatch.
+* [x] Task 64E: run the [approved pilot](documents/11-interface-pilot.md). Five initial reports returned; the byte limit withheld three follow-ups.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
