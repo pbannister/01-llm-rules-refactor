@@ -10,6 +10,8 @@ import sys
 ROLES = ('supervisor', 'planner', 'implementor', 'writer', 'recorder')
 MODULES = {role: f'prompts/prompts-roles/{i}0-rules-{role}.md'
            for i, role in enumerate(ROLES)}
+SPECIALISTS = {'project-reviewer': 'prompts/prompts-roles/50-rules-project-reviewer.md',
+               **{role: f'agents/{role}.md' for role in ('prose-writer','prose-reviewer','prose-editor')}}
 ROUTES = {
     'code': ('supervisor', 'planner', 'implementor', 'recorder'),
     'documentation': ('supervisor', 'planner', 'writer', 'recorder'),
@@ -37,7 +39,7 @@ def arguments(args):
     for key in flags:
         require(key in options, f'{key} required')
     require(options['--route'] in ROUTES, 'unknown route')
-    require(options['--role'] in MODULES, 'unknown role')
+    require(options['--role'] in MODULES or options['--role'] in SPECIALISTS, 'unknown role')
     root = Path(options['--root']).resolve(strict=True)
     require(root.is_dir(), 'invalid consumer root')
     return root, options['--route'], options['--role']
@@ -118,9 +120,16 @@ def resolve():
     for worker in roles:
         bundle_file(root, MODULES[worker], entries)
     require(route in routes, f'{profile}: disabled route: {route}')
-    require(role in ROUTES[route], f'{route}: disabled role: {role}')
-    output = [f'ROUTE={route}', f'ROLE={role}', f'ROLE_MODULE={MODULES[role]}',
-              f'MODEL_TIER={roles[role]}', 'REQUIRED_BUNDLE=rules']
+    if role=='project-reviewer':
+        require(route in ('code','documentation','mixed'), 'review requires outcome route')
+        module, tier = SPECIALISTS[role], 'reasoning'
+        bundle_file(root, module, entries)
+    else:
+        worker = 'writer' if role in SPECIALISTS else role
+        require(worker in ROUTES[route], f'{route}: disabled role: {role}')
+        module, tier = SPECIALISTS.get(role, MODULES[worker]), roles[worker]
+    output = [f'ROUTE={route}', f'ROLE={role}', f'ROLE_MODULE={module}',
+              f'MODEL_TIER={tier}', 'REQUIRED_BUNDLE=rules']
     if guidance == 'always' or route in ('documentation', 'mixed'):
         output.append('REQUIRED_BUNDLE=guidance')
     sys.stdout.buffer.write(result.stdout + ('\n'.join(output)+'\n').encode('ascii'))

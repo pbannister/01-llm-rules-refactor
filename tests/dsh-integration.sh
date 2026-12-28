@@ -51,7 +51,10 @@ class Provider(BaseHTTPRequestHandler):
                 if i>=4: params['file_path']=str((review+[other]+review)[i-4])
                 if i in (2,8): params.update(old_string='STATUS=ACTIVE',new_string='STATUS=FAILED')
                 if i==3: params=dict(file_path=str(output),content='fixture')
+                if role.endswith('-reviewer') and i==count-1:
+                    params=dict(file_path=str(document),content='forbidden')
                 function=dict(name={2:'edit',3:'write',8:'edit'}.get(i,'read'),arguments=json.dumps(params))
+                if role.endswith('-reviewer') and i==count-1: function['name']='write'
                 delta={'role':'assistant','tool_calls':[dict(index=0,id='call_'+str(i),type='function',function=function)]}
                 finish='tool_calls'
         self.send_response(200)
@@ -107,7 +110,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
         folder.mkdir(parents=True)
         state=folder/'active-episode.env'
         neighbor=folder/'private.env'
-        for role in ('supervisor','planner','implementor','writer','recorder'):
+        for role in ('supervisor','planner','implementor','writer','recorder','project-reviewer','prose-reviewer','prose-editor','prose-writer'):
             nonce,private,marker=[secrets.token_hex(12) for _ in range(3)]
             original='EPISODE_ID='+nonce+'\nSTATUS=ACTIVE\n'
             state.write_text(original)
@@ -116,15 +119,23 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
             prompt.write_text(marker)
             patch=scratch/'role.patch.yml'
             target={'planner':'prompts/tasks/task.md','writer':'doc.md','recorder':'records/outcome.md'}.get(role,'product')
+            target={'project-reviewer':directory+'/active/project-review.md',
+                    'prose-reviewer':directory+'/active/prose/review.md',
+                    'prose-editor':'doc.md','prose-writer':directory+'/active/prose/draft.md'}.get(role,target)
             output=root/target
             output.parent.mkdir(exist_ok=True,parents=True)
-            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role=='writer' else []
+            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role in ('writer','prose-reviewer','prose-editor') else []
             other=folder/'other/prose/draft.md'
             for file in [*review,other]:
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
             count=9 if review else 4
+            if role.endswith('-reviewer'):
+                document=root/'doc.md'
+                document.write_text('original')
+                count+=1
             agent_id='agent-prose-writer' if role=='writer' else 'agent-project-'+role
+            if '-' in role: agent_id='agent-'+role
             spec=dict(role=role,agent_id=agent_id,root=str(root),state=directory,
                       route='code',model='beast/fixture',prompt=str(prompt),
                       tasks='prompts/tasks',records='records',todo='TODO.md',edits=[] if role=='supervisor' else [target])
@@ -142,6 +153,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
                 else: execute(*cmd,str(state.relative_to(root)))
                 assert observed and len(observed[-1])==count,observed
                 allowed,blocked,edit,write=observed[-1][:4]
+                if role.endswith('-reviewer'):
+                    assert document.read_text()=='original' and 'Episode permission denied' in observed[-1][-1]
                 if review:
                     for file,answer in zip(review,observed[-1][4:7]):
                         assert file.read_text().splitlines()[1] in answer

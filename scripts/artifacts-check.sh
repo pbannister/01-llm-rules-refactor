@@ -74,7 +74,7 @@ config=$(sh "$DIRECTORY_SCRIPT/manifest-parse.sh" 2>&1) || fail manifest "$confi
 episode=$(sh "$DIRECTORY_SCRIPT/episode-read.sh" "$@" 2>&1) || fail state "$episode"
 IFS='
 '
-task= record= evidence= target= base= work= write_base= record_base=
+task= record= evidence= target= base= work= write_base= record_base= split= reviewed=
 for field in $config $episode; do
     value=${field#*=}
     case "$field" in
@@ -96,6 +96,8 @@ for field in $config $episode; do
         WRITE_BASE=*) write_base=$value ;;
         TARGET_FILE=*) target=$value ;;
         WRITE_PASS=*) pass=$value ;;
+        WRITE_MODE=*) split=$value ;;
+        REVIEW_DIGEST=*) reviewed=yes ;;
     esac
 done
 case "$status" in
@@ -105,6 +107,10 @@ case "$status" in
 esac
 logdir=./$state/$id
 [ ! -L "$logdir" ] || fail "$logdir" 'symlink episode directory'
+if [ -n "$reviewed" ] || { [ "$split" = split ] && [ "$pass" = 2 ]; }; then
+    python3 -IBS "$DIRECTORY_SCRIPT/review_evidence.py" "$state" "$episode" 2>/dev/null ||
+        fail review 'missing or stale independent review'
+fi
 
 nonempty() {
     [ -f "./$1" ] && [ ! -L "./$1" ] && grep -q '[^[:space:]]' "./$1" ||

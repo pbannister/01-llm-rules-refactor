@@ -63,10 +63,13 @@ def advance(s, phase, status):
         if phase=='implement' and s['EPISODE_TYPE']=='mixed':
             s.update(PHASE='write',WRITE_PASS='1',WRITE_BASE=work,TARGET_FILE=take('target'))
         else:
-            for key in ('WRITE_BASE','WRITE_PASS','TARGET_FILE'):
+            for key in ('WRITE_BASE','WRITE_PASS','TARGET_FILE','WRITE_MODE','REVIEW_DIGEST'):
                 s.pop(key,None)
             s.update(PHASE='record',RECORD_TYPE='outcome',ACTIVE_RECORD_FILE=take('record'),
                      WORK_COMMIT=work,RECORD_BASE=work)
+    if 'writing' in args:
+        require(phase in ('plan','implement') and s['PHASE']=='write' and take('writing')=='split')
+        s['WRITE_MODE']='split'
     reset(s)
 
 
@@ -92,6 +95,10 @@ def transition(s):
     require('REVISION' in s or op in ('retry','advance'),'ambiguous legacy evidence')
     if op=='advance':
         advance(s,phase,status)
+    elif op=='review':
+        require(status=='ACTIVE' and s['WORKER_RESULT']=='PENDING' and 'REVIEW_DIGEST' not in s)
+        require((s.get('WRITE_MODE')=='split' and s.get('WRITE_PASS')=='2') or s.get('RECORD_TYPE')=='outcome')
+        s['REVIEW_DIGEST']=take('digest')
     elif op=='retry':
         require(status in ('BLOCKED','FAILED') and take('revalidated')=='yes')
         reset(s)
@@ -112,6 +119,8 @@ def transition(s):
             if result=='FAILED':
                 s['STATUS']='FAILED'
         elif op in ('gate','finish'):
+            if s.get('WRITE_MODE')=='split' and s['WRITE_PASS']=='2':
+                require('REVIEW_DIGEST' in s)
             if op=='finish':
                 require(s['WORKER_RESULT']=='PENDING')
                 s['WORKER_RESULT']=take('worker')

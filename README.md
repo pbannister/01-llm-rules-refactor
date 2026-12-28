@@ -129,7 +129,10 @@ OpenCode agents and `dsh` web presets use the full identifier:
 | `supervisor` | `agent-project-supervisor` | Fast, reliable instruction following for routing and stop decisions. |
 | `planner` | `agent-project-planner` | Start fast; use stronger reasoning for ambiguous requirements and dependencies. |
 | `implementor` | `agent-project-implementor` | Prioritize code reasoning, accurate edits and tool use across files. |
-| `writer` | `agent-prose-writer` | Prioritize factual editing, exact command preservation and enough context for the pass-2 guidance and source documents. |
+| `project-reviewer` | `agent-project-reviewer` | Check scope, evidence and regression risk independently. |
+| `writer` (two-pass) or `prose-writer` (split) | `agent-prose-writer` | Prioritize factual drafting and exact command preservation. |
+| `prose-reviewer` | `agent-prose-reviewer` | Compare sources and apply a weighted rubric with detailed guidance. |
+| `prose-editor` | `agent-prose-editor` | Allow space for guidance, source documents, draft and independent findings. |
 | `recorder` | `agent-project-recorder` | Prefer a fast model that extracts evidence accurately and preserves commit IDs. |
 
 ### Select a model
@@ -304,6 +307,29 @@ Retry requires a clean worktree; preserve and inspect failed work before retryin
 Archive moves terminal state to `closed-ID.env` and prevents ID reuse.
 No launcher command automatically commits or discards changes.
 Fixture processes exercise the workflow; native enforcement and provider behavior still require authorized live validation.
+
+### Independent reviews in development bundles
+
+The pilot pin `2026-12-27.4` predates these commands.
+The default `writer` path keeps its two passes with the original guidance inventory.
+Split writing requires newer rules and three `agents/prose-*.md` files in verified guidance.
+`guidance-dev/agents/` stages proposed publisher inputs outside the rules distribution.
+Prepare local candidates from committed sources with `sh tools/prepare-candidates.sh RULES_VERSION GUIDANCE_TAG_VERSION --prose-dev NEW_GUIDANCE_VERSION` using unused development versions.
+Review both proposed pins before use.
+
+1. Check compatibility with `harness-launch check --route documentation --role prose-writer` before choosing split writing.
+2. Enter writing with `resume --target PATH --writing split` after the plan commit or mixed implementation commit.
+3. Run `agent-write` to draft and produce the handoff, then `agent-review` to assess the original draft in a fresh session.
+4. Inspect `prose/review.md` under the episode directory and run `agent-write` again to dispatch the Editor.
+5. After committing and resuming into outcome recording, optionally run `agent-review` for a separate `project-review.md` before `agent-record`.
+
+Supply `--id` and the current `--revision` for each operation, and `--harness` for each worker.
+Each successful review advances the revision while leaving the Editor or Recorder pending.
+Inspect `status` again before dispatch.
+For interactive review select `--role prose-reviewer` or `--role project-reviewer` at the matching step.
+Reports need `## Evidence` and `## Findings` with content in both sections; project evidence must cite the work commit.
+The launcher checks structure and freshness, leaving substantive decisions to the operator.
+It refuses existing reports on a new review attempt; preserve failed output outside the episode before retrying.
 
 ### Install a pinned local archive
 

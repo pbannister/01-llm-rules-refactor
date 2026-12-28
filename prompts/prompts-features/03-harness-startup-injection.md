@@ -135,7 +135,7 @@ Honor explicit overrides without fallback and ignore unused pins.
 Use `scripts/guidance-inventory.txt` in the rules manifest for both startup and Writer pass 2.
 Its eight LF-terminated paths list the checklist, guidance README and modules 00 through 05 in order.
 When required, verify these files and all additional `guidance/NN-<slug>.md` modules as nonempty UTF-8 text suitable for the composer, for every eligible role.
-Only Writer pass 2 injects the checklist, README and filename-sorted numbered modules.
+Writer pass 2, Prose Reviewer and Prose Editor inject the checklist, README and filename-sorted numbered modules.
 Never execute guidance files or activate overlays during checking.
 
 Recheck the physical project, consumer configuration and required pin bytes before success.
@@ -154,7 +154,12 @@ Prefer explicit `--model`, then native user configuration, then `HARNESS_<TIER>_
 Keep `check` and `status` independent of model preferences.
 Read only literal user preferences without executing a harness, expanding templates or importing native prompt, credential or permission settings into the rendered role.
 Derive the harness ID once from the validated logical role for both previews and operational launches.
-Use `agent-prose-writer` for Writer and `agent-project-<role>` for Supervisor, Planner, Implementor and Recorder.
+Use `agent-prose-writer` for the original Writer and `agent-project-<role>` for Supervisor, Planner, Implementor and Recorder.
+Use `agent-<role>` for `project-reviewer`, `prose-writer`, `prose-reviewer` and `prose-editor`.
+Project review is eligible on code, documentation and mixed routes with the reasoning tier.
+Split prose roles inherit Writer route eligibility and tier and require all three specialist modules in the verified guidance inventory.
+Compose exactly one specialist module with the kernel and project rules; inject the checklist and guidance for prose review and editing.
+Preserve the original two-pass route for older guidance pins.
 Keep logical roles in profiles, prompt selection, permissions, episode state and `--role` arguments.
 Use the full harness ID for the sole OpenCode `agents` key, `default_agent` and headless `--agent`.
 Read `agents.<harness-id>.model` from global `opencode.json` and `opencode.jsonc` before switching to the private configuration home.
@@ -179,12 +184,12 @@ The renderer receives the resolved job as literal JSON and emits configuration; 
 | Evidence | V2.6.7 standalone headless and terminal file tools checked with a loopback provider under default and custom paths | 0.4.0-rc.1 headless and web session API checked under both paths with a loopback provider |
 
 `make test-integration` supplies just the episode path as the user message and checks a fresh random identifier in the tool result.
-All five roles read `active-episode.env` and received a denial for the neighboring `private.env` under both `logs/harness` and `custom state`.
-The four workers received edit denials and the Supervisor had no edit tools available.
+All eight agents, including both Writer configurations, read `active-episode.env` and received a denial for the neighboring `private.env` under both `logs/harness` and `custom state`.
+Workers received state edit denials and the Supervisor had no edit tools available.
 The standalone terminal runs use `--prompt` in a pseudo-terminal and rely on the rendered default agent.
 Broader session isolation and model behavior remain separate checks.
 
-`tests/dsh-integration.sh` exercises all five roles through the headless CLI and web session API using the selected preset.
+`tests/dsh-integration.sh` exercises all eight agents through the headless CLI and web session API using the selected preset.
 Both modes read the exact state file, denied the neighboring environment read and state edit, allowed worker output and denied Supervisor output.
 Load the Cordis `tools/pre-execute` policy for the entire profile and mount file tools inside the web preset.
 Require absolute project paths and reject symbolic links, multiply linked files and unrecognized tools.
@@ -435,9 +440,9 @@ Resolution reports dependencies only; the trusted bootstrap verifies rules befor
 
 | Route | Eligible roles |
 |---|---|
-| `code` | supervisor, planner, implementor, recorder |
-| `documentation` | supervisor, planner, writer, recorder |
-| `mixed` | supervisor, planner, implementor, writer, recorder |
+| `code` | supervisor, planner, implementor, project-reviewer, recorder |
+| `documentation` | supervisor, planner, writer or split prose roles, project-reviewer, recorder |
+| `mixed` | supervisor, planner, implementor, writer or split prose roles, project-reviewer, recorder |
 | `incident`, `handoff` | supervisor, recorder |
 
 The `docs-only` profile rejects the entire `code` and `mixed` routes, even for the Supervisor.
@@ -446,10 +451,10 @@ The `docs-only` profile rejects the entire `code` and `mixed` routes, even for t
 
 Run `sh scripts/rules-compose.sh --root DIR --role ROLE --route ROUTE` with the authorized consumer directory.
 The shell entry point runs embedded Python 3 in isolated mode and uses the sibling profile resolver for declarations, eligibility and module selection.
-Only files listed in the rules bundle's `MANIFEST` supply shared components and helpers.
+Only files listed in the verified bundles' manifests supply shared components; executable helpers come from rules.
 Exclude profile metadata from prompt bytes and component reports.
-Only Writer pass 2 resolves and injects guidance during composition.
-Only Writer accepts and requires `--pass 1` or `--pass 2`.
+Split prose roles resolve their own module from guidance; the original Writer resolves guidance on pass 2.
+Only the original `writer` selector accepts and requires `--pass 1` or `--pass 2`.
 The caller supplies a route for composition; the launcher validates the dispatch against live episode state.
 
 ### Selection and order

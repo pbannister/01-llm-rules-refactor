@@ -103,6 +103,18 @@ Retry explicitly after checking the saved phase, baseline, artifacts and worktre
 Explicit cancellation sets terminal `CANCELLED` and preserves existing work.
 Never advance on failure, discard work to establish a baseline, or reuse an episode's stale artifacts.
 
+### Independent review evidence
+
+`resume --writing split` may set `WRITE_MODE=split` only on entry to writing.
+In split pass 2, require `agent-review` before the Editor can finalize the target.
+In outcome recording allow optional project review before the Recorder runs.
+Permit each reviewer to write only the designated report under the current ignored episode directory.
+Bind the report to the episode and verified pass-1 receipt or work commit via `REVIEW_DIGEST`.
+Revalidate the digest before the consuming worker and during gate and commit verification.
+The review transition advances the revision while preserving pending phase evidence.
+Clear writing-specific evidence when advancing to recording.
+Structural validation does not confer acceptance.
+
 ### Internal atomic episode updates
 
 Use `scripts/episode-state.sh OP --root DIR --id ID --revision N` only from trusted orchestration.

@@ -29,7 +29,7 @@ for path in s['edits']:
     rule('read',path,'allow')
 for pattern in ('.git/*','skills.in/*','*.env','*.env.*','AGENTS.md',state+'/active-episode.env'):
     rule('edit',pattern,'deny')
-if role!='writer' or s['pass']!='1':
+if role not in ('project-reviewer','prose-reviewer','prose-writer') and (role!='writer' or s['pass']!='1'):
     rule('edit',state+'/*','deny')
 if role=='implementor' and s['route']=='mixed':
     rule('edit',s['todo'],'deny')

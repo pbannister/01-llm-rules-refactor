@@ -171,10 +171,20 @@ output=$(awk -v phase="$phase" -v pass="${pass:-2}" -v profile="$profile" \
         if (phase == "write") {
             if (route == "code") reject("invalid writing route")
             require("BASE_COMMIT WRITE_BASE WRITE_PASS TARGET_FILE")
+            if ("WRITE_MODE" in val) {
+                require("WRITE_MODE REVISION")
+                if (val["WRITE_MODE"] != "split") reject("invalid writing mode")
+            }
             if ("pass" val["WRITE_PASS"] != "pass" pass) reject("pass mismatch")
             if ((route == "documentation") != same_id(val["WRITE_BASE"], val["BASE_COMMIT"]))
                 reject("inconsistent WRITE_BASE")
             check_path("TARGET_FILE", "")
+        }
+        if ("REVIEW_DIGEST" in val) {
+            require("REVIEW_DIGEST REVISION")
+            if (!(phase == "record" && type == "outcome") && !(phase == "write" && pass == 2 &&
+                "WRITE_MODE" in val && val["WRITE_MODE"] == "split")) reject("review outside eligible phase")
+            if (length(val["REVIEW_DIGEST"]) != 64 || val["REVIEW_DIGEST"] !~ /^[a-f0-9]+$/) reject("invalid review digest")
         }
         if ("REVISION" in val || "WORKER_RESULT" in val || "GATE_RESULT" in val || "TEST_RESULT" in val) {
             require("REVISION WORKER_RESULT GATE_RESULT TEST_RESULT")

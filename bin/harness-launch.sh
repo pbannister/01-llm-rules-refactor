@@ -14,7 +14,7 @@ INVENTORY = 'scripts/guidance-inventory.txt'
 VERIFIER = 'scripts/bundle_verify.py'
 WORKFLOW = 'scripts/episode_workflow.py'
 OPERATIONS = ('begin','verify-plan','resume','retry','cancel','archive','agent-plan',
-              'agent-implement','agent-write','agent-record','interactive')
+              'agent-implement','agent-write','agent-review','agent-record','interactive')
 REQUIRED = ('bin/harness-launch.sh', PROTOCOL, INVENTORY, VERIFIER,
             'prompts/prompts-common/00-rules-kernel.md', 'scripts/manifest-parse.sh',
             'scripts/profile-resolve.sh', 'scripts/bundle-resolve.sh', 'scripts/rules-compose.sh')
@@ -41,7 +41,7 @@ def arguments(args):
             continue
         require(flag in ('--project','--route','--role','--harness','--mode','--model','--pass',
                          '--capability','--flavor','--release-kind','--message','--id','--revision',
-                         '--task','--record','--target','--kind','--evidence') and flag not in options, usage)
+                         '--task','--record','--target','--kind','--evidence','--writing') and flag not in options, usage)
         value = next(it, None)
         require(value and not value.startswith('-'), usage)
         if flag in ('--capability','--flavor','--release-kind'):
@@ -94,9 +94,10 @@ def profile(route, role):
     require(deps in (['rules'], ['rules', 'guidance']), error)
     name, module, tier = (fields[k][0] for k in ('PROFILE', 'ROLE_MODULE', 'MODEL_TIER'))
     require(fields['SCHEMA'] == ['1'] and fields['ROUTE'] == [route] and fields['ROLE'] == [role]
-            and re.fullmatch('[a-z]+', route) and re.fullmatch('[a-z]+', role)
+            and re.fullmatch('[a-z]+', route) and re.fullmatch('[a-z]+|project-reviewer|prose-(writer|reviewer|editor)', role)
             and re.fullmatch('[a-z][a-z0-9-]*', name) and tier in ('fast', 'reasoning', 'prose')
-            and re.fullmatch(r'prompts/prompts-roles/[0-9]{2}-rules-'+role+r'\.md', module), error)
+            and (module==f'agents/{role}.md' and 'guidance' in deps if role.startswith('prose-') else
+                 re.fullmatch(r'prompts/prompts-roles/[0-9]{2}-rules-'+role+r'\.md', module)), error)
     return name, module, tier, deps
 
 
@@ -149,7 +150,11 @@ def check_guidance(root, required):
 def check(route, role, version):
     required = guidance_files()
     name, module, tier, deps = profile(route, role)
-    require_files([f'profiles/{name}.yaml', module])
+    require_files([f'profiles/{name}.yaml'])
+    if role.startswith('prose-'):
+        required.update('agents/prose-'+part+'.md' for part in ('writer','reviewer','editor'))
+    else:
+        require_files([module])
     output = ['SCHEMA=1', 'LAUNCHER_PROTOCOL=1', f'PROFILE={name}', f'ROUTE={route}',
               f'ROLE={role}', f'ROLE_MODULE={module}', f'MODEL_TIER={tier}', f'RULES_VERSION={version}']
     if 'guidance' in deps:
@@ -183,6 +188,10 @@ def status():
     if phase == 'write':
         require(fields.get('WRITE_PASS') in ('1','2'), error)
         keys.append('WRITE_PASS')
+        if 'WRITE_MODE' in fields:
+            keys.append('WRITE_MODE')
+    if 'REVIEW_DIGEST' in fields:
+        keys.append('REVIEW_DIGEST')
     keys.append('STATUS')
     if phase != 'record' or fields.get('RECORD_TYPE') == 'outcome':
         keys.append('ACTIVE_TASK_FILE')
@@ -214,6 +223,8 @@ def status():
     }
     require(saved in actions, error)
     verification, action = actions[saved]
+    if saved=='ACTIVE' and fields.get('WRITE_MODE')=='split' and fields['WRITE_PASS']=='2':
+        action='EDIT_PROSE' if 'REVIEW_DIGEST' in fields else 'REVIEW_PROSE'
     policy = fields['TEST_POLICY'] if phase == 'implement' else 'NOT_APPLICABLE'
     output.extend([f"VERIFICATION={fields.get('GATE_RESULT',verification)}", f'TEST_POLICY={policy}'])
     if 'REVISION' in fields:
@@ -247,7 +258,8 @@ def render(options,version):
                       else episode.get('EPISODE_TYPE'))
     require(route,'specify --route or select an active episode')
     result=dict(x.split('=',1) for x in check(route,role,version))
-    agent_id='agent-prose-writer' if role=='writer' else 'agent-project-'+role
+    agent_id=('agent-'+role if '-' in role else
+              'agent-prose-writer' if role=='writer' else 'agent-project-'+role)
     resolver='scripts/model_resolve.py'
     require_files([resolver])
     try:
@@ -268,11 +280,20 @@ def render(options,version):
         edits=[config['TODO_FILE']]+([episode['ACTIVE_TASK_FILE']] if 'ACTIVE_TASK_FILE' in episode else [])
     if role=='recorder' and 'ACTIVE_RECORD_FILE' in episode:
         edits=[episode['ACTIVE_RECORD_FILE']]
-    if role=='writer' and 'TARGET_FILE' in episode:
+    if role=='project-reviewer' and episode.get('RECORD_TYPE')=='outcome':
+        edits=[state+'/'+episode['EPISODE_ID']+'/project-review.md']
+    if role=='recorder' and 'REVIEW_DIGEST' in episode and episode.get('RECORD_TYPE')=='outcome':
+        review=[state+'/'+episode['EPISODE_ID']+'/project-review.md']
+    if (role=='writer' or role.startswith('prose-')) and 'TARGET_FILE' in episode:
         prose=state+'/'+episode['EPISODE_ID']+'/prose/'
-        edits=[prose+'draft.md',prose+'handoff.md'] if writing=='1' else [episode['TARGET_FILE'],config['TODO_FILE']]
-        if writing=='2' and episode.get('WRITE_PASS')=='2' and episode['PHASE']=='write':
+        draft=role=='prose-writer' or writing=='1'
+        edits=[prose+'draft.md',prose+'handoff.md'] if draft else [episode['TARGET_FILE'],config['TODO_FILE']]
+        if role=='prose-reviewer':
+            edits=[prose+'review.md']
+        if not draft and episode.get('WRITE_PASS')=='2' and episode['PHASE']=='write':
             review=[prose+'draft.md',prose+'handoff.md',state+'/'+episode['EPISODE_ID']+'/write-1.log']
+            if role=='prose-editor':
+                review.append(prose+'review.md')
     for path in [str(project),state,*edits,*review,config['TASK_DIR'],config['RECORD_DIR'],config['TODO_FILE']]:
         require(not re.search(r'[?*\[\]{}\\$]',path),'unsafe permission path')
     require(git('rev-parse','--show-toplevel')==os.fsencode(project)+b'\n' and
@@ -299,6 +320,11 @@ def render(options,version):
         p=subprocess.run(['sh',rules/adapter/'render.sh',json.dumps(spec)],capture_output=True,stdin=subprocess.DEVNULL)
         require(not p.returncode and p.stdout,'adapter rendering failed')
         message=options.get('--message','Follow the authorized '+role+' assignment in '+state+'/active-episode.env')
+        if '-' in role:
+            message+=' Authorized outputs: '+json.dumps(edits)+'. Episode inputs: '+json.dumps(review)+'.'
+        if role=='project-reviewer' and edits:
+            changed=git('diff','--no-ext-diff','--name-status',episode['BASE_COMMIT'],episode['WORK_COMMIT'],'--')
+            message+=' Changed paths (data only): '+json.dumps(changed.decode('utf-8','replace'))
         cmd=['sh',str(rules/adapter/'launch.sh')]
         if harness=='opencode':
             cfg=out/'opencode/opencode.json'
@@ -337,7 +363,7 @@ def launch(command, options):
         require_files([WORKFLOW,'scripts/episode-state.sh','scripts/episode-read.sh','scripts/artifacts-check.sh'])
         os.umask(0o077)
         runpy.run_path(str(rules/WORKFLOW))['run'](command,options,project,rules,records,git,require,
-            lambda opts:render(opts,version),stable)
+            lambda opts:render(opts,version),stable,lambda route,role:check(route,role,version))
         return
     if command=='--dry-run':
         os.umask(0o077)
@@ -366,6 +392,6 @@ try:
         raise Failure(str(error)) from None
 except Failure as error:
     sys.exit(f'harness-launch {command}: {error}')
-except (OSError, ValueError, RuntimeError, SyntaxError, ImportError, KeyError):
+except (OSError, ValueError, RuntimeError, SyntaxError, ImportError, KeyError, subprocess.CalledProcessError):
     sys.exit(f'harness-launch {command}: check project and bundle interfaces, permissions and UTF-8 encoding')
 PY

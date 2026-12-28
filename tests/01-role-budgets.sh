@@ -7,7 +7,8 @@ prompts/prompts-roles/00-rules-supervisor.md
 prompts/prompts-roles/10-rules-planner.md
 prompts/prompts-roles/20-rules-implementor.md
 prompts/prompts-roles/30-rules-writer.md
-prompts/prompts-roles/40-rules-recorder.md'
+prompts/prompts-roles/40-rules-recorder.md
+prompts/prompts-roles/50-rules-project-reviewer.md'
 
 # Expected paths and exact ordered eligibility, independent of the declarations.
 OVERLAYS='prompts/prompts-capabilities/capabilities-artifacts/01-generated-documentation.md planner implementor writer
@@ -30,6 +31,7 @@ each_budget() {
     "$1" prompts/prompts-roles/20-rules-implementor.md 14336
     "$1" prompts/prompts-roles/30-rules-writer.md 8192
     "$1" prompts/prompts-roles/40-rules-recorder.md 6144
+    "$1" prompts/prompts-roles/50-rules-project-reviewer.md 6144
 }
 
 check_budget() {
@@ -211,6 +213,7 @@ validate_corpus() (
             register("prompts/prompts-roles/20-rules-implementor.md", "worktree-isolation test-tiers live-safeguards incremental-verification-advice unattended-scripts work-commits")
             register("prompts/prompts-roles/30-rules-writer.md", "writer-drafting writer-scoring writer-guidance")
             register("prompts/prompts-roles/40-rules-recorder.md", "verification-date todo-read-only outcome-schema incident-schema handoff-schema record-commit")
+            register("prompts/prompts-roles/50-rules-project-reviewer.md", "independent-project-review")
             n=split(overlays, rows, "\n")
             for (i=1; i<=n; i++) {
                 split(rows[i], fields, " ")
@@ -357,6 +360,7 @@ For collisions or ambiguous references, name the conflicting paths and ask for r
             exercise_marker writer-scoring '## Pass 2: independent scoring'
             exercise_marker writer-guidance '## Guidance review' ;;
         */40-rules-recorder.md) exercise_marker record-commit 'rule: record-commit' ;;
+        */50-rules-project-reviewer.md) exercise_marker independent-project-review 'rule: independent-project-review' ;;
     esac
 done
 module=prompts/prompts-capabilities/capabilities-execution/06-execution-boundary.md

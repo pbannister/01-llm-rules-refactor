@@ -507,6 +507,20 @@ for tool in ('opencode','dsh'):
 set -eu
 case "$JOB" in
     fail) exit 17 ;;
+    project-review)
+        [ "$4" = agent-project-reviewer ] || exit 20
+        printf '## Evidence\\n%s\\n## Findings\\nNo defects found.\\n' "$(git rev-parse HEAD)" >logs/harness/flow/project-review.md ;;
+    split-draft)
+        [ "$4" = agent-prose-writer ] || exit 21
+        mkdir -p logs/harness/split/prose
+        printf 'Draft.\\n' >logs/harness/split/prose/draft.md
+        printf 'Source.\\n' >logs/harness/split/prose/handoff.md ;;
+    split-review)
+        [ "$4" = agent-prose-reviewer ] || exit 22
+        printf '## Evidence\\nDraft.\\n## Findings\\nCheck terminology.\\n' >logs/harness/split/prose/review.md ;;
+    split-edit)
+        [ "$4" = agent-prose-editor ] || exit 23
+        printf 'Edited.\\n' >product ;;
     work) printf 'updated\\n' >product ;;
     review)
         [ "$3" = --agent ] && [ "$4" = agent-prose-writer ] || exit 19
@@ -556,6 +570,9 @@ assert worked['STATUS']=='AWAITING_WORK_COMMIT' and worked['TEST_RESULT']=='PASS
 workflow('resume','--record','records/r.md',error=True)
 commit('work')
 assert workflow('resume','--record','records/r.md')['PHASE']=='record'
+reviewed=workflow('agent-review',job='project-review')
+assert len(reviewed['REVIEW_DIGEST'])==64 and reviewed['WORKER_RESULT']=='PENDING'
+workflow('agent-review',error=True)
 assert workflow('agent-record',job='record')['STATUS']=='AWAITING_RECORD_COMMIT'
 commit('record')
 assert workflow('resume')['STATUS']=='COMPLETE'
@@ -578,6 +595,47 @@ assert workflow('retry')['WRITE_PASS']=='2'
 assert workflow('agent-write',job='review')['STATUS']=='AWAITING_WORK_COMMIT'
 assert workflow('cancel')['STATUS']=='CANCELLED'
 assert not workflow('archive')
+git('-C',first,'restore','product')
+specialists={f'agents/prose-{r}.md':(project/f'guidance-dev/agents/prose-{r}.md').read_bytes()
+             for r in ('writer','reviewer','editor')}
+assert all(0<len(data)<=8192 for data in specialists.values())
+run([binary,'check','--route','documentation','--role','prose-editor'],'lacks required',cwd=first)
+guide2=install(scratch/'domain guidance',first,'guidance',{**payload,**specialists})
+approved['GUIDANCE_WRITING_DIR']=str(guide2)
+commit('select specialist guidance')
+episode_id='split'
+workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
+workflow('verify-plan')
+assert workflow('resume','--target','product','--writing','split')['WRITE_MODE']=='split'
+workflow('agent-review',error=True)
+oc.write_text(json.dumps({'agents':{'agent-prose-writer':{'model':alias},'agent-prose-editor':{'model':'fixture/editor'}}}))
+assert workflow('agent-write',job='split-draft')['WRITE_PASS']=='2'
+workflow('agent-write',job='split-edit',error=True)
+workflow('interactive','--role','writer',error=True)
+for role in ('prose-reviewer','prose-editor'):
+    cmd=[binary,'--dry-run','--harness','opencode','--role',role,'--model','fixture/model']
+    folder=Path(shlex.split(subprocess.check_output(cmd,cwd=first,env=approved,stderr=subprocess.PIPE).decode())[2])
+    prompt=(folder/'prompt.md').read_bytes()
+    for name,data in specialists.items(): assert (data in prompt)==(name=='agents/'+role+'.md')
+    assert b'PRIVATE fixture text' in prompt and b'## Pass 1: draft and handoff' not in prompt
+    agent=json.loads((folder/'opencode/opencode.json').read_text())['agents']['agent-'+role]
+    writes={x['resource'] for x in agent['permissions'] if x['action']=='edit' and x['effect']=='allow'}
+    assert writes==({'logs/harness/split/prose/review.md'} if role=='prose-reviewer' else {'product','TODO.md'})
+prose=active.parent/'split/prose'
+assert workflow('agent-review',error=True)['STATUS']=='FAILED'
+assert not (prose/'review.md').exists()
+workflow('retry')
+workflow('agent-review',job='split-review')
+assert b'NEXT_ACTION=EDIT_PROSE' in run([binary,'status'],cwd=first,**approved)
+for file in (prose/'review.md',prose/'draft.md',prose/'handoff.md',prose.parent/'write-1.log'):
+    data=file.read_bytes();file.write_bytes(data+b'changed')
+    workflow('agent-write',job='split-edit',error=True)
+    file.write_bytes(data)
+assert workflow('agent-write',job='split-edit')['STATUS']=='AWAITING_WORK_COMMIT'
+commit('edit prose')
+assert 'REVIEW_DIGEST' not in workflow('resume','--record','records/new.md')
+workflow('cancel');workflow('archive')
+print('verified independent project review, split prose roles, handoff binding and commit revalidation')
 print('verified worker failures, gate failures, retries, manual work and record commits and archival')
 PY
 cleanup_scratch_dir

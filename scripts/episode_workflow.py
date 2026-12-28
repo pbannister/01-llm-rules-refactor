@@ -3,13 +3,14 @@ import fcntl
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
 
 ROLES = {'plan':'planner','implement':'implementor','write':'writer','record':'recorder'}
 
 
-def run(command, opts, project, rules, records, git, require, render, stable):
+def run(command, opts, project, rules, records, git, require, render, stable, check):
     require(os.environ.get('ARTIFACTS_APPROVED_ROOT') == str(project), 'explicit project approval required')
     require(not any(k in os.environ for k in ('GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR')),
             'clear Git worktree overrides')
@@ -26,7 +27,8 @@ def run(command, opts, project, rules, records, git, require, render, stable):
     identity=opts['--id']
     require(re.fullmatch('[A-Za-z0-9_-]+',identity),'invalid episode ID')
     require(not git('ls-files','--',folder),'state must be untracked')
-    for name in ('active-episode.env','closed-'+identity+'.env',identity+'/prose/draft.md'):
+    for name in ('active-episode.env','closed-'+identity+'.env',identity+'/prose/draft.md',
+                 identity+'/project-review.md',identity+'/prose/review.md'):
         require(subprocess.run(['git','check-ignore','-q','--',folder+'/'+name],cwd=project,
                                capture_output=True).returncode==0,'ignore the state directory')
     state=records('episode-read.sh','status')
@@ -122,9 +124,14 @@ def run(command, opts, project, rules, records, git, require, render, stable):
 
     first_pass=state.get('WRITE_PASS')=='1'
     if command=='resume':
-        allowed('--target','--record')
+        allowed('--target','--record','--writing')
         require(saved in ('VERIFIED','AWAITING_BASELINE','AWAITING_WORK_COMMIT','AWAITING_RECORD_COMMIT'),
                 'no verified phase to resume')
+        if '--writing' in opts:
+            require(opts['--writing']=='split' and '--target' in opts and
+                    (phase,state['EPISODE_TYPE']) in (('plan','documentation'),('implement','mixed')),
+                    'select split writing only when entering the writing phase')
+            check(state['EPISODE_TYPE'],'prose-writer')
         if saved=='VERIFIED' and not first_pass:
             update('pause')
         clean()
@@ -144,7 +151,7 @@ def run(command, opts, project, rules, records, git, require, render, stable):
             clean()
             require(commit==head(),'HEAD changed during revalidation')
             params=['--baseline' if phase=='plan' else '--commit',commit]
-        for flag in ('--target','--record'):
+        for flag in ('--target','--record','--writing'):
             if flag in opts:
                 params.extend([flag,opts[flag]])
         sys.stdout.buffer.write(update('advance',*params))
@@ -159,11 +166,33 @@ def run(command, opts, project, rules, records, git, require, render, stable):
     else:
         allowed('--harness','--model','--message','--role')
         interactive=command=='interactive'
-        role=opts.get('--role','supervisor') if interactive else ROLES[phase]
-        require((interactive and role in ('supervisor',ROLES[phase])) or
-                (command=='agent-'+phase and '--role' not in opts),'requested role does not match phase')
+        split=state.get('WRITE_MODE')=='split'
+        assigned=('prose-writer' if first_pass else 'prose-editor') if split else ROLES[phase]
+        reviewer=None
+        if 'REVIEW_DIGEST' not in state:
+            if split and not first_pass:
+                reviewer='prose-reviewer'
+            elif state.get('RECORD_TYPE')=='outcome':
+                reviewer='project-reviewer'
+        if interactive:
+            role=opts.get('--role','supervisor')
+            require(role in ('supervisor',assigned,reviewer),'requested role does not match phase')
+        else:
+            role=reviewer if command=='agent-review' else assigned
+            require(role and command in ('agent-review','agent-'+phase) and '--role' not in opts,
+                    'requested role does not match phase')
+        reviewing=role==reviewer
+        require(role!='prose-editor' or 'REVIEW_DIGEST' in state,'independent review required before editing')
         require(opts.get('--harness') in ('opencode','dsh'),'harness required')
         require(os.environ.get('HARNESS_APPROVED_ROOT')==str(project),'explicit model launch approval required')
+        if reviewing or 'REVIEW_DIGEST' in state:
+            evidence=runpy.run_path(str(rules/'scripts/review_evidence.py'))['evidence']
+            if reviewing:
+                if role=='project-reviewer':
+                    (path.parent/identity).mkdir(mode=0o700,exist_ok=True)
+                inputs=evidence(path.parent,state,pending=True)
+            else:
+                require(evidence(path.parent,state)==state['REVIEW_DIGEST'],'stale review')
         opts.update({'--role':role,'--mode':'interactive' if interactive else 'headless'})
         cmd,counts=render(opts)
         sys.stderr.buffer.write(counts)
@@ -180,6 +209,17 @@ def run(command, opts, project, rules, records, git, require, render, stable):
         if proc.returncode:
             update('worker','--result','FAILED')
             sys.exit(proc.returncode if proc.returncode>0 else 1)
+        if reviewing:
+            stable()
+            clean()
+            require(initial==path.read_bytes(),'reviewer changed state')
+            try:
+                digest=evidence(path.parent,state,expected=inputs)
+            except (ValueError,OSError,RuntimeError,subprocess.CalledProcessError):
+                update('worker','--result','FAILED')
+                require(False,'missing or invalid review report or changed review inputs')
+            sys.stdout.buffer.write(update('review','--digest',digest))
+            return
         worker='PASSED'
     stable()
     require(path.read_bytes()==initial,'state changed before gate')

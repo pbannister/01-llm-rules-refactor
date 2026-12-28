@@ -14,6 +14,7 @@
 - `prompts/prompts-common/` — shared rule kernel (`00-rules-kernel.md`) concatenated ahead of each role module.
 - `prompts/prompts-roles/` — mutually exclusive role rule files (`00-rules-supervisor.md`, `10-rules-planner.md`, `20-rules-implementor.md`, `30-rules-writer.md`, `40-rules-recorder.md`).
 - `profiles/` — named startup profile definitions (`code-standard.yaml`, `docs-only.yaml`, `full-stack.yaml`).
+- `guidance-dev/agents/` — staged prose agent modules for the separate development guidance bundle.
 - `prompts/prompts-capabilities/` — optional capability overlays (`capabilities-artifacts/`, `capabilities-execution/`).
 - `prompts/prompts-flavors/` — language-specific overlays loaded only for the Implementor role.
 - `prompts/prompts-gates/` — gate index and definitions, with human-scored cases under `gates-behavior/`, excluded from distributed prompts.
@@ -32,6 +33,8 @@ Every role file and the shared kernel must stay at or below its hard byte cap, e
 - `prompts/prompts-roles/20-rules-implementor.md`: 14336 bytes.
 - `prompts/prompts-roles/30-rules-writer.md`: 8192 bytes.
 - `prompts/prompts-roles/40-rules-recorder.md`: 6144 bytes.
+- `prompts/prompts-roles/50-rules-project-reviewer.md`: 6144 bytes.
+- `guidance-dev/agents/prose-*.md`: 8192 bytes each, excluding injected checklist and guidance.
 
 ## Authoring Rules
 

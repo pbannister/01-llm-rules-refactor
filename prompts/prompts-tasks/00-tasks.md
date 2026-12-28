@@ -43,3 +43,5 @@
 - `41-native-model-pin.md` — Verify the approved native model resolution candidate.
 - `42-semantic-chain-agent-identifiers.md` — Use `agent-project-rules-<role>` for OpenCode agents and `dsh` web presets.
 - `43-agent-domains.md` — Shorten harness IDs to use `project` and `prose` domains.
+- `44-agent-ownership.md` — Define eight responsibilities and centralized orchestration.
+- `45-independent-reviews.md` — Dispatch independent project review and split prose workers.

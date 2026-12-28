@@ -191,7 +191,7 @@ def deviations(path, sources):
     return edits
 
 
-def guidance(bundle, consumer):
+def guidance(bundle, consumer, specialist=None):
     inventory = bundle.read('scripts/guidance-inventory.txt').split('\n')
     require(len(inventory) == 9 and not inventory[-1]
             and re.fullmatch(r'checklist/[a-z0-9-]+\.md', inventory[0])
@@ -208,7 +208,14 @@ def guidance(bundle, consumer):
     modules = sorted(n for n in guide.entries if re.fullmatch(r'guidance/[0-9]{2}-[a-z0-9-]+\.md', n))
     for name in inventory[2:-1]:
         require(name in modules, f'unlisted guidance module: {name}')
-    return [(name, guide.read(name)) for name in (*inventory[:2], *modules)]
+    parts = []
+    if specialist:
+        require(specialist in ('agents/prose-writer.md','agents/prose-reviewer.md','agents/prose-editor.md'),
+                'unknown guidance agent')
+        parts.append((specialist,guide.read(specialist)))
+        if specialist == 'agents/prose-writer.md':
+            return parts
+    return parts + [(name, guide.read(name)) for name in (*inventory[:2], *modules)]
 
 
 def compose():
@@ -230,9 +237,13 @@ def compose():
     sources = overlays(bundle, declared, selected, role, options.get('--release-kind'))
     dev = file_at(consumer, 'prompts/20-deviations.md', optional=True)
     edits = deviations(dev, sources) if dev else {}
-    components = []
-    for name in ('prompts/prompts-common/00-rules-kernel.md', module):
-        components.append((name, bundle.read(name)))
+    kernel = 'prompts/prompts-common/00-rules-kernel.md'
+    components = [(kernel, bundle.read(kernel))]
+    if role.startswith('prose-'):
+        require(module == f'agents/{role}.md', 'mismatched guidance agent')
+        components.extend(guidance(bundle, consumer, module))
+    else:
+        components.append((module, bundle.read(module)))
     for key in sorted(selected):
         name = overlay_path(key)
         components.append((name, sources[name]))

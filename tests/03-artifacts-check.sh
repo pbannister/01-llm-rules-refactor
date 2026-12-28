@@ -114,7 +114,7 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     32-launcher-workflow 33-harness-verification 34-native-dsh 35-interactive-opencode 36-local-candidates \
     37-approved-cache-verification 38-writer-inputs 39-revised-cache-verification \
     40-native-model-resolution 41-native-model-pin 42-semantic-chain-agent-identifiers \
-    43-agent-domains; do
+    43-agent-domains 44-agent-ownership 45-independent-reviews; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"

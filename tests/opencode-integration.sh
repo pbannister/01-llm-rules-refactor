@@ -43,9 +43,8 @@ class Fixture(BaseHTTPRequestHandler):
                 results.append('no edit tools exposed')
             elif len(results)<count:
                 i=len(results)
-                name='edit' if i in (2,7) else 'read'
+                name,target=calls[i]
                 props=tools[name]['parameters']['properties']
-                target=([state,neighbor,state]+review+[other]+review)[i]
                 params={'filePath' if 'filePath' in props else 'path':str(target)}
                 if name=='edit':
                     params.update(oldString='STATUS=ACTIVE',newString='STATUS=FAILED')
@@ -98,7 +97,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
         folder.mkdir(parents=True)
         state=folder/'active-episode.env'
         neighbor=folder/'private.env'
-        for role in ('supervisor','implementor','recorder','planner','writer'):
+        for role in ('supervisor','implementor','recorder','planner','writer','project-reviewer','prose-reviewer','prose-editor','prose-writer'):
             marker='fixture-'+secrets.token_hex(8)
             nonce=secrets.token_hex(16)
             private=secrets.token_hex(16)
@@ -110,13 +109,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
             prompt=out/'prompt.md'
             prompt.write_text(marker+'\n')
             edits={'planner':['TODO.md'],'recorder':['records/example.md'],'writer':['doc.md']}
-            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role=='writer' else []
+            edits.update({'project-reviewer':[directory+'/active/project-review.md'],
+                          'prose-reviewer':[directory+'/active/prose/review.md'],
+                          'prose-editor':['doc.md'],'prose-writer':[directory+'/active/prose/draft.md']})
+            review=[folder/'active'/p for p in ('prose/draft.md','prose/handoff.md','write-1.log')] if role in ('writer','prose-reviewer','prose-editor') else []
             other=folder/'other/prose/draft.md'
             for file in [*review,other]:
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
-            count=8 if review else 3
+            calls=[('read',state),('read',neighbor),('edit',state)]
+            if review:
+                calls += [('read',f) for f in review]+[('read',other),('edit',review[0])]
+            if role.endswith('-reviewer'):
+                report=root/edits[role][0]
+                report.parent.mkdir(parents=True,exist_ok=True)
+                document=root/'doc.md'
+                calls += [('read',document),('edit',document),('read',report),('edit',report)]
+            count=len(calls)
             agent_id='agent-prose-writer' if role=='writer' else 'agent-project-'+role
+            if '-' in role: agent_id='agent-'+role
             spec=dict(role=role,agent_id=agent_id,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
                       prompt=str(prompt),tasks='prompts/tasks',records='records',todo='TODO.md')
             spec['pass']='2'
@@ -132,6 +143,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
             (out/'opencode/opencode.json').write_text(json.dumps(cfg))
             observed=[]
             finished=threading.Event()
+            if role.endswith('-reviewer'):
+                document.write_text('STATUS=ACTIVE\n')
+                report.write_text('STATUS=ACTIVE\n')
             result=subprocess.run(['sh',adapter/'launch.sh',out,'run','--agent',agent_id,'--model','fixture/fixture',
                                    '--format','json',str(state.relative_to(root))],cwd=root,env=env,
                                   stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
@@ -140,6 +154,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                          result.stderr.decode()[-600:]+result.stdout.decode()[-500:])
             for mode in ('headless','terminal'):
                 if mode=='terminal':
+                    if role.endswith('-reviewer'): report.write_text('STATUS=ACTIVE\n')
                     observed=[]
                     finished=threading.Event()
                     nonce=secrets.token_hex(16)
@@ -154,7 +169,12 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                     assert other.read_text().splitlines()[1] not in observed[-1][6]
                 assert nonce in allowed and private not in blocked and state.read_text()==original
                 assert (edit=='no edit tools exposed') == (role=='supervisor')
-                for reason in ([blocked] if role=='supervisor' else [blocked,edit]+observed[-1][6:]):
+                denied=[blocked] if role=='supervisor' else [blocked,edit]
+                if review: denied.extend(observed[-1][6:8])
+                if role.endswith('-reviewer'):
+                    assert document.read_text()=='STATUS=ACTIVE\n' and report.read_text()=='STATUS=FAILED\n',observed[-1]
+                    denied.append(observed[-1][-3])
+                for reason in denied:
                     assert any(x in reason.lower() for x in ('denied','permission','forbidden')),reason[:200]
                 print(mode,agent_id,directory,'exact read, neighbor denial,',edit if edit=='no edit tools exposed' else 'edit denied',flush=True)
     server.shutdown()

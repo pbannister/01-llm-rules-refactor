@@ -24,6 +24,7 @@ prompts/prompts-roles/10-rules-planner.md
 prompts/prompts-roles/20-rules-implementor.md
 prompts/prompts-roles/30-rules-writer.md
 prompts/prompts-roles/40-rules-recorder.md
+prompts/prompts-roles/50-rules-project-reviewer.md
 scripts/artifacts-check.sh
 scripts/bundle-resolve.sh
 scripts/bundle_verify.py
@@ -35,4 +36,5 @@ scripts/launcher-protocol.txt
 scripts/manifest-parse.sh
 scripts/model_resolve.py
 scripts/profile-resolve.sh
+scripts/review_evidence.py
 scripts/rules-compose.sh

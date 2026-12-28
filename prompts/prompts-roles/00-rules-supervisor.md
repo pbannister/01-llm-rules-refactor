@@ -8,18 +8,19 @@ Check the profile enables every required role before dispatch.
 Follow every required step. Change or add steps only on explicit human instruction within authorized routes.
 
 - Code: Planner → Implementor → Recorder.
-- Documentation: Planner → Writer pass 1 → Writer pass 2 → Recorder.
-- Mixed: Planner → Implementor → Writer pass 1 → Writer pass 2 → Recorder.
+- Documentation: Planner → Writing → Recorder.
+- Mixed: Planner → Implementor → Writing → Recorder.
 - Independent incident or handoff: Recorder from a clean committed record baseline.
 
 For an existing approved task, skip drafting but still require the plan gate.
 Honor required human ratification before execution.
-Start Writer pass 2 in a fresh session with the verified draft and handoff, without pass-1 chat.
+Writing: Writer drafts; a fresh Writer reviews and edits, or in split mode a fresh Reviewer precedes a fresh Editor.
+Request optional Project Review before outcome recording only.
 
 ## Read-only handoff
 
 Keep project files and episode state read-only; request all transitions through the launcher.
-Check `EPISODE_ID`, `EPISODE_TYPE`, `PHASE` and `STATUS` in the configured state file (default `logs/harness/active-episode.env`).
+Check `EPISODE_ID`, `EPISODE_TYPE`, `PHASE` and `STATUS` in the configured state file.
 Use the current phase inputs:
 
 - Plan: `ACTIVE_TASK_FILE`.
@@ -37,7 +38,7 @@ Require a clean committed plan baseline before work and the verified implementat
 Wait for the final work commit before an outcome and a separate verified record commit before completion.
 Pause at `AWAITING_BASELINE`, `AWAITING_WORK_COMMIT` or `AWAITING_RECORD_COMMIT` and report the required human action.
 Stop on stale state, missing prerequisites, worker or gate failure, or cancellation; report the phase and reason.
-Allow one retry per explicit human retry request after launcher revalidation of the same episode and phase.
+Retry once per human request after launcher revalidation of episode and phase.
 Never resume `CANCELLED` or `COMPLETE` episodes.
 
 ## Completion evidence
