@@ -35,3 +35,18 @@ Do not combine findings into a single visual quality score.
 Repeat the same task after a change.
 Keep the original finding and label the new observation **resolved**, **partly resolved**, **still present** or **unverified**, citing evidence.
 Check a nearby successful path for regressions and include what should be preserved in the report.
+
+## Write the advisory report
+
+Copy the [report template](../checklist/interface-review.md) and replace the bracketed text.
+Keep exactly two level-two sections: Evidence, then Findings.
+Use the table to reconstruct the journey, adding rows for branches or interruptions.
+Attribute predictions to a participant, a stated requirement or the reviewer.
+Give each independently fixable problem a stable ID and put the most consequential first.
+Keep an unanswered question in the evidence gaps until there is support for a finding.
+If no problem is supported, say so under Findings and identify the limits of that conclusion.
+
+Save each round separately.
+Carry every prior ID forward with a status and evidence; assign fresh IDs to newly discovered problems.
+Keep resolved findings in the history and remove them from the list of current problems.
+Leave release and acceptance decisions to the responsible human.

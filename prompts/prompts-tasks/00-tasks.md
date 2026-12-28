@@ -60,3 +60,4 @@
 - `58-project-review-recheck.md` — Record one authorized headless dsh case 15 recheck.
 - `61-interface-guidance.md` — Stage local interface guidance and a two-part manual walkthrough.
 - `62-interface-foundations.md` — Apply historical research to concrete interface decisions.
+- `63-interface-report.md` — Define an advisory report and separate facilitator assessment.

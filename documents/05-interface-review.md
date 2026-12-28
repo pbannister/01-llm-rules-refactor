@@ -65,6 +65,8 @@ Candidate ID: `agent-interface-reviewer`. Evaluate this responsibility manually 
 
 ### First calibration exercise
 
+Use the [facilitator assessment and two worked reports](06-interface-assessment.md) after both rounds.
+
 1. Run `python3 -IBS tools/interface-walkthrough.py initial` from the repository root.
     Inspect the output and give a separate copy to each reviewer.
     Withhold the guide, scoring criteria, example and follow-up.

@@ -5,6 +5,7 @@ The material is local to this repository and has no effect on agent permissions 
 
 **Start with the [walkthrough checklist](checklist/interface-checklist.md).**
 Write down one real goal, follow it to a usable result, then interrupt the journey and try to finish it again.
+Use the [report template](checklist/interface-review.md) to share the evidence and prioritized findings.
 For example, a person rescheduling an appointment needs to know which booking survives if the connection drops during confirmation.
 A beautiful confirmation page alone cannot answer that question.
 

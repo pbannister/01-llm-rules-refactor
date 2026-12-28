@@ -300,6 +300,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Verify `prompts/prompts-tasks/57-format-candidate.md` before the single dsh case 15 session in `prompts/prompts-tasks/58-project-review-recheck.md`.
 - Use `prompts/prompts-tasks/61-interface-guidance.md` for the manual interface practice while the matched writing comparison and GNOME pilot await separate authorization.
 - Use `prompts/prompts-tasks/62-interface-foundations.md` to ground design checks in historical research.
+- Use `prompts/prompts-tasks/63-interface-report.md` to rehearse assessment before independent calibration.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

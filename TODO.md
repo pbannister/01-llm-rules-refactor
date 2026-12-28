@@ -104,6 +104,7 @@
 * [x] Task 58: [repeat dsh case 15](documents/02-rule-ownership.md#task-58--project-reviewer-recheck-2026-12-27) once. The launcher accepted the report; retain the accuracy caveat for human review.
 * [x] Task 61: stage [interface design guidance](interface-dev/README.md), a walkthrough worksheet and separate first and follow-up requests for manual calibration.
 * [x] Task 62: connect [historical research](interface-dev/references/foundations.md) to design checks and their limits.
+* [x] Task 63: prepare the [report template](interface-dev/checklist/interface-review.md) and [facilitator assessment](documents/06-interface-assessment.md) with two worked rounds.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
