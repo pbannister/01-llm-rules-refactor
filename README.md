@@ -4,6 +4,7 @@ Multi-role refactoring of the shared LLM rules corpus (`00-project-rules`), brid
 
 ## Start here
 
+- **For harness evaluation:** [Comparing role execution](documents/08-harness-comparison.md) surveys open-source role patterns and proposes controls for tool, prompt and version changes.
 - **For interface design reviews:** Use the [walkthrough worksheet](interface-dev/checklist/interface-checklist.md) and [design guidance](interface-dev/README.md) to trace a person's goal through decisions, feedback, recovery and a verifiable outcome.
     The [reviewer proposal](documents/05-interface-review.md) includes a worked example for the facilitator.
 - **For humans:** Read [`documents/01-plan-start.md`](documents/01-plan-start.md) for the problem statement, role-isolated architecture, phase gates, harness adapters, and seven-phase roadmap.

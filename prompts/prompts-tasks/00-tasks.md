@@ -62,3 +62,5 @@
 - `62-interface-foundations.md` — Apply historical research to concrete interface decisions.
 - `63-interface-report.md` — Define an advisory report and separate facilitator assessment.
 - `64-interface-calibration.md` — Record case 20 attempts and protect follow-up assembly.
+- `64a-interface-reviewer.md` — Specify evidence-only reviewer instructions and freeze matched inputs.
+- `64b-interface-comparison.md` — Plan and test comparisons across inputs, tools, layers and revisions before separately authorized live trials.
