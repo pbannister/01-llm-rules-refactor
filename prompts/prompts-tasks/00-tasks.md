@@ -71,3 +71,4 @@
 - `64g-interface-continuity.md` — Trace protected data, interruption and useful outcomes in manual reviews.
 - `64h-interface-assessment.md` — Prepare separate human assessment packets from both ledgers.
 - `64i-local-harness-comparison.md` — Measure native request differences with local synthetic responses.
+- `64j-interface-repeat.md` — Measure direct A/B repeatability under a separate four-request budget.

@@ -27,6 +27,17 @@ def reject(fn, *args):
         return
     raise AssertionError('unexpected acceptance')
 
+repeat = runpy.run_path('tools/interface-repeat.py')
+trial = repeat['slot']
+root = tmp/'repeat'
+reject(trial,r,root,2)
+reject(trial,r,root,1,True)
+for n,v in enumerate('ABBA',1):
+    result = trial(r,root,n)
+    assert result['body_sha256']==repeat['PINS'][v] and result['requests']==1
+    assert result['status']=='pending_human_review' and not result['live']
+    reject(trial,r,root,n)
+reject(trial,r,root,5)
 continuation = runpy.run_path('tools/interface-continuation.py')
 pins, admit = continuation['PINS'], continuation['admit']
 assert set(pins)=={6,7,8}

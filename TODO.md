@@ -116,7 +116,7 @@
 * [x] Task 64H: prepare [independent assessment packets](documents/11-interface-pilot.md#independent-assessment--task-64h) for two readers.
 * [ ] Collect both dated assessments and reconcile differences after independent scoring.
 * [x] Task 64I: capture [local harness request differences](documents/12-local-harness-comparison.md) and establish an offline revision check.
-* [ ] Review the proposed repeatability control separately before any further paid requests.
+* [x] Task 64J: complete the [authorized direct repeatability control](documents/13-interface-repeat.md). Four initial reports returned; independent human assessment remains open.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
