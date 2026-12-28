@@ -117,7 +117,7 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     43-agent-domains 44-agent-ownership 45-independent-reviews 46-agent-defaults 47-default-model-pin 48-specialist-fixtures 49-specialist-stage-a \
     50-episode-reference 51-writing-scope 52-handoff-baseline 53-repair-candidate 54-interface-review 55-specialist-rechecks \
     56-review-format 57-format-candidate 58-project-review-recheck 61-interface-guidance 62-interface-foundations \
-    63-interface-report; do
+    63-interface-report 64-interface-calibration; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"

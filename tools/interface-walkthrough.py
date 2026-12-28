@@ -35,10 +35,24 @@ def packet(stage):
     return f'# Interface walkthrough\n\n{opening}\n\n{questions}\n\n## Request\n\n{match[1]}'
 
 
+def continuation(report):
+    # A facilitator still checks relevance and confirms the reviewer identity.
+    if not report.strip() or re.search(r'<(?:｜|\|)DSML(?:｜|\|)|<tool_call\b', report, re.I):
+        raise ValueError('empty report or tool markup; withhold follow-up')
+    return 'Your previous report:\n\n' + report + '\n\nFollow-up:\n' + packet('follow-up')
+
+
 if __name__ == '__main__':
-    if sys.argv[1:] not in (['initial'], ['follow-up']):
-        sys.exit('usage: python3 tools/interface-walkthrough.py initial|follow-up')
+    attach = len(sys.argv) == 3 and sys.argv[1] == 'follow-up'
+    if not attach and sys.argv[1:] not in (['initial'], ['follow-up']):
+        sys.exit('usage: python3 tools/interface-walkthrough.py initial | follow-up [REPORT]')
     try:
-        print(packet(sys.argv[1]))
+        if attach:
+            path = Path(sys.argv[2])
+            if path.is_symlink() or not path.is_file():
+                raise ValueError('expected a regular report file')
+            print(continuation(path.read_bytes().decode('utf-8')))
+        else:
+            print(packet(sys.argv[1]))
     except (OSError, ValueError) as error:
         sys.exit(f'Cannot isolate exercise: {error}')

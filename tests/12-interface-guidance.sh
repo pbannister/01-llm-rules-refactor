@@ -57,5 +57,16 @@ for output in (first,second):
         assert forbidden not in output
 invalid = subprocess.run(cmd+['all'], capture_output=True)
 assert invalid.returncode and not invalid.stdout
+import runpy
+continuation = runpy.run_path(cmd[-1])['continuation']
+for bad in (' ', '<｜DSML｜ calls>','<tool_call>example</tool_call>'):
+    try:
+        continuation(bad)
+    except ValueError:
+        continue
+    raise AssertionError('invalid report accepted')
+assert continuation('Review A\n')+'\n' == 'Your previous report:\n\nReview A\n\n\nFollow-up:\n'+second
+invalid = subprocess.run(cmd+['follow-up','interface-dev'], capture_output=True)
+assert invalid.returncode and not invalid.stdout
 PY
 pass_test "$TEST_NAME"

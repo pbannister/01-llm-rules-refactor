@@ -61,3 +61,4 @@
 - `61-interface-guidance.md` — Stage local interface guidance and a two-part manual walkthrough.
 - `62-interface-foundations.md` — Apply historical research to concrete interface decisions.
 - `63-interface-report.md` — Define an advisory report and separate facilitator assessment.
+- `64-interface-calibration.md` — Record case 20 attempts and protect follow-up assembly.

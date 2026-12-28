@@ -72,6 +72,10 @@ Use the [facilitator assessment and two worked reports](06-interface-assessment.
     Withhold the guide, scoring criteria, example and follow-up.
 2. Collect both reports independently before running `python3 -IBS tools/interface-walkthrough.py follow-up`.
     Give each person the new evidence and their own original report only.
+    For a fresh session, append the path to that reviewer's report to the command to assemble the request.
+    Inspect each response first: verify its author and confirm it actually reviews the supplied interaction.
+    Skip a missing report's follow-up, preserve the attempt and record the comparison as incomplete.
+    The helper rejects blank responses and known tool markup; a successful exit alone cannot establish relevance.
 3. Save both revised reports before comparing them against the operator criteria.
     Record whether each disagreement concerns an observed fact, its interpretation, its priority or a proposed remedy.
 

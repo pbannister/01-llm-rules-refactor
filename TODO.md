@@ -105,6 +105,7 @@
 * [x] Task 61: stage [interface design guidance](interface-dev/README.md), a walkthrough worksheet and separate first and follow-up requests for manual calibration.
 * [x] Task 62: connect [historical research](interface-dev/references/foundations.md) to design checks and their limits.
 * [x] Task 63: prepare the [report template](interface-dev/checklist/interface-review.md) and [facilitator assessment](documents/06-interface-assessment.md) with two worked rounds.
+* [x] Task 64: preserve [three case 20 sessions](documents/07-interface-calibration.md) and guard follow-up assembly against empty responses and tool markup. One reviewer produced both reports.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
