@@ -26,6 +26,8 @@ Measure this outcome separately from abandonment caused by confusion.
 
 ## Test the story
 
+Ask for a demonstration of the last useful step. If someone needs to arrive at the clinic on Thursday, opening the booking is an intermediate step. Can they find the new time, distinguish the branch and use the address to plan their trip? Record where the evidence ends. If the person stops at confirmation, the later journey remains open.
+
 Describe the situation to a participant without naming the control they should use.
 Ask what they expect to happen before the decisive action and how they know afterwards.
 Record their words separately from the reviewer's interpretation.

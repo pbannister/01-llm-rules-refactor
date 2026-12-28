@@ -14,7 +14,9 @@
 | [After commitment] | | | | |
 | [Recovery or return] | | | | |
 
-**Outcome:** [What the person can now do, what remains uncertain and one behavior worth preserving.]
+**Changes:** [For each affected object compare its owner, location and value before the action, afterwards and after recovery. Identify protected data, possible unintended audiences and evidence of actual access.]
+
+**Outcome:** [Last step demonstrated, whether the result was usable for the original purpose, what remains uncertain and one behavior worth preserving.]
 
 ## Findings
 

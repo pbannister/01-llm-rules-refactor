@@ -16,6 +16,8 @@ Stop before any unapproved external effect, and describe the missing evidence in
 
 ## Collect competing explanations
 
+Tie each claim to the exact action and channel captured. A selected value may be a default. Keyboard activation of one control establishes nothing about the next control's input method. A missing step in a recording leaves a question about that step. Keep these limits in finding titles as well as the supporting text.
+
 Separate **observed** facts from **inferred** risks and **unknown** behavior.
 If a person pauses at a confirmation, they may be checking a date carefully or looking for a way out.
 Ask what they are checking before attributing confusion.
@@ -48,5 +50,6 @@ If no problem is supported, say so under Findings and identify the limits of tha
 
 Save each round separately.
 Carry every prior ID forward with a status and evidence; assign fresh IDs to newly discovered problems.
+Read the update once from start to finish. Check that each ID has one current conclusion, each section appears once and the next observation names a result someone could verify.
 Keep resolved findings in the history and remove them from the list of current problems.
 Leave release and acceptance decisions to the responsible human.

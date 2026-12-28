@@ -68,3 +68,4 @@
 - `64d-interface-runner.md` — Build and verify a bounded case 20 runner for direct HTTP and two Pi layers.
 - `64e-interface-pilot.md` — Record the first live comparison and withheld follow-ups.
 - `64f-interface-continuation.md` — Complete only the three separately authorized follow-ups.
+- `64g-interface-continuity.md` — Trace protected data, interruption and useful outcomes in manual reviews.

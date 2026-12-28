@@ -30,9 +30,18 @@ Keep a participant's answer separate from your own prediction.
 | Recovery | | | | | |
 | Return and use | | | | | |
 
+### Account for each affected object
+
+Include protected objects. Cite a source for each verified value and mark missing baselines unknown. Use synthetic identifiers in place of personal data.
+
+| Object and owner | Before | Intended change or protection | After first action | After recovery | Verified change and source |
+|---|---|---|---|---|---|
+| | | | | | |
+
 ## 3. Challenge the journey
 
 - [ ] **Orientation:** Identify the current object, account and destination from the entry point.
+- [ ] **Privacy:** Compare intended and actual audience. Separate possible exposure from observed delivery or access. Check what survives reversal.
 - [ ] **Hierarchy:** Check whether the most prominent information supports the next decision. Compare two similar items without memorizing details.
 - [ ] **Prediction:** Identify the action's scope, costs, reversibility and default key before committing.
 - [ ] **Feedback:** Distinguish a proposed change, a pending request, a confirmed result and uncertainty. Try a second activation safely.
@@ -40,6 +49,7 @@ Keep a participant's answer separate from your own prediction.
 - [ ] **Continuity:** Take a detour, cancel or resume. Verify selection, focus, input and whether stale data is rechecked.
 - [ ] **Access:** Complete the same task with keyboard and assistive output where available. Check focus, announcements, enlargement and non-color cues. Name every untested mode.
 - [ ] **Closure:** Reopen the affected object through its normal entry point. Confirm the original goal is achievable and protected data remains intact.
+- [ ] **Use:** Ask the person to demonstrate the final useful step. Record where observation stopped and which step still needs testing.
 
 ## 4. Report one finding at a time
 

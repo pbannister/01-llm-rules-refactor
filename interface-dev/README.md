@@ -9,6 +9,7 @@ Use `python3 -IBS tools/interface-walkthrough.py --variant A initial` for the or
 Both commands print offline JSON message arrays.
 Use `follow-up REPORT` in place of `initial` only after checking that the report belongs to this reviewer and addresses the assignment.
 The plain `initial` and `follow-up` commands retain the original manual packets.
+The pilot role and both packet variants remain frozen. For a new manual review use the worksheet's [before and after comparison](checklist/interface-checklist.md#account-for-each-affected-object) and [recovery guidance](guidance/05-errors-and-recovery.md#reconstruct-the-change). These additions are outside the pilot messages.
 
 **Start with the [walkthrough checklist](checklist/interface-checklist.md).**
 Write down one real goal, follow it to a usable result, then interrupt the journey and try to finish it again.

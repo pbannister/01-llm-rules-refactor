@@ -112,6 +112,7 @@
 * [x] Task 64D: implement and exercise the [isolated interface runner](documents/10-interface-runner.md) with simulated responses.
 * [x] Task 64E: run the [approved pilot](documents/11-interface-pilot.md). Five initial reports returned; the byte limit withheld three follow-ups.
 * [x] Task 64F: complete the [three authorized follow-ups](documents/11-interface-pilot.md#what-the-follow-ups-changed) in a separate ledger. Human assessment remains open.
+* [x] Task 64G: extend the manual worksheet and recovery checks while preserving the pilot inputs.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
