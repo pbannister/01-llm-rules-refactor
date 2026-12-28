@@ -117,6 +117,8 @@
 * [ ] Collect both dated assessments and reconcile differences after independent scoring.
 * [x] Task 64I: capture [local harness request differences](documents/12-local-harness-comparison.md) and establish an offline revision check.
 * [x] Task 64J: complete the [authorized direct repeatability control](documents/13-interface-repeat.md). Four initial reports returned; independent human assessment remains open.
+* [x] Task 64K: [verify controlled client messages](documents/14-controlled-harness-comparison.md) with synthetic responses only.
+* [ ] Obtain separate approval and verify a bounded execution controller before the proposed eight-request comparison.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.

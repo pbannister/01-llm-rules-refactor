@@ -30,6 +30,25 @@ first = sample('/tmp/a','2026-12-28')
 assert first==sample('/tmp/b','2027-01-01')
 assert first!=sample('/tmp/b','changed instructions')
 assert first['extra_characters']==0 and first['packet_present']
+assert set(module['CONTROL_PINS'])==set(baseline)
+role = module['r']['walk']['reviewer']()
+parts = [dict(type='text',text=module['packet']),dict(type='text',text='<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: "/tmp/mock/work".\n</system-reminder>')]
+native = dict(model=module['model'],messages=[dict(role='user',content=parts)],stream=True,
+              thinking=dict(type='disabled'),max_tokens=4096,system=role.rstrip('\n'),tools=[],
+              dsh_plugin_packages=['discard-this'])
+def project(request):
+    return module['project']('dsh',request,'/tmp/mock','messages')
+projected = project(native)
+assert '/sandbox/work' in str(projected) and '/tmp/mock' not in str(projected)
+assert 'discard-this' not in str(projected) and 'tools' not in projected
+for changes in [dict(tools=['shell']),dict(model='other'),dict(max_tokens=8192),dict(temperature=0),
+                dict(thinking=dict(type='enabled')),dict(system='changed'),dict(dsh_session_log='private'),
+                dict(messages=[dict(role='user',content=[parts[0],dict(type='text',text='changed')])])]:
+    try:
+        project(dict(native,**changes))
+    except ValueError:
+        continue
+    raise AssertionError('unexpected projection')
 if os.getenv('CHECK_LOCAL_HARNESSES')=='yes':
     with socket.socket() as server:
         server.bind(('127.0.0.1',0))
@@ -47,5 +66,14 @@ else: raise AssertionError('UDP available')
     if baseline!=actual:
         sys.exit(''.join(difflib.unified_diff(lines(baseline),lines(actual),'baseline','candidate')))
     print('PASS isolated OpenCode, dsh and Aider request comparison')
+    for arm in baseline:
+        candidate = module['probe'](arm,True)
+        assert candidate['version']==baseline[arm]['version']
+        assert candidate['launcher_sha256']==baseline[arm]['launcher_sha256']
+        request, = candidate['requests']
+        assert request['kind']=='review' and request['role_present'] and request['packet_present']
+        assert request['tools']==0 and request['limit']==4096 and request['thinking']=='disabled'
+        assert request['projected_sha256']==module['CONTROL_PINS'][arm] and not request['direct_body']
+        print('PASS controlled',arm,request['projected_bytes'],'bytes')
 PY
 pass_test "$TEST_NAME"
