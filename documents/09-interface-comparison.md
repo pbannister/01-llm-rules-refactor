@@ -90,14 +90,14 @@ This is a consistency check on trusted local records; human authorization and in
 
 ## First proposed live matrix
 
-**Prerequisite:** approve development of isolated live runners and verify their request ceilings before authorizing any paid trials.
+**Prerequisite:** review the [isolated runner and simulated verification](10-interface-runner.md), including its budget assumptions, before authorizing paid trials.
 There is no live runner in the comparison helper.
 The following is a diagnostic pilot, one observation per cell, with no claims of statistical reliability.
 
 | Arm | Initial input | Follow-up | Maximum requests | Readiness |
 |---|---|---|---:|---|
-| Direct HTTP to DeepSeek | A and B | B only | 3 | Baseline runner required; match streaming format and content parts. |
-| Pi CLI 1.12.0 | A and B | B only | 3 | Simulated success verified; require one-request enforcement and a disposable generic working path. |
+| Direct HTTP to DeepSeek | A and B | B only | 3 | Simulated transport and response checks passed. |
+| Pi CLI 1.12.0 | A and B | B only | 3 | Simulated one-request execution passed with normalized paths. |
 | Pi AI 1.12.0 | B | B only | 2 | Simulated success verified; compare a thin provider client with the other B arms. |
 
 Run initial trials in order direct A, Pi B, Pi AI B, Pi A, direct B.
