@@ -64,3 +64,4 @@
 - `64-interface-calibration.md` — Record case 20 attempts and protect follow-up assembly.
 - `64a-interface-reviewer.md` — Specify evidence-only reviewer instructions and freeze matched inputs.
 - `64b-interface-comparison.md` — Plan and test comparisons across inputs, tools, layers and revisions before separately authorized live trials.
+- `64c-aider-preflight.md` — Check repaired Aider Ask message construction offline.

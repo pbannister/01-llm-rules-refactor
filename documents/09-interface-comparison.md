@@ -123,9 +123,27 @@ The estimate excludes other providers and any later expansion.
 
 - **Pi agent core 1.12.0:** defer paid duplication of matching client bodies until testing a loop-specific behavior.
 - **OpenCode 2.6.7 and dsh 0.4.0-rc.1:** the earlier provider routes differed. Establish identical endpoints, persona composition, absence of advertised tools and hard request limits before a separately costed horizontal batch.
-- **Aider Ask:** the installed launcher fails to import `aider`. Its interpreter reports Python 3.14.4 while the 0.86.2 package is under Python 3.12. Leave it excluded pending a working installation and isolation checks.
+- **Aider Ask:** the first probe found an interpreter mismatch. The [repaired installation](#aider-ask-after-repair) works; its request composition still needs a separate comparison.
 - **Revision check:** retain the approved baseline and run the same offline fixtures against an isolated candidate. Investigate any fingerprint, tool, output or gate change before updating expectations. After separate authorization, interleave old and new trials alongside a concurrent direct control with balanced order and predeclared repetitions. Hold promotion and restore the previous selection on unexplained drift, unauthorized effects, missing reports or material quality regression.
 
 Use the [comparison record fields](08-harness-comparison.md#revision-checks-and-retained-evidence) and blind the human assessor to the execution arm where possible.
 Record scheduled trials, failures, eligible follow-ups, complete pairs, costs and human findings separately.
 No live case 20 results, runtime registrations or release decisions are part of this offline preparation.
+
+## Aider Ask after repair
+
+On 2026-12-28 `sh tests/aider-interface.sh` verified Aider 0.86.2 with Python 3.12.13 in a disposable home.
+The probe constructs messages in `AskCoder` and stops before model dispatch.
+Git, automatic commits, repository mapping, update checks, analytics and URL detection were disabled.
+A pricing metadata lookup still occurred and was blocked by the network guard.
+
+| Message | Observed content |
+|---|---|
+| System | A code analyst persona with language and brevity instructions. |
+| User | A synthetic statement that no complete files have been shared. |
+| Assistant | `Ok.` |
+| User | Exact original assignment plus two line feeds. |
+
+The local message array had SHA-256 `e7d7bb9053240f98e993f2c7d4a844ee0d0c5095e69fc8bccca6c441e61345ab` using Python `json.dumps` defaults.
+This measures Aider's pre-provider composition; subsequent transformations, retry controls and effective model routing remain unverified.
+Keep Aider in the horizontal study as a separate candidate pending these checks.

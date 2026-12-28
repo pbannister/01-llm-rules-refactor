@@ -69,8 +69,6 @@ PY
 if [ "${CHECK_PI_OFFLINE:-no}" = yes ]; then
     # Optional Linux probe: disable instruction discovery and check a marker.
     python3 -IBS - "$DIRECTORY_SCRATCH" <<'PY'
-import ctypes
-import errno
 import hashlib
 import json
 import os
@@ -92,18 +90,7 @@ for folder in (package, libs/'pi-ai', libs/'pi-agent-core'):
     print(meta['name'], meta['version'])
 
 # Keep even an unexpected transport from contacting a provider if the mock breaks.
-def block_network():
-    lib = ctypes.CDLL('libseccomp.so.2')
-    lib.seccomp_init.restype = ctypes.c_void_p
-    ctx = ctypes.c_void_p(lib.seccomp_init(0x7fff0000))  # SCMP_ACT_ALLOW
-    if not ctx:
-        raise RuntimeError('seccomp unavailable')
-    for name in (b'connect', b'sendto', b'sendmsg', b'sendmmsg', b'io_uring_setup'):
-        nr = lib.seccomp_syscall_resolve_name(name)
-        if nr < 0 or lib.seccomp_rule_add(ctx, 0x50000 | errno.EPERM, nr, 0):
-            raise RuntimeError('cannot restrict networking')
-    if lib.seccomp_load(ctx):
-        raise RuntimeError('cannot load network restrictions')
+block_network = runpy.run_path('tools/isolated-process.py')['block_network']
 
 mock = tmp/'mock.mjs'
 mock.write_text(r'''
