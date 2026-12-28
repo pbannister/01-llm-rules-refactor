@@ -116,7 +116,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text('STATUS=ACTIVE\n'+secrets.token_hex(12))
             count=8 if review else 3
-            agent_id='agent-project-rules-'+role
+            agent_id='agent-prose-writer' if role=='writer' else 'agent-project-'+role
             spec=dict(role=role,agent_id=agent_id,route='code',state=directory,edits=edits.get(role,[]),model='fixture/fixture',
                       prompt=str(prompt),tasks='prompts/tasks',records='records',todo='TODO.md')
             spec['pass']='2'

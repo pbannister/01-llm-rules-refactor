@@ -86,7 +86,9 @@
 * [x] Inventory import-dependent checks, verify synthetic consumers and `00-project-skeleton` compatibility, and rehearse pin migration before the active consumer pilot.
 
 * [x] Pilot the minimal `AGENTS.md` manifest and installed launcher in an isolated `gnome-vcard-integration` worktree. See [preflight results](records/01-pilot-outcome.md).
-* [ ] Resolve missing native OpenCode Implementor and `dsh` headless model selections before live dispatch.
+* [x] Task 43: use `agent-project-<role>` and `agent-prose-writer` and document model choices and `dsh` profile defaults.
+* [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
+* [ ] Configure the `dsh` headless model before live dispatch. If adopting Task 43 for the pilot, approve and verify a new pin and migrate OpenCode preferences first.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.
 
 ## Phase 7 — Bundle Packaging and Fleet Migration

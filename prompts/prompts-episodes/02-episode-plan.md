@@ -288,6 +288,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 
 ## EPISODE-TASKS
 
+- Use `prompts/prompts-tasks/43-agent-domains.md` for the revised agent IDs and keep the pilot's approved version explicit.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

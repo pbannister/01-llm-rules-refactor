@@ -113,7 +113,8 @@ for spec in 01-scaffold-and-budget-tests 02-kernel-and-recorder 03-manifest-and-
     28-episode-status 29-atomic-episode-state 30-gate-diagnostics 31-adapter-rendering \
     32-launcher-workflow 33-harness-verification 34-native-dsh 35-interactive-opencode 36-local-candidates \
     37-approved-cache-verification 38-writer-inputs 39-revised-cache-verification \
-    40-native-model-resolution 41-native-model-pin 42-semantic-chain-agent-identifiers; do
+    40-native-model-resolution 41-native-model-pin 42-semantic-chain-agent-identifiers \
+    43-agent-domains; do
     active=prompts/tasks/$spec.md
     cp "$PROJECT_ROOT/prompts/prompts-tasks/$spec.md" "$active"
     printf '* [ ] `%s`\n' "$active" >"$todo"

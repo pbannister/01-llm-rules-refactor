@@ -323,11 +323,11 @@ before=git_status()
 # Resolve preferences before assigning the private runtime configuration home.
 alias='openrouter/~deepseek/deepseek-flash-latest'
 agent_ids={
-    'supervisor':'agent-project-rules-supervisor',
-    'planner':'agent-project-rules-planner',
-    'implementor':'agent-project-rules-implementor',
-    'writer':'agent-project-rules-writer',
-    'recorder':'agent-project-rules-recorder',
+    'supervisor':'agent-project-supervisor',
+    'planner':'agent-project-planner',
+    'implementor':'agent-project-implementor',
+    'writer':'agent-prose-writer',
+    'recorder':'agent-project-recorder',
 }
 assert set(agent_ids)==set(tiers)
 writer=['--role','writer','--route','documentation','--pass','2']
@@ -361,11 +361,15 @@ query_model=[binary,'--dry-run','--harness','opencode',*writer]
 run(query_model,'HARNESS_PROSE_MODEL',cwd=first)
 oc.write_text('{"agents":{"writer":{"model":"other/bare","system":"PRIVATE_NATIVE",'
               '"permissions":[{"action":"*","effect":"allow"}]}}}')
-run(query_model,'agents.agent-project-rules-writer.model',cwd=first)
+run(query_model,'agents.agent-prose-writer.model',cwd=first)
 preference('opencode','tier/prose',HARNESS_PROSE_MODEL='tier/prose')
+oc.write_text(json.dumps({'agents':{name:{'model':'other/legacy'} for name in
+    ('agent-project-rules-writer','agent-guidance-writer','agent-project-writer')}}))
+run(query_model,'agents.agent-prose-writer.model',cwd=first)
 oc.write_text('''{ // literal aliases and comments
     "agents": {"writer": {"model":"other/bare","system":"PRIVATE_NATIVE"},
-        "agent-project-rules-writer": {"model": "'''+alias+'''", "system":"PRIVATE_NATIVE https://example.org/*,}*/",
+        "agent-project-rules-writer": {"model":"other/legacy"},
+        "agent-prose-writer": {"model": "'''+alias+'''", "system":"PRIVATE_NATIVE https://example.org/*,}*/",
         "permissions":[{"action":"*","effect":"allow"}],}, /* ignored */
         "planner": {"model": "other/planner"},},
     "providers": {"PRIVATE_NATIVE": {}},
@@ -374,16 +378,16 @@ for mode in ('interactive','headless'):
     preference('opencode',alias,mode=mode,HARNESS_PROSE_MODEL='ignored/tier')
 preference('opencode','tier/fast',flags=args[3:7],HARNESS_FAST_MODEL='tier/fast')
 preference('opencode','override/model',extra=['--model','override/model'])
-oc.with_suffix('.json').write_text('{"agents":{"agent-project-rules-writer":{"model":"PRIVATE/conflict"}}}')
+oc.with_suffix('.json').write_text('{"agents":{"agent-prose-writer":{"model":"PRIVATE/conflict"}}}')
 run(query_model,'OpenCode',cwd=first)
 oc.with_suffix('.json').unlink()
 xdg=home/'custom config'
 (xdg/'opencode').mkdir(parents=True)
-(xdg/'opencode/opencode.json').write_text('{"agents":{"agent-project-rules-writer":{"model":"xdg/selected"}}}')
+(xdg/'opencode/opencode.json').write_text('{"agents":{"agent-prose-writer":{"model":"xdg/selected"}}}')
 preference('opencode','xdg/selected',XDG_CONFIG_HOME=str(xdg))
-for invalid in ('{"PRIVATE":', '{"agents":{"agent-project-rules-writer":{"model":null}}}',
-                '{"agents":{"agent-project-rules-writer":{"model":"PRIVATE/x","model":"PRIVATE/y"}}}',
-                '{"agents":{"agent-project-rules-writer":{"model":"{env:PRIVATE}"}}}'):
+for invalid in ('{"PRIVATE":', '{"agents":{"agent-prose-writer":{"model":null}}}',
+                '{"agents":{"agent-prose-writer":{"model":"PRIVATE/x","model":"PRIVATE/y"}}}',
+                '{"agents":{"agent-prose-writer":{"model":"{env:PRIVATE}"}}}'):
     oc.write_text(invalid)
     run(query_model,'OpenCode',cwd=first,HARNESS_PROSE_MODEL='ignored/fallback')
 preference('opencode',alias,extra=['--model',alias])
@@ -505,7 +509,7 @@ case "$JOB" in
     fail) exit 17 ;;
     work) printf 'updated\\n' >product ;;
     review)
-        [ "$3" = --agent ] && [ "$4" = agent-project-rules-writer ] || exit 19
+        [ "$3" = --agent ] && [ "$4" = agent-prose-writer ] || exit 19
         [ "$5" = --model ] && [ "$6" = 'openrouter/~deepseek/deepseek-flash-latest' ] || exit 18
         printf 'reviewed\\n' >product ;;
     draft)

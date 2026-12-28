@@ -122,13 +122,13 @@ See the [startup compatibility contract](prompts/prompts-features/03-harness-sta
 Use the short role with `harness-launch --role` and in profiles.
 OpenCode agents and `dsh` web presets use the full identifier:
 
-| Role | Harness identifier |
-|---|---|
-| `supervisor` | `agent-project-rules-supervisor` |
-| `planner` | `agent-project-rules-planner` |
-| `implementor` | `agent-project-rules-implementor` |
-| `writer` | `agent-project-rules-writer` |
-| `recorder` | `agent-project-rules-recorder` |
+| Role | Harness identifier | Model selection guidance |
+|---|---|---|
+| `supervisor` | `agent-project-supervisor` | Fast, reliable instruction following for routing and stop decisions. |
+| `planner` | `agent-project-planner` | Start fast; use stronger reasoning for ambiguous requirements and dependencies. |
+| `implementor` | `agent-project-implementor` | Prioritize code reasoning, accurate edits and tool use across files. |
+| `writer` | `agent-prose-writer` | Prioritize factual editing, exact command preservation and enough context for the pass-2 guidance and source documents. |
+| `recorder` | `agent-project-recorder` | Prefer a fast model that extracts evidence accurately and preserves commit IDs. |
 
 ### Select a model
 
@@ -146,7 +146,7 @@ Keep unrelated agents and entries used by older pinned launchers intact.
 For example, the previous Writer preference was:
 
 ```jsonc
-{ "agents": { "writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" } } }
+{ "agents": { "agent-project-rules-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" } } }
 ```
 
 Merge this entry for the updated launcher:
@@ -155,7 +155,7 @@ Merge this entry for the updated launcher:
 {
     "$schema": "https://opencode.ai/config.json",
     "agents": {
-        "agent-project-rules-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
+        "agent-prose-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
     }
 }
 ```
@@ -163,20 +163,24 @@ Merge this entry for the updated launcher:
 The launcher also reads `opencode.json` and honors an absolute `XDG_CONFIG_HOME`.
 Use a single consistent value across the two files.
 Only the selected `agents.<harness-id>.model` is copied into the private launch configuration.
-The updated launcher ignores bare agent names, even when the full identifier is missing.
+The updated launcher ignores bare and superseded names, even when the current identifier is missing.
 Project settings, the top-level default model, Markdown agents and provider credentials are outside this lookup.
 
-For `dsh`, put a complete `agent-default-model` row in `~/.dsh/profiles/headless/cordis.patch.yml` or `~/.dsh/profiles/web/cordis.patch.yml`:
+For `dsh`, inspect the `agent-default-model` row in `dsh --profile headless --dump-config` locally.
+Keep the full dump private.
+The launcher reads explicit patches only, so a built-in default alone will not select a model.
+For example, if you use the official DeepSeek provider, add or update this row in `~/.dsh/profiles/headless/cordis.patch.yml` for headless runs or `~/.dsh/profiles/web/cordis.patch.yml` for web sessions:
 
 ```yaml
 - id: agent-default-model
   config:
-    provider: beast
-    model: your-approved-model
+    provider: deepseek-official
+    model: deepseek-flash
 ```
 
-Replace the example with an approved provider and model from your catalog.
+Use a provider and model from your authenticated catalog.
 `dsh` shares this default across roles in that profile.
+For a different model on one worker, pass `--model provider/model` to that launcher invocation.
 An explicit row in `~/.dsh/cordis.patch.yml` takes precedence over the profile row.
 An absolute `DSH_HOME` replaces `~/.dsh`.
 Use the block layout above or a JSON patch array with literal strings.
@@ -192,7 +196,7 @@ harness-launch --dry-run --harness opencode --role planner --route code --model 
 harness-launch --dry-run --harness dsh --mode interactive --role writer --route documentation --pass 2 --model "$model"
 ```
 
-For the first preview, confirm that the command contains `--agent agent-project-rules-writer` and `--model` with the intended value before dispatch.
+For the first preview, confirm that the command contains `--agent agent-prose-writer` and `--model` with the intended value before dispatch.
 The default mode is `headless`.
 The saved episode can supply the route and writing pass.
 Repeat `--capability` or `--flavor` to select declared overlays explicitly and supply `--release-kind` for publishing.

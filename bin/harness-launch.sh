@@ -247,7 +247,7 @@ def render(options,version):
                       else episode.get('EPISODE_TYPE'))
     require(route,'specify --route or select an active episode')
     result=dict(x.split('=',1) for x in check(route,role,version))
-    agent_id='agent-project-rules-'+role
+    agent_id='agent-prose-writer' if role=='writer' else 'agent-project-'+role
     resolver='scripts/model_resolve.py'
     require_files([resolver])
     try:
