@@ -125,6 +125,26 @@ for i,draft in enumerate(drafts,1):
     assert result['stage']=='direct-revision' and result['status']=='pending_human_review'
     reject(revise,folder,i,drafts,count)
 reject(revise,folder,5,drafts,count)
+history = runpy.run_path('tools/interface-history.py')
+resume = history['slot']
+folder = tmp/'history'
+pairs = list(zip(drafts,notes))
+reject(resume,folder,1,pairs,count,True)
+reject(resume,folder,2,pairs,count)
+reject(resume,folder,1,pairs,lambda body:3841)
+for i,(draft,note) in enumerate(pairs,1):
+    body = history['payload'](i,draft,note)
+    s,u,a,f = body['messages']
+    first = r['payload'](verification['compose'](i,draft))['messages']
+    assert u==first[1] and s['content'].startswith(first[0]['content'])
+    assert s['content'].endswith(verification['compose'](i,draft,note)[0]['content'])
+    assert a==dict(role='assistant',content=note) and f['role']=='user'
+    assert '## Scoring' not in str(body) and '## Expected behavior' not in str(body)
+    if i>1: reject(resume,folder,i,pairs[::-1],count)
+    result = resume(folder,i,pairs,count)
+    assert result['estimated_text_tokens']==3000 and result['status']=='pending_human_review'
+    reject(resume,folder,i,pairs,count)
+reject(resume,folder,5,pairs,count)
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"

@@ -122,6 +122,7 @@
 * [x] Task 64M: compare the frozen and extended reviewer on [case 21](documents/16-appointment-comparison.md). Four reports returned; human assessment remains open.
 * [x] Task 64N: test [independent critique and revision](documents/17-interface-verification.md) on all four retained drafts. Masked assessment packets are ready.
 * [x] Task 64O: compare [direct revision](documents/18-direct-revision.md) with the originals and assisted revisions. Independent assessment of the 12 reports remains open.
+* [x] Task 64P: compare [reconstructed critique histories](documents/19-interface-history.md) with the three prior approaches. The 16-report assessment awaits human judgment.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
