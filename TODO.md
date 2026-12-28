@@ -89,6 +89,7 @@
 * [x] Task 43: use `agent-project-<role>` and `agent-prose-writer` and document model choices and `dsh` profile defaults.
 * [x] Task 44: ratify [domain-owned instructions and centralized orchestration](documents/04-agent-ownership.md) for five project and three prose agents.
 * [x] Task 45: implement independent project review and split prose drafting, review and editing. Portable and native scripted checks passed.
+* [x] Task 46: add the shared OpenCode model fallback after agent-specific settings. All 12 portable suites passed.
 * [ ] Review the separate development pins before adopting the split workflow. Obtain fresh behavioral evidence for the specialist agents.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [ ] Configure the `dsh` headless model before live dispatch. If adopting Task 43 for the pilot, approve and verify a new pin and migrate OpenCode preferences first.

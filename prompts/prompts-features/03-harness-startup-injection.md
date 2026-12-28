@@ -163,8 +163,9 @@ Preserve the original two-pass route for older guidance pins.
 Keep logical roles in profiles, prompt selection, permissions, episode state and `--role` arguments.
 Use the full harness ID for the sole OpenCode `agents` key, `default_agent` and headless `--agent`.
 Read `agents.<harness-id>.model` from global `opencode.json` and `opencode.jsonc` before switching to the private configuration home.
+Only if neither file specifies the agent model, check `agents.agent-defaults.model` across both files before the tier variable.
+Reject invalid or conflicting values at the selected level. Never dispatch `agent-defaults` or inherit its other fields.
 Ignore bare and superseded agent IDs even when the current ID is absent.
-Reject conflicting selections across these files.
 For `dsh`, use the full harness ID for the web preset and `preset-<harness-id>` for its Cordis row.
 Keep the headless persona independent of web preset selection.
 Read complete top-level `agent-default-model` provider and model pairs from the headless or web profile patch, followed by the home patch.

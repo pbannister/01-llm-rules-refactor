@@ -44,21 +44,29 @@ def json_config(text, comments=False):
 
 def opencode_model(agent_id):
     base = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'opencode'
-    selected = None
+    configs = []
     for suffix in ('json', 'jsonc'):
         text = read_config(base/('opencode.'+suffix))
         if text is None:
             continue
         config = json_config(text, comments=True)
-        agent = config.get('agents', {}).get(agent_id, {})
-        if not isinstance(agent, dict):
-            raise ValueError
-        if 'model' in agent:
+        configs.append(config.get('agents', {}))
+    # Resolve by specificity across both files before considering the shared default.
+    for key in (agent_id, 'agent-defaults'):
+        selected = None
+        for agents in configs:
+            agent = agents.get(key, {})
+            if not isinstance(agent, dict):
+                raise ValueError
+            if 'model' not in agent:
+                continue
             model = agent['model']
             if not isinstance(model, str) or (selected is not None and selected != model):
                 raise ValueError
             selected = model
-    return selected
+        if selected is not None:
+            return selected
+    return None
 
 
 def block_default(text):
@@ -124,7 +132,8 @@ def resolve_model(harness, agent_id, mode, tier, explicit=None):
     model = explicit
     source = '--model'
     if model is None:
-        source = 'OpenCode agents.'+agent_id+'.model' if harness == 'opencode' else 'dsh agent-default-model'
+        source = ('OpenCode agents.'+agent_id+'.model or agents.agent-defaults.model'
+                  if harness == 'opencode' else 'dsh agent-default-model')
         try:
             model = opencode_model(agent_id) if harness == 'opencode' else dsh_model(mode)
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError):

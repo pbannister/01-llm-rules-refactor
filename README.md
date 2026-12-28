@@ -140,7 +140,7 @@ OpenCode agents and `dsh` web presets use the full identifier:
 For previews and worker launches the first applicable preference wins:
 
 1. `--model provider/model` skips native preference lookup.
-2. OpenCode uses the selected agent's model and `dsh` uses the selected profile's explicit default, including home overrides.
+2. For OpenCode, the launcher checks `agents.<harness-id>.model`, then `agents.agent-defaults.model`. For `dsh` it uses the selected profile's explicit default, including home overrides.
 3. The provider-neutral role tier selects `HARNESS_FAST_MODEL`, `HARNESS_REASONING_MODEL` or `HARNESS_PROSE_MODEL`.
 
 If no preference exists, the launcher stops before rendering.
@@ -154,20 +154,22 @@ For example, the previous Writer preference was:
 { "agents": { "agent-project-rules-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" } } }
 ```
 
-Merge this entry for the updated launcher:
+To use one model for all eight agents, merge this entry into the global configuration:
 
 ```jsonc
 {
     "$schema": "https://opencode.ai/config.json",
     "agents": {
-        "agent-prose-writer": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
+        "agent-defaults": { "model": "openrouter/~deepseek/deepseek-flash-latest" }
     }
 }
 ```
 
 The launcher also reads `opencode.json` and honors an absolute `XDG_CONFIG_HOME`.
-Use a single consistent value across the two files.
-Only the selected `agents.<harness-id>.model` is copied into the private launch configuration.
+An explicit agent model in either file overrides the shared preference. Omit the agent's `model` field to inherit future changes.
+Conflicting values for the selected key across files stop the launch.
+`agent-defaults` is a launcher convention. OpenCode itself treats it as a named agent and uses top-level `model` for its global default.
+The launcher copies only the resolved model into the private configuration for the requested agent.
 The updated launcher ignores bare and superseded names, even when the current identifier is missing.
 Project settings, the top-level default model, Markdown agents and provider credentials are outside this lookup.
 

@@ -290,6 +290,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 
 - Use `prompts/prompts-tasks/43-agent-domains.md` for the revised agent IDs and keep the pilot's approved version explicit.
 - Use `prompts/prompts-tasks/44-agent-ownership.md` and `prompts/prompts-tasks/45-independent-reviews.md` for the separate eight-agent development candidate.
+- Use `prompts/prompts-tasks/46-agent-defaults.md` for the shared OpenCode model preference in subsequent builds.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

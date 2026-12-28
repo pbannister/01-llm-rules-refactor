@@ -45,3 +45,4 @@
 - `43-agent-domains.md` — Shorten harness IDs to use `project` and `prose` domains.
 - `44-agent-ownership.md` — Define eight responsibilities and centralized orchestration.
 - `45-independent-reviews.md` — Dispatch independent project review and split prose workers.
+- `46-agent-defaults.md` — Resolve a shared OpenCode model when an agent has no override.

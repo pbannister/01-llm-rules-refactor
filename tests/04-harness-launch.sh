@@ -381,6 +381,22 @@ preference('opencode','override/model',extra=['--model','override/model'])
 oc.with_suffix('.json').write_text('{"agents":{"agent-prose-writer":{"model":"PRIVATE/conflict"}}}')
 run(query_model,'OpenCode',cwd=first)
 oc.with_suffix('.json').unlink()
+defaults={'model':alias,'system':'PRIVATE_NATIVE','permissions':[{'action':'*','effect':'allow'}]}
+oc.write_text(json.dumps({'agents':{'agent-defaults':defaults,'agent-prose-writer':{}}}))
+for mode in ('interactive','headless'):
+    preference('opencode',alias,mode=mode,HARNESS_PROSE_MODEL='ignored/tier')
+preference('opencode',alias,flags=args[3:7])
+other_config=oc.with_suffix('.json')
+other_config.write_text('{"agents":{"agent-prose-writer":{"model":"specific/model"},"agent-defaults":{"model":"other/default"}}}')
+preference('opencode','specific/model')
+run([binary,'--dry-run','--harness','opencode',*args[3:7]],'agent-defaults',cwd=first)
+other_config.write_text('{"agents":{"agent-prose-writer":{"model":null}}}')
+run(query_model,'OpenCode',cwd=first)
+other_config.unlink()
+for bad in (None,{'model':None},{'model':'{env:PRIVATE}'}):
+    oc.write_text(json.dumps({'agents':{'agent-defaults':bad}}))
+    run(query_model,'agent-defaults',cwd=first,HARNESS_PROSE_MODEL='ignored/tier')
+preference('opencode','override/model',extra=['--model','override/model'])
 xdg=home/'custom config'
 (xdg/'opencode').mkdir(parents=True)
 (xdg/'opencode/opencode.json').write_text('{"agents":{"agent-prose-writer":{"model":"xdg/selected"}}}')
