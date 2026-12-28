@@ -102,6 +102,7 @@
 * [x] Task 56: specify exactly two review sections and diagnose invalid headings and missing work citations.
 * [x] Task 57: verify the [review format candidate](documents/03-candidate-verification.md#project-review-format--verified-2026-12-27) with unchanged guidance.
 * [x] Task 58: [repeat dsh case 15](documents/02-rule-ownership.md#task-58--project-reviewer-recheck-2026-12-27) once. The launcher accepted the report; retain the accuracy caveat for human review.
+* [x] Task 61: stage [interface design guidance](interface-dev/README.md), a walkthrough worksheet and separate first and follow-up requests for manual calibration.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.

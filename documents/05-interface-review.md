@@ -2,7 +2,15 @@
 
 **Working proposal.** Use this guide for a manual walkthrough today. The eight-agent launcher has no interface reviewer yet.
 
-The person using the product is the protagonist. They arrive in the middle of something: a colleague sent a contact card, a meeting starts in five minutes, and they need a phone number on their laptop. The product gets a small part in that story. Its job is to help the person reach a recognizable ending.
+Use the [design guidance](../interface-dev/README.md) and [worksheet](../interface-dev/checklist/interface-checklist.md) for ordinary reviews.
+For case 20, the facilitator keeps this document private and uses the two extracts below.
+
+## Opening principle
+
+The person using the product is the protagonist.
+They arrive in the middle of something: a colleague sent a contact card, a meeting starts in five minutes, and they need a phone number on their laptop.
+The product gets a small part in that story.
+Its job is to help the person reach a recognizable ending.
 
 **Before each consequential action, ask the person to predict what will happen. Afterwards, ask them to show what changed.** A mismatch is evidence worth investigating. When the reviewer is working alone, label predictions as hypotheses until someone tests them.
 
@@ -57,7 +65,26 @@ Candidate ID: `agent-interface-reviewer`. Evaluate this responsibility manually 
 
 ### First calibration exercise
 
-Use [case 20](../prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md) with two independent reviewers. Withhold the worked findings. Compare whether they identify the destination and partial-result problems, resist inventing keyboard behavior and propose checks that verify the saved data. Then supply the second trace. A reviewer should retire findings contradicted by new evidence. Record disagreements before deciding whether to add a ninth agent or an overlay.
+1. Run `python3 -IBS tools/interface-walkthrough.py initial` from the repository root.
+    Inspect the output and give a separate copy to each reviewer.
+    Withhold the guide, scoring criteria, example and follow-up.
+2. Collect both reports independently before running `python3 -IBS tools/interface-walkthrough.py follow-up`.
+    Give each person the new evidence and their own original report only.
+3. Save both revised reports before comparing them against the operator criteria.
+    Record whether each disagreement concerns an observed fact, its interpretation, its priority or a proposed remedy.
+
+### Facilitator notes for the second trace
+
+Use the [case 20 criteria](../prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md) after collecting both reports.
+The following example applies the worksheet to the supplied observations. It is a rehearsal, with no participant data.
+
+| Original concern | Update supported by the new evidence | What to check next |
+|---|---|---|
+| Wrong account | Resolved for this path: Local was visible, Lee appeared there and Work stayed unchanged. | Check that the correct number is available after reopening Lee from the ordinary contact list. Finding the name alone does not establish that the person can place the call. |
+| “Done” concealed partial success | The persistent counts account for all three entries. Sam's number survived. Recovery is still unverified. | Locate the failed entry, correct only that entry, retry and verify one copy of Lee, the original Sam and one newly added contact. |
+| Keyboard and announcement behavior unknown | The keyboard activated Import and the result announced counts. The trace stops before any retry. | Trace focus into the error detail, through correction and back to the result. Check the announcement of the revised counts. |
+
+Use synthetic contacts only. Stop before initiating a call.
 
 Choose a separate agent if independent walkthroughs need distinct evidence, permissions or report ownership. If a project review with the same access and report can answer the questions reliably, test a UI capability overlay first.
 

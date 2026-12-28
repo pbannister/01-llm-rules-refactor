@@ -15,6 +15,7 @@
 - `prompts/prompts-roles/` — mutually exclusive role rule files (`00-rules-supervisor.md`, `10-rules-planner.md`, `20-rules-implementor.md`, `30-rules-writer.md`, `40-rules-recorder.md`).
 - `profiles/` — named startup profile definitions (`code-standard.yaml`, `docs-only.yaml`, `full-stack.yaml`).
 - `guidance-dev/agents/` — staged prose agent modules for the separate development guidance bundle.
+- `interface-dev/` — local interface guidance, worksheet and source notes for manual review, outside both bundles.
 - `prompts/prompts-capabilities/` — optional capability overlays (`capabilities-artifacts/`, `capabilities-execution/`).
 - `prompts/prompts-flavors/` — language-specific overlays loaded only for the Implementor role.
 - `prompts/prompts-gates/` — gate index and definitions, with human-scored cases under `gates-behavior/`, excluded from distributed prompts.
