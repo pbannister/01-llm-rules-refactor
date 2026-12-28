@@ -12,6 +12,7 @@ The plain `initial` and `follow-up` commands retain the original manual packets.
 The pilot role and both packet variants remain frozen. For a new manual review use the worksheet's [before and after comparison](checklist/interface-checklist.md#account-for-each-affected-object) and [recovery guidance](guidance/05-errors-and-recovery.md#reconstruct-the-change). These additions are outside the pilot messages.
 The [experimental extension](agents/interface-reviewer-extension.md) follows the frozen role in a separate comparison. It has no effect on the original reviewer or any registered agent.
 For the independent verification experiment, a fresh session uses the [evidence review](agents/interface-verifier.md) to critique one draft. A separate session receives the original reviewer instructions with the [revision assignment](agents/interface-revision.md), the same source, the draft and its own notes. Both stages are advisory.
+The [direct revision assignment](agents/interface-direct-revision.md) gives the same checklist to a reviser working from the original draft and source alone.
 
 **Start with the [walkthrough checklist](checklist/interface-checklist.md).**
 Write down one real goal, follow it to a usable result, then interrupt the journey and try to finish it again.

@@ -76,3 +76,4 @@
 - `64l-horizontal-results.md` — Compare the four pinned message sequences under cumulative spending controls.
 - `64m-appointment-comparison.md` — Compare frozen and extended reviewer instructions on an interrupted appointment change.
 - `64n-interface-verification.md` — Critique and revise the four retained appointment reviews independently.
+- `64o-direct-revision.md` — Compare direct checklist revision with separate critique and revision.

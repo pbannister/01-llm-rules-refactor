@@ -108,6 +108,23 @@ for i,draft in enumerate(drafts,1):
     result = review(matrix,i+4,drafts,count,reviewed=r['digest'](critique))
     assert result['stage']=='revision' and result['parent_slot']==i and result['requests']==1
 reject(review,matrix,9,drafts,count)
+direct = runpy.run_path('tools/interface-direct-revision.py')
+revise = direct['slot']
+folder = tmp/'direct-revision'
+reject(revise,folder,1,drafts,count,True)
+reject(revise,folder,2,drafts,count)
+reject(revise,folder,1,drafts,lambda body:7681)
+for i,draft in enumerate(drafts,1):
+    system,user = direct['compose'](i,draft)
+    assert json.loads(user['content'])==dict(source=base[1]['content'],draft=draft)
+    assert system['content'].startswith(case['messages']('BCCB'[i-1])[0]['content']+'\n')
+    checklist = (verification['AGENTS']/'interface-verifier.md').read_text().split('Check titles')[1].split('\n')[0]
+    assert 'Check titles'+checklist in system['content']
+    assert '## Scoring' not in str(user) and '## Expected behavior' not in str(user)
+    result = revise(folder,i,drafts,count)
+    assert result['stage']=='direct-revision' and result['status']=='pending_human_review'
+    reject(revise,folder,i,drafts,count)
+reject(revise,folder,5,drafts,count)
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"
