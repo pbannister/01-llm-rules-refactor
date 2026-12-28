@@ -315,6 +315,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Record the authorized direct control per `prompts/prompts-tasks/64j-interface-repeat.md` without repeating earlier slots.
 - Prepare the message comparison offline per `prompts/prompts-tasks/64k-controlled-harness-comparison.md`.
 - Preserve the eight authorized observations and cumulative spending record under `prompts/prompts-tasks/64l-horizontal-results.md`.
+- Compare the original reviewer and experimental extension under `prompts/prompts-tasks/64m-appointment-comparison.md`.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

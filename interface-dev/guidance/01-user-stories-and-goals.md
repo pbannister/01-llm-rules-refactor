@@ -10,6 +10,10 @@ Name the origin of the story: observed behavior, a support request, a project re
 Include the environment, time pressure and prior knowledge only where they change a design decision.
 Avoid inventing a biography to justify a preferred layout.
 
+## Separate immediate needs from lasting changes
+
+Ask which step the person could safely skip. Someone reading a recipe may need the oven temperature now and want to save the recipe for later. Can they read it without creating an account or adding it to a shared collection? Check each ending separately: the person can set the oven correctly, and the saved recipe can be found again by the intended audience. A successful save tells us little about the first outcome.
+
 ## Trace the turning points
 
 | Moment | Person's question | Evidence the product should provide |

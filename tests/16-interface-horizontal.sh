@@ -61,6 +61,24 @@ for n,arm in enumerate(m['ORDER'],1):
     reject(slot,root,n,True)
 assert len(calls)==8
 reject(slot,root,9)
+
+case = runpy.run_path('tools/interface-appointment.py')
+base,extended = [case['messages'](v) for v in 'BC']
+assert base[1]==extended[1] and base[0]['content']==r['walk']['reviewer']()
+assert extended[0]['content'].startswith(base[0]['content']+'\n')
+for word in ('Morgan','R17','Household','appointment','North Clinic','Sam','Lee'):
+    assert word not in extended[0]['content']
+for word in ('Expected behavior','Scoring','Failing signals','## Requires'):
+    assert word not in str(extended)
+trial = case['slot']
+dest = tmp/'appointment'
+reject(trial,dest,1,True)
+reject(trial,dest,2)
+for i,v in enumerate('BCCB',1):
+    rec = trial(dest,i)
+    assert rec['status']=='pending_human_review' and rec['body_sha256']==case['PINS'][v]
+    reject(trial,dest,i)
+reject(trial,dest,5)
 PY
 cleanup_scratch_dir
 pass_test "$TEST_NAME"
