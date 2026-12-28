@@ -4,6 +4,8 @@ set -eu
 cd "$PROJECT_ROOT"
 python3 -IBS - <<'PY'
 from pathlib import Path
+import hashlib
+import json
 import re
 import subprocess
 
@@ -47,6 +49,20 @@ assert not any(line.startswith(('interface-dev/', 'prompts/prompts-gates/', 'doc
 
 cmd = ['python3','-IBS','tools/interface-walkthrough.py']
 first, second = [subprocess.check_output(cmd+[stage], text=True) for stage in ('initial','follow-up')]
+assert hashlib.sha256(first.encode()).hexdigest() == '6dea3e6dc008d7d3c85f2fe44964d7c8378431c373a12e9de16efc3895e6d2bc'
+assert hashlib.sha256(second.encode()).hexdigest() == '4030a271345dd42552c39432d22d7035b8ed0daed56de14563ea8bc0a7ada3da'
+role = subprocess.check_output(cmd+['role']).decode()
+assert role == (draft/'agents/interface-reviewer.md').read_text() and '(agents/interface-reviewer.md)' in index
+assert not re.search(r'\b(Lee|Sam|import|scoring|facilitator|case 20|rubric)\b',role,re.I)
+for variant in ('A', 'B'):
+    args = cmd+['--variant',variant,'initial']
+    raw = subprocess.check_output(args)
+    assert raw == subprocess.check_output(args)
+    expected = [{'role':'system','content':role}] if variant=='B' else []
+    assert json.loads(raw) == expected + [{'role':'user','content':first}]
+for args in (['--variant','B','follow-up'], ['--variant','C','initial'], ['--variant','B','initial','extra']):
+    error = subprocess.run(cmd+args,capture_output=True)
+    assert error.returncode and not error.stdout
 case = Path('prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md').read_text()
 assert first.endswith(case.split('```text\n')[1].split('```')[0])
 assert first.count('- **') == 6 and 'A new trace' not in first and 'duplicate skipped' not in first
@@ -58,7 +74,9 @@ for output in (first,second):
 invalid = subprocess.run(cmd+['all'], capture_output=True)
 assert invalid.returncode and not invalid.stdout
 import runpy
-continuation = runpy.run_path(cmd[-1])['continuation']
+module = runpy.run_path(cmd[-1])
+continuation = module['continuation']
+assert module['messages']('B','follow-up','Review A') == [dict(role='system',content=role),dict(role='user',content=continuation('Review A')+'\n')]
 for bad in (' ', '<｜DSML｜ calls>','<tool_call>example</tool_call>'):
     try:
         continuation(bad)

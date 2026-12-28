@@ -1,4 +1,5 @@
 """Print one stage of the manual contact-import exercise without its answer key."""
+import json
 from pathlib import Path
 import re
 import sys
@@ -14,6 +15,8 @@ def extract(text, start, end):
 
 
 def packet(stage):
+    if stage not in ('initial', 'follow-up'):
+        raise ValueError('invalid stage')
     root = Path(__file__).resolve().parents[1]
     case = (root / 'prompts/prompts-gates/gates-behavior/20-interface-reviewer-contact-import.md').read_text()
     setup = extract(case, '\n## Requires\n', '\n## Task given to the agent\n')
@@ -35,24 +38,60 @@ def packet(stage):
     return f'# Interface walkthrough\n\n{opening}\n\n{questions}\n\n## Request\n\n{match[1]}'
 
 
-def continuation(report):
+def validate_report(report):
     # A facilitator still checks relevance and confirms the reviewer identity.
     if not report.strip() or re.search(r'<(?:｜|\|)DSML(?:｜|\|)|<tool_call\b', report, re.I):
         raise ValueError('empty report or tool markup; withhold follow-up')
+
+
+def continuation(report):
+    validate_report(report)
     return 'Your previous report:\n\n' + report + '\n\nFollow-up:\n' + packet('follow-up')
 
 
+def reviewer():
+    path = Path(__file__).resolve().parents[1] / 'interface-dev/agents/interface-reviewer.md'
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('missing reviewer')
+    text = path.read_bytes().decode('utf-8')
+    if not text.strip():
+        raise ValueError('empty reviewer')
+    return text
+
+
+def messages(variant, stage, report=None):
+    if variant not in ('A', 'B') or stage not in ('initial', 'follow-up'):
+        raise ValueError('invalid comparison')
+    if (stage == 'initial') != (report is None):
+        raise ValueError('only follow-up requires a prior report')
+    text = packet(stage) if report is None else continuation(report)
+    result = [{'role': 'user', 'content': text + '\n'}]
+    if variant == 'B':
+        result.insert(0, {'role': 'system', 'content': reviewer()})
+    return result
+
+
+def render(args):
+    if args == ['role']:
+        return reviewer()
+    variant = None
+    if args[:1] == ['--variant'] and len(args) >= 3:
+        variant, args = args[1], args[2:]
+    report = None
+    if len(args) == 2 and args[0] == 'follow-up':
+        path = Path(args[1])
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('expected a regular report file')
+        report = path.read_bytes().decode('utf-8')
+    elif args not in (['initial'], ['follow-up']):
+        raise ValueError('expected role or [--variant A|B] initial|follow-up [REPORT]')
+    if variant is not None:
+        return json.dumps(messages(variant, args[0], report), ensure_ascii=False, separators=(',', ':')) + '\n'
+    return (continuation(report) if report is not None else packet(args[0])) + '\n'
+
+
 if __name__ == '__main__':
-    attach = len(sys.argv) == 3 and sys.argv[1] == 'follow-up'
-    if not attach and sys.argv[1:] not in (['initial'], ['follow-up']):
-        sys.exit('usage: python3 tools/interface-walkthrough.py initial | follow-up [REPORT]')
     try:
-        if attach:
-            path = Path(sys.argv[2])
-            if path.is_symlink() or not path.is_file():
-                raise ValueError('expected a regular report file')
-            print(continuation(path.read_bytes().decode('utf-8')))
-        else:
-            print(packet(sys.argv[1]))
+        sys.stdout.buffer.write(render(sys.argv[1:]).encode('utf-8'))
     except (OSError, ValueError) as error:
         sys.exit(f'Cannot isolate exercise: {error}')

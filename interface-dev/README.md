@@ -3,6 +3,13 @@
 Use this working draft when sketching a flow, inspecting an implementation or planning a usability session.
 The material is local to this repository and has no effect on agent permissions or startup.
 
+The [evidence-only reviewer](agents/interface-reviewer.md) is a portable instruction draft for a single text response.
+From the repository root, run `python3 -IBS tools/interface-walkthrough.py role` to inspect it separately.
+Use `python3 -IBS tools/interface-walkthrough.py --variant A initial` for the original user message or `--variant B initial` to prepend the role as a separate system message.
+Both commands print offline JSON message arrays.
+Use `follow-up REPORT` in place of `initial` only after checking that the report belongs to this reviewer and addresses the assignment.
+The plain `initial` and `follow-up` commands retain the original manual packets.
+
 **Start with the [walkthrough checklist](checklist/interface-checklist.md).**
 Write down one real goal, follow it to a usable result, then interrupt the journey and try to finish it again.
 Use the [report template](checklist/interface-review.md) to share the evidence and prioritized findings.
