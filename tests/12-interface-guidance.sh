@@ -11,7 +11,7 @@ draft = Path('interface-dev')
 modules = sorted((draft/'guidance').glob('*.md'))
 assert [f.name[:3] for f in modules] == [f'{n:02}-' for n in range(9)]
 index = (draft/'README.md').read_text()
-for f in [*modules, draft/'checklist/interface-checklist.md', draft/'references/sources.md']:
+for f in [*modules, draft/'checklist/interface-checklist.md', draft/'references/sources.md', draft/'references/foundations.md']:
     assert f'({f.relative_to(draft)})' in index and f.is_file(), f
 for f in draft.rglob('*.md'):
     text = f.read_text()

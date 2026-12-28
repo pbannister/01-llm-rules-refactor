@@ -6,10 +6,12 @@ Use the source appropriate to the claim: historical work explains a design idea,
 
 ## How the ideas developed
 
+See the [research walkthrough](foundations.md) for practical tests and limits, including Fitts on movement, Miller on memory, Card and colleagues on skilled performance, Hutchins and colleagues on directness and Wagemans and colleagues on perceptual grouping.
+
 | Source | Application in this draft |
 |---|---|
 | D. L. Parnas, [On the Use of Transition Diagrams in the Design of a User Interface for an Interactive Computer System](https://www.semanticscholar.org/paper/1f8a6f774f3baed6b8c7c84a47344b394fbdc6a7), 1969 | [Interaction and feedback](../guidance/04-interaction-and-feedback.md): make alternative states and escape paths explicit. |
-| Ben Shneiderman, [Direct Manipulation: A Step Beyond Programming Languages](https://www.cs.umd.edu/users/ben/papers/Shneiderman1983Direct.pdf), 1983 | [Principles](../guidance/00-principles.md): keep the object visible and give people immediate evidence of incremental changes. |
+| Ben Shneiderman, [Direct Manipulation: A Step Beyond Programming Languages](https://doi.org/10.1109/MC.1983.1654471), 1983 | [Principles](../guidance/00-principles.md): keep the object visible and give people immediate evidence of incremental changes. |
 | Ben Shneiderman, [The Eight Golden Rules of Interface Design](https://www.cs.umd.edu/users/ben/goldenrules.html), first list 1985, linked account based on the 2016 edition | [Information architecture](../guidance/02-information-architecture.md), [recovery](../guidance/05-errors-and-recovery.md) and [navigation](../guidance/07-navigation-and-continuity.md): reduce memory demands, support reversal and make completion apparent. |
 | Donald A. Norman, *The Psychology of Everyday Things*, 1988 | [People and goals](../guidance/01-user-stories-and-goals.md): compare intended action, perceived controls and interpreted results. |
 | Brenda Laurel, *Computers as Theatre*, 1991 | [Principles](../guidance/00-principles.md): follow the person's agency and the consequences of choices across time. |

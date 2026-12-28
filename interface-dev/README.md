@@ -20,6 +20,7 @@ A beautiful confirmation page alone cannot answer that question.
 | What should survive a detour? | [07 · Navigation and continuity](guidance/07-navigation-and-continuity.md) |
 | What evidence would settle a finding? | [08 · Evaluation](guidance/08-evaluation-and-testing.md) |
 
+The [research walkthrough](references/foundations.md) follows a single appointment change through perception, memory, action and recovery.
 The [source notes](references/sources.md) distinguish historical design ideas from technical requirements.
 Follow the project's applicable accessibility requirements and the conventions of its target platform.
 Use the writing publisher's guidance for wording, terminology and message construction.
