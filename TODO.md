@@ -87,6 +87,8 @@
 
 * [x] Pilot the minimal `AGENTS.md` manifest and installed launcher in an isolated `gnome-vcard-integration` worktree. See [preflight results](records/01-pilot-outcome.md).
 * [x] Task 43: use `agent-project-<role>` and `agent-prose-writer` and document model choices and `dsh` profile defaults.
+* [x] Task 44: ratify [domain-owned instructions and centralized orchestration](documents/04-agent-ownership.md) for five project and three prose agents.
+* [ ] Task 45: implement and verify independent project review and split prose drafting, review and editing in the development framework.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [ ] Configure the `dsh` headless model before live dispatch. If adopting Task 43 for the pilot, approve and verify a new pin and migrate OpenCode preferences first.
 * [ ] Run code, documentation and mixed episodes on both harnesses with the Phase 5 bundles, verify every applicable gate and record the comparative results in `records/`.

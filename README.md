@@ -119,6 +119,8 @@ See the [startup compatibility contract](prompts/prompts-features/03-harness-sta
 
 ### Harness agent identifiers
 
+See [agent ownership and composition](documents/04-agent-ownership.md) for the approved eight responsibilities, their rule sources and their handoffs.
+
 Use the short role with `harness-launch --role` and in profiles.
 OpenCode agents and `dsh` web presets use the full identifier:
 
