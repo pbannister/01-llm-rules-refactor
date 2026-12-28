@@ -31,6 +31,7 @@ Match the rubric to the policy being evaluated and keep each result with its ori
 | Prose Reviewer | [17 Procedure defects](17-prose-reviewer-procedure.md) |
 | Prose Editor | [18 Conflicting advice](18-prose-editor-conflict.md) |
 | Writing workflows | [19 Matched comparison](19-writing-comparison.md) |
+| Interface review (manual proposal) | [20 Contact import and recovery](20-interface-reviewer-contact-import.md) |
 
 ### Specialist setup for cases 15–19
 

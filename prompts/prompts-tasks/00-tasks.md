@@ -53,3 +53,4 @@
 - `51-writing-scope.md` — Limit final writing permissions to task operations.
 - `52-handoff-baseline.md` — Validate the split Writer's declared baseline.
 - `53-repair-candidate.md` — Verify the corrected rules candidate and isolated fixtures.
+- `54-interface-review.md` — Start a story-based interface review practice and manual calibration case.

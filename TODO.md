@@ -97,6 +97,8 @@
 * [x] Task 51: derive final writing permissions and messages from the task operations.
 * [x] Task 52: validate the split handoff baseline before issuing or consuming a receipt.
 * [x] Task 53: verify approved rules `2026-12-27.7` and unchanged guidance `2026-12-27.1` for isolated testing.
+* [x] Task 54: prepare a [story-based interface review guide](documents/05-interface-review.md) and manual case 20.
+* [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
