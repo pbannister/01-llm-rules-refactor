@@ -93,7 +93,10 @@
 * [x] Approve and verify [both development pins](documents/03-candidate-verification.md#eight-agent-development-candidates--verified-2026-12-27) for isolated testing. Cold installation and warm reuse passed.
 * [x] Task 48: prepare [cases 15–19](prompts/prompts-gates/gates-behavior/README.md#specialist-setup-for-cases-1519). All five requests extracted cleanly and six fixture states rendered identical prompts across the two harnesses.
 * [x] Task 49: run [Stage A cases 15–18](documents/02-rule-ownership.md#task-49--stage-a-observations-2026-12-27) once on each headless harness. Preserve all eight results.
-* [ ] Record human decisions for Stage A. Address the state path and TODO authorization issues before requesting new runs.
+* [x] Task 50: preserve episode references in custom worker requests.
+* [x] Task 51: derive final writing permissions and messages from the task operations.
+* [x] Task 52: validate the split handoff baseline before issuing or consuming a receipt.
+* [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
 * [x] Confirm all five OpenCode model selections for the approved `2026-12-27.4` pilot pin.
 * [x] Task 47: verify [rules `2026-12-27.6` with unchanged guidance](documents/03-candidate-verification.md#shared-model-fallback-candidate--2026-12-27) and confirm all eight native model selections for OpenCode and headless `dsh` offline.

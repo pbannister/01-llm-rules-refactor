@@ -111,6 +111,8 @@ Return the declared create or modify target and include the configured TODO only
 Use this same list in the assignment and adapter policies. The query grants no phase transition.
 
 `resume --writing split` may set `WRITE_MODE=split` only on entry to writing.
+For split writing, require the exact full `WRITE_BASE=` state line once at the start of handoff.md followed by nonblank content.
+The launcher supplies this format. Verify before issuing the draft receipt and when reading review inputs. Preserve the original two-pass handoff format.
 In split pass 2, require `agent-review` before the Editor can finalize the target.
 In outcome recording allow optional project review before the Recorder runs.
 Permit each reviewer to write only the designated report under the current ignored episode directory.

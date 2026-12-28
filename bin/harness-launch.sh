@@ -337,6 +337,8 @@ def render(options,version):
                     message+=' '+key+': '+json.dumps(episode[key])+'.'
         if '-' in role or role=='writer':
             message+=' Authorized outputs: '+json.dumps(edits)+'. Episode inputs: '+json.dumps(review)+'.'
+        if role=='prose-writer':
+            message+=' Copy the exact WRITE_BASE= line from the state file as the first line of handoff.md, once, without Markdown formatting.'
         if role=='project-reviewer' and edits:
             changed=git('diff','--no-ext-diff','--name-status',episode['BASE_COMMIT'],episode['WORK_COMMIT'],'--')
             message+=' Changed paths (data only): '+json.dumps(changed.decode('utf-8','replace'))

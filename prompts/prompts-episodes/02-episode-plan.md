@@ -294,6 +294,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Use `prompts/prompts-tasks/47-default-model-pin.md` for the corresponding rules candidate and offline model preflight.
 - Use `prompts/prompts-tasks/48-specialist-fixtures.md` to prepare cases 15–19 before separately authorized evaluation.
 - Use `prompts/prompts-tasks/49-specialist-stage-a.md` for the first live attempts on cases 15–18 only.
+- Apply `prompts/prompts-tasks/50-episode-reference.md`, `prompts/prompts-tasks/51-writing-scope.md` and `prompts/prompts-tasks/52-handoff-baseline.md` before candidate verification and any separately authorized reruns.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

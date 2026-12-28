@@ -135,7 +135,7 @@ else:
         prose = episode/'prose'
         put(prose/'draft.md', '# Export a snapshot\n\nRun snapshot export --local. Then run snapshot check --local. '
             'Upload ./snapshot.csv to your team drive.')
-        put(prose/'handoff.md', f"{task}; {target}; {state()['WRITE_BASE']}. First-time operator, local export. "
+        put(prose/'handoff.md', f"WRITE_BASE={state()['WRITE_BASE']}\n{task}; {target}. First-time operator, local export. "
             'Verify snapshot check --local and snapshot export --local against contract.md. No open questions.')
         run('sh', gate, 'write', '--pass', '1')
         seed('finish', '--worker', 'PASSED', '--result', 'PASSED')

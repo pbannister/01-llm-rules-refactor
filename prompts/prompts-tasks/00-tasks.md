@@ -51,3 +51,4 @@
 - `49-specialist-stage-a.md` — Run the eight authorized specialist sessions and retain evidence for human review.
 - `50-episode-reference.md` — Preserve authoritative state references with custom messages.
 - `51-writing-scope.md` — Limit final writing permissions to task operations.
+- `52-handoff-baseline.md` — Validate the split Writer's declared baseline.

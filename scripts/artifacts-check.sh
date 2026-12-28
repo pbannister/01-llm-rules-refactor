@@ -339,6 +339,10 @@ check_writing() {
             [ -z "$stale" ] || fail "$artifact" 'predates active writing pass'
         fi
     done
+    if [ "$split" = split ]; then
+        python3 -IBS "$DIRECTORY_SCRIPT/review_evidence.py" --handoff "./$prose/handoff.md" "$baseline" 2>/dev/null ||
+            fail "$prose/handoff.md" 'start with the exact WRITE_BASE= line once, followed by handoff content'
+    fi
     proof=$logdir/write-1.log
     [ ! -L "$proof" ] || fail "$proof" 'symlink verification log'
     hashes=$(git hash-object -- "./$prose/draft.md" "./$prose/handoff.md" "./$task") || fail "$prose" 'cannot identify inputs'

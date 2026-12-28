@@ -530,7 +530,7 @@ case "$JOB" in
         [ "$4" = agent-prose-writer ] || exit 21
         mkdir -p logs/harness/split/prose
         printf 'Draft.\\n' >logs/harness/split/prose/draft.md
-        printf 'Source.\\n' >logs/harness/split/prose/handoff.md ;;
+        printf 'WRITE_BASE=%s\\nSource.\\n' "$(git rev-parse HEAD)" >logs/harness/split/prose/handoff.md ;;
     split-review)
         [ "$4" = agent-prose-reviewer ] || exit 22
         printf '## Evidence\\nDraft.\\n## Findings\\nCheck terminology.\\n' >logs/harness/split/prose/review.md ;;
@@ -635,6 +635,19 @@ workflow('verify-plan')
 assert workflow('resume','--target','product','--writing','split')['WRITE_MODE']=='split'
 workflow('agent-review',error=True)
 oc.write_text(json.dumps({'agents':{'agent-prose-writer':{'model':alias},'agent-prose-editor':{'model':'fixture/editor'}}}))
+prose=active.parent/'split/prose'
+prose.mkdir(parents=True)
+(prose/'draft.md').write_text('Draft.\n')
+line='WRITE_BASE='+dict(x.split('=',1) for x in active.read_text().splitlines())['WRITE_BASE']+'\n'
+for bad in ('Source.\n','WRITE_BASE=/tmp/example\nSource.\n','WRITE_BASE='+'a'*40+'\nSource.\n',
+            line, line+line+'Source.\n'):
+    (prose/'handoff.md').write_text(bad)
+    run(['sh',rules/'scripts/artifacts-check.sh','write','--pass','1'],'exact WRITE_BASE=',cwd=first,**approved)
+    assert not (prose.parent/'write-1.log').exists()
+for harness in ('opencode','dsh'):
+    cmd=[binary,'--dry-run','--harness',harness,'--role','prose-writer','--model','fixture/model','--message','Draft.']
+    message=shlex.split(subprocess.check_output(cmd,cwd=first,env=approved,stderr=subprocess.PIPE).decode())[-1]
+    assert 'active-episode.env' in message and 'exact WRITE_BASE=' in message and line.strip() not in message
 assert workflow('agent-write',job='split-draft')['WRITE_PASS']=='2'
 workflow('agent-write',job='split-edit',error=True)
 workflow('interactive','--role','writer',error=True)
@@ -655,7 +668,6 @@ original_task=taskfile.read_text()
 taskfile.write_text(original_task.replace('Inspect:', 'Modify:').replace('| inspect |','| modify |'))
 run(cmd,'committed writing scope',cwd=first,**approved)
 taskfile.write_text(original_task)
-prose=active.parent/'split/prose'
 assert workflow('agent-review',error=True)['STATUS']=='FAILED'
 assert not (prose/'review.md').exists()
 workflow('retry')
