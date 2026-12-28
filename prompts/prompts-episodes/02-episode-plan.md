@@ -320,6 +320,7 @@ Validate the multi-role workflow end-to-end in an isolated git worktree of one r
 - Compare direct revision with both prior approaches per `prompts/prompts-tasks/64o-direct-revision.md`.
 - Test reconstructed critique conversations per `prompts/prompts-tasks/64p-interface-history.md`.
 - Evaluate counterexample-based verification per `prompts/prompts-tasks/64q-counterexample-verification.md`.
+- Compare executable conditions and reviewer explanations per `prompts/prompts-tasks/64r-interface-states.md`.
 - Create an isolated worktree on a chosen pilot repository, replace its verbose `AGENTS.md` with the minimal manifest, run the multi-role cycle under `bin/harness-launch.sh`, and record findings in `records/01-pilot-outcome.md`.
 
 ## EPISODE-FILES

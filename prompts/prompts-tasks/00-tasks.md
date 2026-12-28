@@ -79,3 +79,4 @@
 - `64o-direct-revision.md` — Compare direct checklist revision with separate critique and revision.
 - `64p-interface-history.md` — Revise with the retained critique as the preceding assistant reply.
 - `64q-counterexample-verification.md` — Compare counterexample instructions across appointment and file-transfer drafts.
+- `64r-interface-states.md` — Enumerate synthetic transitions and compare explanations with and without traces.

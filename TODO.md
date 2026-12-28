@@ -124,6 +124,7 @@
 * [x] Task 64O: compare [direct revision](documents/18-direct-revision.md) with the originals and assisted revisions. Independent assessment of the 12 reports remains open.
 * [x] Task 64P: compare [reconstructed critique histories](documents/19-interface-history.md) with the three prior approaches. The 16-report assessment awaits human judgment.
 * [x] Task 64Q: compare [counterexample-based verification](documents/20-counterexample-verification.md) across two domains. Twelve critiques await independent assessment.
+* [x] Task 64R: test [bounded state models and reviewer explanations](documents/21-interface-states.md). Human assessment remains open.
 * [ ] Calibrate the interface walkthrough with two independent reviewers before deciding on a new agent or capability overlay.
 * [ ] Record human decisions for Stage A. Keep the original evidence when testing repairs.
 * [ ] Obtain separate authorization and human decisions for the matched case 19 comparison.
