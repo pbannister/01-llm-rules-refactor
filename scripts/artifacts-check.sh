@@ -22,6 +22,13 @@ for arg do
     esac
 done
 phase=${1:-usage}
+# Internal read-only permission query. It never issues a gate result or receipt.
+scope_only=no
+if [ "$phase" = writing-scope ]; then
+    [ "$json" = 0 ] && [ "$#" = 3 ] && [ "$2" = --root ] || exit 1
+    scope_only=yes
+    phase=write
+fi
 if [ "$phase" = implement ]; then test_result=PENDING; fi
 if [ "$json" -gt 0 ]; then exec 3>&1; fi
 
@@ -107,10 +114,6 @@ case "$status" in
 esac
 logdir=./$state/$id
 [ ! -L "$logdir" ] || fail "$logdir" 'symlink episode directory'
-if [ -n "$reviewed" ] || { [ "$split" = split ] && [ "$pass" = 2 ]; }; then
-    python3 -IBS "$DIRECTORY_SCRIPT/review_evidence.py" "$state" "$episode" 2>/dev/null ||
-        fail review 'missing or stale independent review'
-fi
 
 nonempty() {
     [ -f "./$1" ] && [ ! -L "./$1" ] && grep -q '[^[:space:]]' "./$1" ||
@@ -438,6 +441,16 @@ if [ "$phase" = implement ] || [ "$phase" = write ]; then
     base=$(resolve "$base")
     git --literal-pathspecs diff --quiet "$base" -- "$task" || fail "$task" 'task changed since BASE_COMMIT'
     git cat-file -e "$base:$task" 2>/dev/null || fail "$task" 'task missing at BASE_COMMIT'
+fi
+if [ "$scope_only" = yes ]; then
+    case "$(operation "$target")" in create|modify) ;; *) fail "$target" 'undeclared writing target' ;; esac
+    printf '%s\n' "$target"
+    if [ "$(operation "$todo")" = modify ]; then printf '%s\n' "$todo"; fi
+    exit 0
+fi
+if [ -n "$reviewed" ] || { [ "$split" = split ] && [ "$pass" = 2 ]; }; then
+    python3 -IBS "$DIRECTORY_SCRIPT/review_evidence.py" "$state" "$episode" 2>/dev/null ||
+        fail review 'missing or stale independent review'
 fi
 case "$phase" in
     plan) ;;

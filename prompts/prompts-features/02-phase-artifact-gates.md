@@ -105,6 +105,11 @@ Never advance on failure, discard work to establish a baseline, or reuse an epis
 
 ### Independent review evidence
 
+For both writing workflows, derive final document permissions from the gate's validated task operations.
+The internal `writing-scope --root DIR` query requires a pass-2 writing state and a task unchanged from BASE_COMMIT.
+Return the declared create or modify target and include the configured TODO only for an explicit modify operation.
+Use this same list in the assignment and adapter policies. The query grants no phase transition.
+
 `resume --writing split` may set `WRITE_MODE=split` only on entry to writing.
 In split pass 2, require `agent-review` before the Editor can finalize the target.
 In outcome recording allow optional project review before the Recorder runs.

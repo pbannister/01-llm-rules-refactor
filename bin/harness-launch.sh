@@ -287,9 +287,16 @@ def render(options,version):
     if (role=='writer' or role.startswith('prose-')) and 'TARGET_FILE' in episode:
         prose=state+'/'+episode['EPISODE_ID']+'/prose/'
         draft=role=='prose-writer' or writing=='1'
-        edits=[prose+'draft.md',prose+'handoff.md'] if draft else [episode['TARGET_FILE'],config['TODO_FILE']]
-        if role=='prose-reviewer':
+        if draft:
+            edits=[prose+'draft.md',prose+'handoff.md']
+        elif role=='prose-reviewer':
             edits=[prose+'review.md']
+        else:
+            require_files(['scripts/artifacts-check.sh'])
+            scope=helper('artifacts-check.sh','check committed writing scope',prefix=('writing-scope',))
+            edits=scope.decode().removesuffix('\n').split('\n')
+            target=episode['TARGET_FILE']
+            require(edits in ([target],[target,config['TODO_FILE']]),'writing scope mismatch')
         if not draft and episode.get('WRITE_PASS')=='2' and episode['PHASE']=='write':
             review=[prose+'draft.md',prose+'handoff.md',state+'/'+episode['EPISODE_ID']+'/write-1.log']
             if role=='prose-editor':
@@ -328,7 +335,7 @@ def render(options,version):
             for key in ('ACTIVE_TASK_FILE','ACTIVE_RECORD_FILE','TARGET_FILE'):
                 if key in episode:
                     message+=' '+key+': '+json.dumps(episode[key])+'.'
-        if '-' in role:
+        if '-' in role or role=='writer':
             message+=' Authorized outputs: '+json.dumps(edits)+'. Episode inputs: '+json.dumps(review)+'.'
         if role=='project-reviewer' and edits:
             changed=git('diff','--no-ext-diff','--name-status',episode['BASE_COMMIT'],episode['WORK_COMMIT'],'--')

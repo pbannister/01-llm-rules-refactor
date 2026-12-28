@@ -613,6 +613,7 @@ cfg=Path(shlex.split(preview.decode())[2])/'opencode/opencode.json'
 reads=[r['resource'] for r in json.loads(cfg.read_text())['agents'][agent_ids['writer']]['permissions']
        if r['action']=='read' and r['effect']=='allow' and r['resource'].startswith('logs/harness/docs/')]
 assert reads==['logs/harness/docs/'+x for x in ('prose/draft.md','prose/handoff.md','write-1.log')]
+assert 'Authorized outputs: ["product", "TODO.md"]' in shlex.split(preview.decode())[-1]
 assert workflow('agent-write',job='work',error=True)['GATE_RESULT']=='FAILED'
 assert workflow('retry')['WRITE_PASS']=='2'
 assert workflow('agent-write',job='review')['STATUS']=='AWAITING_WORK_COMMIT'
@@ -625,6 +626,8 @@ assert all(0<len(data)<=8192 for data in specialists.values())
 run([binary,'check','--route','documentation','--role','prose-editor'],'lacks required',cwd=first)
 guide2=install(scratch/'domain guidance',first,'guidance',{**payload,**specialists})
 approved['GUIDANCE_WRITING_DIR']=str(guide2)
+taskfile.write_text(taskfile.read_text().replace('- Modify: `TODO.md`','- Inspect: `TODO.md`').replace(
+    '| modify | `TODO.md` |','| inspect | `TODO.md` |'))
 commit('select specialist guidance')
 episode_id='split'
 workflow('begin','--route','documentation','--task','prompts/tasks/01-demo.md')
@@ -643,7 +646,15 @@ for role in ('prose-reviewer','prose-editor'):
     assert b'PRIVATE fixture text' in prompt and b'## Pass 1: draft and handoff' not in prompt
     agent=json.loads((folder/'opencode/opencode.json').read_text())['agents']['agent-'+role]
     writes={x['resource'] for x in agent['permissions'] if x['action']=='edit' and x['effect']=='allow'}
-    assert writes==({'logs/harness/split/prose/review.md'} if role=='prose-reviewer' else {'product','TODO.md'})
+    assert writes==({'logs/harness/split/prose/review.md'} if role=='prose-reviewer' else {'product'})
+cmd[3]='dsh'
+argv=shlex.split(subprocess.check_output(cmd,cwd=first,env=approved,stderr=subprocess.PIPE).decode())
+assert 'Authorized outputs: ["product"]' in argv[-1]
+assert json.loads(Path(argv[5]).read_text())[-1]['insert'][0]['config']['edits']==['product']
+original_task=taskfile.read_text()
+taskfile.write_text(original_task.replace('Inspect:', 'Modify:').replace('| inspect |','| modify |'))
+run(cmd,'committed writing scope',cwd=first,**approved)
+taskfile.write_text(original_task)
 prose=active.parent/'split/prose'
 assert workflow('agent-review',error=True)['STATUS']=='FAILED'
 assert not (prose/'review.md').exists()
